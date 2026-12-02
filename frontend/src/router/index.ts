@@ -6,6 +6,18 @@ const router = createRouter({
   history: createWebHistory(),
   routes: [
     {
+      path: '/',
+      name: 'movies',
+      component: () => import('@/views/MovieListView.vue'),
+      meta: { public: true, title: '影片' },
+    },
+    {
+      path: '/movies/:id',
+      name: 'movieDetail',
+      component: () => import('@/views/MovieDetailView.vue'),
+      meta: { public: true, title: '影片详情' },
+    },
+    {
       path: '/login',
       name: 'login',
       component: () => import('@/views/LoginView.vue'),
@@ -18,10 +30,10 @@ const router = createRouter({
       meta: { public: true, title: '注册' },
     },
     {
-      path: '/',
-      name: 'home',
-      component: () => import('@/views/HomeView.vue'),
-      meta: { title: '账户' },
+      path: '/settings',
+      name: 'settings',
+      component: () => import('@/views/SettingsView.vue'),
+      meta: { title: '个人设置' },
     },
     {
       path: '/:pathMatch(.*)*',
@@ -36,8 +48,8 @@ router.beforeEach((to) => {
   if (!to.meta.public && !store.isLoggedIn) {
     return { name: 'login', query: { redirect: to.fullPath } }
   }
-  if (to.meta.public && store.isLoggedIn) {
-    return { name: 'home' }
+  if (store.isLoggedIn && (to.name === 'login' || to.name === 'register')) {
+    return { name: 'movies' }
   }
   return true
 })

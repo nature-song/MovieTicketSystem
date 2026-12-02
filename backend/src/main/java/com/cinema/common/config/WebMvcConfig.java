@@ -17,10 +17,11 @@ public class WebMvcConfig implements WebMvcConfigurer {
 
     private final JwtInterceptor jwtInterceptor;
 
-    /** 无需登录即可访问的路径 */
+    /** 无需登录即可访问的路径（影片浏览对游客开放） */
     private static final String[] WHITE_LIST = {
             "/api/v1/auth/login",
             "/api/v1/auth/register",
+            "/api/v1/movies/**",
             "/v3/api-docs/**",
             "/swagger-ui/**",
             "/swagger-ui.html",

@@ -47,6 +47,20 @@ UPDATE t_user SET points =  180, total_consume =  210.00, member_level_id = 2 WH
 UPDATE t_user SET points =   40, total_consume =   40.00, member_level_id = 1 WHERE id = 4;
 UPDATE t_user SET points =    0, total_consume =    0.00, member_level_id = 1 WHERE id = 5;
 
+-- 3.1 影片档期同样按当天重新锚定，否则放几个月后"即将上映"会变空
+UPDATE t_movie m
+    JOIN (SELECT 'M0001' AS no, -62 AS rel, 30 AS off
+          UNION ALL SELECT 'M0002', -48, 14
+          UNION ALL SELECT 'M0003', -40, 20
+          UNION ALL SELECT 'M0004', -30, 40
+          UNION ALL SELECT 'M0005', -24, 47
+          UNION ALL SELECT 'M0006', -92, -2
+          UNION ALL SELECT 'M0007', 13, 120
+          UNION ALL SELECT 'M0008', 27, 150) d ON d.no = m.movie_no
+SET m.release_date = DATE_ADD(CURDATE(), INTERVAL d.rel DAY),
+    m.offline_date = DATE_ADD(CURDATE(), INTERVAL d.off DAY),
+    m.status = 1;
+
 -- ---------------------------------------------------------------------
 -- 4. 重新生成未来 7 天场次：18 个影厅 × 每天 3 场 = 378 条
 -- ---------------------------------------------------------------------

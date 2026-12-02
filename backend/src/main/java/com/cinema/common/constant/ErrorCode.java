@@ -28,6 +28,9 @@ public final class ErrorCode {
     /** 手机号已注册 */
     public static final int PHONE_EXISTS = 2005;
 
+    /** 影片不存在 */
+    public static final int MOVIE_NOT_FOUND = 3010;
+
     /** 系统内部错误 */
     public static final int SYSTEM_ERROR = 4001;
 }
