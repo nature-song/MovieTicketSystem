@@ -1,0 +1,33 @@
+package com.cinema.common.constant;
+
+/**
+ * 业务错误码。分段规则见系统设计报告 3.3 节：
+ * 1xxx 通用  2xxx 认证与权限  3xxx 业务规则  4xxx 参数校验
+ */
+public final class ErrorCode {
+
+    private ErrorCode() {
+    }
+
+    public static final int SUCCESS = 200;
+
+    /** 参数校验失败 */
+    public static final int PARAM_INVALID = 1001;
+    /** 请求方法不支持 */
+    public static final int METHOD_NOT_SUPPORTED = 1002;
+
+    /** 未登录或令牌失效 */
+    public static final int UNAUTHORIZED = 2001;
+    /** 无访问权限 */
+    public static final int FORBIDDEN = 2002;
+
+    /** 账号或密码错误 */
+    public static final int LOGIN_FAILED = 2003;
+    /** 账号已被冻结 */
+    public static final int ACCOUNT_DISABLED = 2004;
+    /** 手机号已注册 */
+    public static final int PHONE_EXISTS = 2005;
+
+    /** 系统内部错误 */
+    public static final int SYSTEM_ERROR = 4001;
+}

@@ -84,7 +84,28 @@ MySQL 8.0 已安装并启动（服务名 `MySQL80`），执行建库脚本：
 
 ### 4. 启动前后端
 
-后端与前端工程尚未创建，将在开发阶段补充。启动方式届时同步更新到本节。
+**后端**（需 JDK 17，工程自带 Maven Wrapper，首次运行会自动下载 Maven 与依赖）：
+
+```powershell
+cd backend
+.\mvnw.cmd spring-boot:run
+```
+
+启动后：
+- 接口地址 `http://localhost:8080/api/v1`
+- 接口文档 `http://localhost:8080/swagger-ui.html`
+
+**前端**（需 Node 18+）：
+
+```powershell
+cd frontend
+npm install
+npm run dev
+```
+
+浏览器打开 `http://localhost:5173`，用上面的演示账号登录。Vite 已配置 `/api` 代理到 8080，无需额外处理跨域。
+
+> 若命令行报 `JAVA_HOME` 未设置，说明环境变量还没生效：关闭并重新打开终端再试。
 
 ---
 
@@ -104,8 +125,8 @@ MySQL 8.0 已安装并启动（服务名 `MySQL80`），执行建库脚本：
 - [x] 需求分析报告
 - [x] 系统设计报告（含建库脚本，已在本机 MySQL 实跑验证）
 - [x] 数据库结构、视图、触发器、存储过程、测试数据
-- [ ] 后端工程骨架与登录鉴权
-- [ ] 前端工程骨架与登录页
+- [x] 后端工程骨架与登录鉴权（Spring Boot 3.5 + MyBatis + JWT + Swagger）
+- [x] 前端工程骨架与登录页（Vue 3 + TS + Tailwind 4 + Naive UI）
 - [ ] 购票主线（浏览 → 选座 → 下单 → 支付 → 订单）
 - [ ] 管理端（影片、影厅、排片、订单、统计）
 - [ ] 联调、测试、演示材料

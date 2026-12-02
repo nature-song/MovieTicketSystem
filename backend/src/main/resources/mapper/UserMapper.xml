@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.cinema.module.user.mapper.UserMapper">
+
+    <resultMap id="userMap" type="com.cinema.module.user.entity.User">
+        <id property="id" column="id"/>
+        <result property="userNo" column="user_no"/>
+        <result property="phone" column="phone"/>
+        <result property="password" column="password"/>
+        <result property="nickname" column="nickname"/>
+        <result property="avatar" column="avatar"/>
+        <result property="gender" column="gender"/>
+        <result property="birthday" column="birthday"/>
+        <result property="email" column="email"/>
+        <result property="memberLevelId" column="member_level_id"/>
+        <result property="points" column="points"/>
+        <result property="totalConsume" column="total_consume"/>
+        <result property="status" column="status"/>
+        <result property="createdAt" column="created_at"/>
+        <result property="updatedAt" column="updated_at"/>
+    </resultMap>
+
+    <select id="selectByPhone" resultMap="userMap">
+        SELECT id, user_no, phone, password, nickname, avatar, gender, birthday,
+               email, member_level_id, points, total_consume, status, created_at, updated_at
+        FROM t_user
+        WHERE phone = #{phone}
+    </select>
+
+    <select id="selectVOById" resultType="com.cinema.module.user.vo.UserVO">
+        SELECT u.id,
+               u.user_no      AS userNo,
+               u.phone,
+               u.nickname,
+               u.avatar,
+               u.gender,
+               u.member_level_id AS memberLevelId,
+               l.level_name   AS levelName,
+               l.discount_rate AS discountRate,
+               u.points,
+               u.total_consume AS totalConsume
+        FROM t_user u
+                 LEFT JOIN t_member_level l ON l.id = u.member_level_id
+        WHERE u.id = #{id}
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO t_user (user_no, phone, password, nickname, gender,
+                            member_level_id, points, total_consume, status)
+        VALUES (#{userNo}, #{phone}, #{password}, #{nickname}, #{gender},
+                #{memberLevelId}, #{points}, #{totalConsume}, #{status})
+    </insert>
+
+    <update id="updateUserNo">
+        UPDATE t_user SET user_no = #{userNo} WHERE id = #{id}
+    </update>
+
+    <select id="countByPhone" resultType="int">
+        SELECT COUNT(*) FROM t_user WHERE phone = #{phone}
+    </select>
+
+</mapper>
