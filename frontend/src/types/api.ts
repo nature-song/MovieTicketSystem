@@ -125,3 +125,58 @@ export interface OrderVO {
   endTime: string
   seats: OrderSeatVO[]
 }
+
+/** 我的订单列表项，对应后端 OrderListItemVO */
+export interface OrderListItemVO {
+  id: number
+  orderNo: string
+  status: number
+  ticketCount: number
+  payAmount: number
+  pickupCode: string | null
+  expireTime: string
+  createdAt: string
+  movieTitle: string
+  poster: string | null
+  cinemaName: string
+  hallName: string
+  showDate: string
+  startTime: string
+}
+
+/** 各状态订单数量 */
+export interface OrderStatusCountVO {
+  status: number
+  total: number
+}
+
+/** 会员等级 */
+export interface MemberLevelVO {
+  id: number
+  levelNo: number
+  levelName: string
+  minConsume: number
+  discountRate: number
+  pointRate: number
+}
+
+/** 会员成长进度 */
+export interface MemberProgressVO {
+  currentLevel: MemberLevelVO
+  nextLevel: MemberLevelVO | null
+  totalConsume: number
+  currentThreshold: number
+  nextThreshold: number | null
+  progress: number
+  remainingAmount: number
+}
+
+/** 订单状态元信息，供各页面复用 */
+export const ORDER_STATUS: Record<number, string> = {
+  0: '待支付',
+  1: '已支付',
+  2: '已完成',
+  3: '已取消',
+  4: '退款中',
+  5: '已退款',
+}

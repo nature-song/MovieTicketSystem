@@ -17,13 +17,16 @@ onMounted(() => {
 })
 
 const menuOptions = computed<DropdownOption[]>(() => [
+  { label: '我的订单', key: 'orders' },
   { label: '个人设置', key: 'settings' },
   { type: 'divider', key: 'd1' },
   { label: '退出登录', key: 'logout' },
 ])
 
 async function handleSelect(key: string) {
-  if (key === 'settings') {
+  if (key === 'orders') {
+    await router.push('/orders')
+  } else if (key === 'settings') {
     await router.push('/settings')
   } else if (key === 'logout') {
     store.logout()

@@ -58,4 +58,48 @@
         ORDER BY s.row_no, s.col_no
     </select>
 
+    <sql id="listFrom">
+        FROM t_order o
+                 JOIN t_schedule sc ON sc.id = o.schedule_id
+                 JOIN t_movie m ON m.id = sc.movie_id
+                 JOIN t_cinema c ON c.id = sc.cinema_id
+                 JOIN t_hall h ON h.id = sc.hall_id
+        WHERE o.user_id = #{userId}
+        <if test="status != null">
+            AND o.status = #{status}
+        </if>
+    </sql>
+
+    <select id="selectPage" resultType="com.cinema.module.order.vo.OrderListItemVO">
+        SELECT o.id,
+               o.order_no     AS orderNo,
+               o.status,
+               o.ticket_count AS ticketCount,
+               o.pay_amount   AS payAmount,
+               o.pickup_code  AS pickupCode,
+               o.expire_time  AS expireTime,
+               o.created_at   AS createdAt,
+               m.title        AS movieTitle,
+               m.poster,
+               c.name         AS cinemaName,
+               h.name         AS hallName,
+               sc.show_date   AS showDate,
+               sc.start_time  AS startTime
+        <include refid="listFrom"/>
+        ORDER BY o.created_at DESC, o.id DESC
+        LIMIT #{offset}, #{size}
+    </select>
+
+    <select id="countByQuery" resultType="long">
+        SELECT COUNT(*)
+        <include refid="listFrom"/>
+    </select>
+
+    <select id="countGroupByStatus" resultType="com.cinema.module.order.vo.OrderStatusCountVO">
+        SELECT o.status AS status, COUNT(*) AS total
+        FROM t_order o
+        WHERE o.user_id = #{userId}
+        GROUP BY o.status
+    </select>
+
 </mapper>

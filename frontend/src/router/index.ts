@@ -24,6 +24,12 @@ const router = createRouter({
       meta: { public: true, title: '选座' },
     },
     {
+      path: '/orders',
+      name: 'orders',
+      component: () => import('@/views/OrderListView.vue'),
+      meta: { title: '我的订单' },
+    },
+    {
       path: '/orders/:id',
       name: 'orderDetail',
       component: () => import('@/views/OrderDetailView.vue'),

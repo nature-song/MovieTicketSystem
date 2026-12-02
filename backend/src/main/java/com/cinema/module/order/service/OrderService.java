@@ -2,9 +2,12 @@ package com.cinema.module.order.service;
 
 import com.cinema.common.constant.ErrorCode;
 import com.cinema.common.exception.BizException;
+import com.cinema.common.result.PageResult;
 import com.cinema.module.order.dto.CreateOrderDTO;
 import com.cinema.module.order.entity.Order;
 import com.cinema.module.order.mapper.OrderMapper;
+import com.cinema.module.order.vo.OrderListItemVO;
+import com.cinema.module.order.vo.OrderStatusCountVO;
 import com.cinema.module.order.vo.OrderVO;
 import com.cinema.module.schedule.service.ScheduleService;
 import com.cinema.module.schedule.vo.ScheduleVO;
@@ -114,6 +117,24 @@ public class OrderService {
         }
         vo.setSeats(orderMapper.selectSeats(orderId));
         return vo;
+    }
+
+    /** 我的订单分页，status 为 null 表示全部 */
+    public PageResult<OrderListItemVO> page(Long userId, Integer status, Integer page, Integer size) {
+        int p = page == null || page < 1 ? 1 : page;
+        int s = size == null || size < 1 ? 10 : Math.min(size, 50);
+
+        long total = orderMapper.countByQuery(userId, status);
+        if (total == 0) {
+            return PageResult.of(0, p, s, List.of());
+        }
+        List<OrderListItemVO> records = orderMapper.selectPage(userId, status, (p - 1) * s, s);
+        return PageResult.of(total, p, s, records);
+    }
+
+    /** 各状态订单数量，用于标签页角标 */
+    public List<OrderStatusCountVO> statusCounts(Long userId) {
+        return orderMapper.countGroupByStatus(userId);
     }
 
     /**

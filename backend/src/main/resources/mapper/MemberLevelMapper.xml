@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.cinema.module.member.mapper.MemberLevelMapper">
+
+    <sql id="columns">
+        id,
+        level_no      AS levelNo,
+        level_name    AS levelName,
+        min_consume   AS minConsume,
+        discount_rate AS discountRate,
+        point_rate    AS pointRate
+    </sql>
+
+    <select id="selectAll" resultType="com.cinema.module.member.vo.MemberLevelVO">
+        SELECT <include refid="columns"/>
+        FROM t_member_level
+        ORDER BY min_consume ASC
+    </select>
+
+    <select id="selectById" resultType="com.cinema.module.member.vo.MemberLevelVO">
+        SELECT <include refid="columns"/>
+        FROM t_member_level
+        WHERE id = #{id}
+    </select>
+
+</mapper>

@@ -1,4 +1,4 @@
-import type { OrderVO } from '@/types/api'
+import type { OrderListItemVO, OrderStatusCountVO, OrderVO, PageResult } from '@/types/api'
 import { request } from '@/utils/request'
 
 export interface CreateOrderPayload {
@@ -12,4 +12,12 @@ export function createOrder(data: CreateOrderPayload) {
 
 export function getOrder(id: string | number) {
   return request<OrderVO>({ url: `/orders/${id}`, method: 'get' })
+}
+
+export function listOrders(params: { status?: number; page?: number; size?: number }) {
+  return request<PageResult<OrderListItemVO>>({ url: '/orders', method: 'get', params })
+}
+
+export function getOrderCounts() {
+  return request<OrderStatusCountVO[]>({ url: '/orders/counts', method: 'get' })
 }

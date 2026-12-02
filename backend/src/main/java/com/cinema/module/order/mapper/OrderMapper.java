@@ -1,7 +1,9 @@
 package com.cinema.module.order.mapper;
 
 import com.cinema.module.order.entity.Order;
+import com.cinema.module.order.vo.OrderListItemVO;
 import com.cinema.module.order.vo.OrderSeatVO;
+import com.cinema.module.order.vo.OrderStatusCountVO;
 import com.cinema.module.order.vo.OrderVO;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
@@ -23,4 +25,15 @@ public interface OrderMapper {
     OrderVO selectDetail(@Param("id") Long id, @Param("userId") Long userId);
 
     List<OrderSeatVO> selectSeats(@Param("orderId") Long orderId);
+
+    /** 我的订单分页，status 为空表示全部 */
+    List<OrderListItemVO> selectPage(@Param("userId") Long userId,
+                                     @Param("status") Integer status,
+                                     @Param("offset") int offset,
+                                     @Param("size") int size);
+
+    long countByQuery(@Param("userId") Long userId, @Param("status") Integer status);
+
+    /** 各状态订单数量 */
+    List<OrderStatusCountVO> countGroupByStatus(@Param("userId") Long userId);
 }
