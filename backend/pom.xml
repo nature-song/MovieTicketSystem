@@ -81,6 +81,14 @@
             <optional>true</optional>
         </dependency>
 
+        <!-- 开发期热重启：类文件重新编译后自动重启应用，不会打进生产包 -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-devtools</artifactId>
+            <scope>runtime</scope>
+            <optional>true</optional>
+        </dependency>
+
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-test</artifactId>

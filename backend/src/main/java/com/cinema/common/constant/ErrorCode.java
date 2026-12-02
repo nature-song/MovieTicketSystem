@@ -27,6 +27,8 @@ public final class ErrorCode {
     public static final int ACCOUNT_DISABLED = 2004;
     /** 手机号已注册 */
     public static final int PHONE_EXISTS = 2005;
+    /** 手机号未注册 */
+    public static final int ACCOUNT_NOT_FOUND = 2006;
 
     /** 影片不存在 */
     public static final int MOVIE_NOT_FOUND = 3010;

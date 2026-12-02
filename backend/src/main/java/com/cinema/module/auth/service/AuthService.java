@@ -58,9 +58,14 @@ public class AuthService {
 
     public LoginVO login(LoginDTO dto) {
         User user = userMapper.selectByPhone(dto.getPhone());
-        // 账号不存在与密码错误使用同一提示，避免暴露手机号是否注册
-        if (user == null || !passwordUtil.matches(dto.getPassword(), user.getPassword())) {
-            throw new BizException(ErrorCode.LOGIN_FAILED, "手机号或密码错误");
+
+        // 手机号未注册与密码错误分开提示，方便用户判断该去注册还是找回密码。
+        // 代价是暴露了手机号是否已注册，面向公众的开放注册产品通常可以接受。
+        if (user == null) {
+            throw new BizException(ErrorCode.ACCOUNT_NOT_FOUND, "该手机号尚未注册，请先注册");
+        }
+        if (!passwordUtil.matches(dto.getPassword(), user.getPassword())) {
+            throw new BizException(ErrorCode.LOGIN_FAILED, "密码错误");
         }
         if (user.getStatus() != null && user.getStatus() == 0) {
             throw new BizException(ErrorCode.ACCOUNT_DISABLED, "账号已被冻结，请联系影院");
