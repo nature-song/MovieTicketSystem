@@ -1,19 +1,32 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
-import { RouterLink, useRoute } from 'vue-router'
-import { NSkeleton } from 'naive-ui'
+import { RouterLink, useRoute, useRouter } from 'vue-router'
+import { NButton, NSkeleton, useMessage } from 'naive-ui'
 
+import { createOrder } from '@/api/order'
 import { getSeatMap } from '@/api/schedule'
 import AppHeader from '@/components/AppHeader.vue'
+import { useUserStore } from '@/stores/user'
 import type { SeatMapVO, SeatVO } from '@/types/api'
 
+const MAX_TICKETS = 6
+
 const route = useRoute()
+const router = useRouter()
+const store = useUserStore()
+const message = useMessage()
+
 const data = ref<SeatMapVO | null>(null)
 const loading = ref(true)
+const submitting = ref(false)
+const selectedIds = ref<number[]>([])
+
+const storageKey = computed(() => `pending_seats_${route.params.id as string}`)
 
 onMounted(async () => {
   try {
     data.value = await getSeatMap(route.params.id as string)
+    restoreSelection()
   } catch {
     data.value = null
   } finally {
@@ -21,7 +34,27 @@ onMounted(async () => {
   }
 })
 
-/** 按行分组，方便逐行渲染 */
+/** 登录跳转前保存的选座结果，回到本页时自动恢复 */
+function restoreSelection() {
+  if (!data.value) {
+    return
+  }
+  const raw = sessionStorage.getItem(storageKey.value)
+  if (!raw) {
+    return
+  }
+  sessionStorage.removeItem(storageKey.value)
+  try {
+    const ids: number[] = JSON.parse(raw)
+    const available = new Set(
+      data.value.seats.filter((s) => s.status === 0).map((s) => s.id),
+    )
+    selectedIds.value = ids.filter((id) => available.has(id)).slice(0, MAX_TICKETS)
+  } catch {
+    selectedIds.value = []
+  }
+}
+
 const rows = computed(() => {
   if (!data.value) {
     return []
@@ -41,6 +74,48 @@ const rows = computed(() => {
     }))
 })
 
+const selectedSeats = computed(() => {
+  if (!data.value) {
+    return []
+  }
+  const map = new Map(data.value.seats.map((s) => [s.id, s]))
+  return selectedIds.value
+    .map((id) => map.get(id))
+    .filter((s): s is SeatVO => Boolean(s))
+    .sort((a, b) => a.rowNo - b.rowNo || a.colNo - b.colNo)
+})
+
+const totalPrice = computed(() => {
+  if (!data.value) {
+    return 0
+  }
+  return Number((data.value.schedule.basePrice * selectedIds.value.length).toFixed(2))
+})
+
+const discountRate = computed(() => store.user?.discountRate ?? 1)
+
+const payPrice = computed(() => Number((totalPrice.value * discountRate.value).toFixed(2)))
+
+function seatText(seat: SeatVO) {
+  return `${seat.rowNo} 排 ${seat.colNo} 座`
+}
+
+function toggleSeat(seat: SeatVO) {
+  if (seat.status !== 0) {
+    return
+  }
+  const index = selectedIds.value.indexOf(seat.id)
+  if (index >= 0) {
+    selectedIds.value.splice(index, 1)
+    return
+  }
+  if (selectedIds.value.length >= MAX_TICKETS) {
+    message.warning(`单笔订单最多选择 ${MAX_TICKETS} 个座位`)
+    return
+  }
+  selectedIds.value.push(seat.id)
+}
+
 const SHOW_TYPE: Record<number, string> = { 1: '2D', 2: '3D', 3: 'IMAX', 4: '特色厅' }
 
 function seatClass(seat: SeatVO) {
@@ -50,17 +125,20 @@ function seatClass(seat: SeatVO) {
   if (seat.status === 1) {
     return 'cursor-not-allowed border-slate-400 bg-slate-400 text-white'
   }
+  if (selectedIds.value.includes(seat.id)) {
+    return 'border-brand-600 bg-brand-600 text-white'
+  }
   if (seat.seatType === 1) {
-    return 'border-pink-400 bg-pink-50 text-pink-500'
+    return 'border-pink-400 bg-pink-50 text-pink-500 hover:border-pink-500'
   }
   if (seat.seatType === 2) {
-    return 'border-sky-400 bg-sky-50 text-sky-500'
+    return 'border-sky-400 bg-sky-50 text-sky-500 hover:border-sky-500'
   }
-  return 'border-slate-400 bg-white text-slate-400'
+  return 'border-slate-400 bg-white text-slate-400 hover:border-brand-500 hover:bg-brand-50'
 }
 
 function seatTitle(seat: SeatVO) {
-  const pos = `${seat.rowNo} 排 ${seat.colNo} 座`
+  const pos = seatText(seat)
   if (seat.status === 1) {
     return `${pos}（已售）`
   }
@@ -79,13 +157,46 @@ function seatTitle(seat: SeatVO) {
 function timeText(t: string) {
   return t.slice(11, 16)
 }
+
+async function handleSubmit() {
+  if (!data.value || selectedIds.value.length === 0) {
+    message.warning('请先选择座位')
+    return
+  }
+
+  // 未登录：先记住选好的座位，登录后回到本页自动恢复
+  if (!store.isLoggedIn) {
+    sessionStorage.setItem(storageKey.value, JSON.stringify(selectedIds.value))
+    await router.push({ name: 'login', query: { redirect: route.fullPath } })
+    return
+  }
+
+  submitting.value = true
+  try {
+    const order = await createOrder({
+      scheduleId: data.value.schedule.id,
+      seatIds: selectedIds.value,
+    })
+    await router.replace(`/orders/${order.id}`)
+  } catch {
+    // 座位被别人抢走时刷新座位图，让用户看到最新状态
+    selectedIds.value = []
+    try {
+      data.value = await getSeatMap(route.params.id as string)
+    } catch {
+      // 忽略刷新失败
+    }
+  } finally {
+    submitting.value = false
+  }
+}
 </script>
 
 <template>
   <div class="min-h-screen bg-slate-50">
     <AppHeader />
 
-    <main class="mx-auto max-w-4xl px-6 py-8">
+    <main class="mx-auto max-w-4xl px-6 pb-32 pt-8">
       <RouterLink
         v-if="data"
         :to="`/movies/${data.schedule.movieId}`"
@@ -150,6 +261,7 @@ function timeText(t: string) {
                   :disabled="seat.status !== 0"
                   class="flex h-6 w-6 items-center justify-center rounded-[3px] border text-[10px]"
                   :class="seatClass(seat)"
+                  @click="toggleSeat(seat)"
                 >
                   <span v-if="seat.status === 1">×</span>
                 </button>
@@ -162,16 +274,19 @@ function timeText(t: string) {
         <!-- 图例 -->
         <div class="mt-8 flex flex-wrap items-center justify-center gap-5 text-xs text-slate-500">
           <span class="flex items-center gap-1.5">
-            <i class="h-4 w-4 rounded-[3px] border border-slate-300 bg-white"></i>可选
+            <i class="h-4 w-4 rounded-[3px] border border-slate-400 bg-white"></i>可选
           </span>
           <span class="flex items-center gap-1.5">
-            <i class="h-4 w-4 rounded-[3px] border border-pink-300 bg-pink-50"></i>情侣座
+            <i class="h-4 w-4 rounded-[3px] border border-brand-600 bg-brand-600"></i>已选
           </span>
           <span class="flex items-center gap-1.5">
-            <i class="h-4 w-4 rounded-[3px] border border-sky-300 bg-sky-50"></i>无障碍座
+            <i class="h-4 w-4 rounded-[3px] border border-pink-400 bg-pink-50"></i>情侣座
           </span>
           <span class="flex items-center gap-1.5">
-            <i class="h-4 w-4 rounded-[3px] bg-slate-300"></i>已售
+            <i class="h-4 w-4 rounded-[3px] border border-sky-400 bg-sky-50"></i>无障碍座
+          </span>
+          <span class="flex items-center gap-1.5">
+            <i class="h-4 w-4 rounded-[3px] bg-slate-400"></i>已售
           </span>
           <span class="flex items-center gap-1.5">
             <i class="h-4 w-4 rounded-[3px] border border-slate-200 bg-slate-100"></i>不可用
@@ -184,5 +299,48 @@ function timeText(t: string) {
         </p>
       </template>
     </main>
+
+    <!-- 底部结算栏 -->
+    <div
+      v-if="data"
+      class="fixed inset-x-0 bottom-0 border-t border-slate-200 bg-white"
+    >
+      <div class="mx-auto flex max-w-4xl items-center justify-between gap-4 px-6 py-3">
+        <div class="min-w-0">
+          <p v-if="selectedSeats.length === 0" class="text-sm text-slate-400">
+            请选择座位，最多 {{ MAX_TICKETS }} 个
+          </p>
+          <template v-else>
+            <p class="truncate text-sm text-slate-900">
+              {{ selectedSeats.map(seatText).join('、') }}
+            </p>
+            <p class="mt-0.5 text-xs text-slate-500">
+              共 {{ selectedSeats.length }} 张
+              <span v-if="discountRate < 1">
+                · 会员 {{ (discountRate * 10).toFixed(1) }} 折
+              </span>
+            </p>
+          </template>
+        </div>
+
+        <div class="flex shrink-0 items-center gap-4">
+          <div class="text-right">
+            <p class="text-base font-semibold text-slate-900">¥{{ payPrice }}</p>
+            <p v-if="discountRate < 1 && totalPrice > payPrice" class="text-xs text-slate-400">
+              原价 ¥{{ totalPrice }}
+            </p>
+          </div>
+          <n-button
+            type="primary"
+            size="large"
+            :disabled="selectedSeats.length === 0"
+            :loading="submitting"
+            @click="handleSubmit"
+          >
+            确认下单
+          </n-button>
+        </div>
+      </div>
+    </div>
   </div>
 </template>

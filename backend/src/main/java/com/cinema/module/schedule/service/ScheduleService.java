@@ -50,6 +50,16 @@ public class ScheduleService {
         return map;
     }
 
+    /**
+     * 按 ID 批量查询座位当前状态。供下单模块校验座位可用性使用。
+     */
+    public List<SeatVO> seatsByIds(Long scheduleId, List<Long> seatIds) {
+        if (seatIds == null || seatIds.isEmpty()) {
+            return List.of();
+        }
+        return scheduleMapper.selectSeatsByIds(scheduleId, seatIds);
+    }
+
     private void fillAvailable(ScheduleVO vo) {
         int total = vo.getSeatTotal() == null ? 0 : vo.getSeatTotal();
         int sold = vo.getSeatSold() == null ? 0 : vo.getSeatSold();

@@ -34,6 +34,16 @@ public final class ErrorCode {
     public static final int MOVIE_NOT_FOUND = 3010;
     /** 场次不存在 */
     public static final int SCHEDULE_NOT_FOUND = 3011;
+    /** 订单不存在 */
+    public static final int ORDER_NOT_FOUND = 3012;
+    /** 场次已开场，不可购票 */
+    public static final int SCHEDULE_ENDED = 3013;
+    /** 座位不存在 */
+    public static final int SEAT_NOT_FOUND = 3014;
+    /** 座位不可售 */
+    public static final int SEAT_NOT_AVAILABLE = 3015;
+    /** 座位已被占用 */
+    public static final int SEAT_OCCUPIED = 3016;
 
     /** 系统内部错误 */
     public static final int SYSTEM_ERROR = 4001;

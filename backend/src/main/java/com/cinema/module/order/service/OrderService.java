@@ -1,0 +1,136 @@
+package com.cinema.module.order.service;
+
+import com.cinema.common.constant.ErrorCode;
+import com.cinema.common.exception.BizException;
+import com.cinema.module.order.dto.CreateOrderDTO;
+import com.cinema.module.order.entity.Order;
+import com.cinema.module.order.mapper.OrderMapper;
+import com.cinema.module.order.vo.OrderVO;
+import com.cinema.module.schedule.service.ScheduleService;
+import com.cinema.module.schedule.vo.ScheduleVO;
+import com.cinema.module.schedule.vo.SeatVO;
+import com.cinema.module.user.service.UserService;
+import com.cinema.module.user.vo.UserVO;
+import lombok.RequiredArgsConstructor;
+import org.springframework.dao.DuplicateKeyException;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.security.SecureRandom;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.List;
+
+/**
+ * 下单业务。
+ *
+ * 座位冲突由 uk_schedule_seat(schedule_id, seat_id, hold_flag) 唯一索引兜底：
+ * 两个人同时抢同一座位时，后插入的一方会触发重复键，整笔订单回滚。
+ */
+@Service
+@RequiredArgsConstructor
+public class OrderService {
+
+    /** 未支付订单锁座时长（分钟） */
+    private static final int LOCK_MINUTES = 15;
+
+    private static final SecureRandom RANDOM = new SecureRandom();
+    private static final DateTimeFormatter ORDER_NO_TIME =
+            DateTimeFormatter.ofPattern("yyyyMMddHHmmss");
+
+    private final OrderMapper orderMapper;
+    private final ScheduleService scheduleService;
+    private final UserService userService;
+
+    @Transactional(rollbackFor = Exception.class)
+    public OrderVO create(Long userId, CreateOrderDTO dto) {
+        ScheduleVO schedule = scheduleService.detail(dto.getScheduleId());
+        if (schedule.getStartTime().isBefore(LocalDateTime.now())) {
+            throw new BizException(ErrorCode.SCHEDULE_ENDED, "该场次已开场，无法购票");
+        }
+
+        List<Long> seatIds = dto.getSeatIds().stream().distinct().toList();
+        List<SeatVO> seats = scheduleService.seatsByIds(schedule.getId(), seatIds);
+        if (seats.size() != seatIds.size()) {
+            throw new BizException(ErrorCode.SEAT_NOT_FOUND, "所选座位不存在");
+        }
+        for (SeatVO seat : seats) {
+            if (seat.getStatus() == 2) {
+                throw new BizException(ErrorCode.SEAT_NOT_AVAILABLE, "所选座位不可售");
+            }
+            if (seat.getStatus() == 1) {
+                throw new BizException(ErrorCode.SEAT_OCCUPIED, "座位已被占用，请重新选择");
+            }
+        }
+
+        UserVO user = userService.getById(userId);
+        if (user == null) {
+            throw new BizException(ErrorCode.UNAUTHORIZED, "用户不存在");
+        }
+
+        BigDecimal unitPrice = schedule.getBasePrice();
+        BigDecimal count = BigDecimal.valueOf(seats.size());
+        BigDecimal total = unitPrice.multiply(count).setScale(2, RoundingMode.HALF_UP);
+
+        BigDecimal rate = user.getDiscountRate() == null ? BigDecimal.ONE : user.getDiscountRate();
+        BigDecimal payAmount = total.multiply(rate).setScale(2, RoundingMode.HALF_UP);
+        BigDecimal discount = total.subtract(payAmount);
+        BigDecimal discountPerSeat = unitPrice
+                .multiply(BigDecimal.ONE.subtract(rate))
+                .setScale(2, RoundingMode.HALF_UP);
+
+        Order order = new Order();
+        order.setUserId(userId);
+        order.setScheduleId(schedule.getId());
+        order.setTicketCount(seats.size());
+        order.setTotalAmount(total);
+        order.setDiscountAmount(discount);
+        order.setCouponAmount(BigDecimal.ZERO);
+        order.setPointsAmount(BigDecimal.ZERO);
+        order.setPayAmount(payAmount);
+        order.setStatus(0);
+        order.setExpireTime(LocalDateTime.now().plusMinutes(LOCK_MINUTES));
+
+        insertOrderWithCodeRetry(order);
+
+        for (SeatVO seat : seats) {
+            try {
+                orderMapper.insertItem(order.getId(), schedule.getId(), seat.getId(),
+                        unitPrice, discountPerSeat);
+            } catch (DuplicateKeyException e) {
+                throw new BizException(ErrorCode.SEAT_OCCUPIED, "座位已被他人抢占，请重新选择");
+            }
+        }
+
+        return detail(userId, order.getId());
+    }
+
+    public OrderVO detail(Long userId, Long orderId) {
+        OrderVO vo = orderMapper.selectDetail(orderId, userId);
+        if (vo == null) {
+            throw new BizException(ErrorCode.ORDER_NOT_FOUND, "订单不存在");
+        }
+        vo.setSeats(orderMapper.selectSeats(orderId));
+        return vo;
+    }
+
+    /**
+     * 取票码是唯一索引，随机生成可能撞号，冲突时换一个重试。
+     */
+    private void insertOrderWithCodeRetry(Order order) {
+        for (int attempt = 1; attempt <= 3; attempt++) {
+            order.setOrderNo("O" + LocalDateTime.now().format(ORDER_NO_TIME)
+                    + String.format("%04d", RANDOM.nextInt(10000)));
+            order.setPickupCode(String.format("%08d", RANDOM.nextInt(100_000_000)));
+            try {
+                orderMapper.insert(order);
+                return;
+            } catch (DuplicateKeyException e) {
+                order.setId(null);
+            }
+        }
+        throw new BizException(ErrorCode.SYSTEM_ERROR, "订单号生成失败，请重新提交");
+    }
+}

@@ -93,3 +93,35 @@ export interface SeatMapVO {
   schedule: ScheduleVO
   seats: SeatVO[]
 }
+
+/** 订单座位 */
+export interface OrderSeatVO {
+  rowNo: number
+  colNo: number
+  seatType: number
+}
+
+/** 订单详情，对应后端 OrderVO。status: 0 待支付 / 1 已支付 / 2 已完成 / 3 已取消 / 4 退款中 / 5 已退款 */
+export interface OrderVO {
+  id: number
+  orderNo: string
+  status: number
+  ticketCount: number
+  totalAmount: number
+  discountAmount: number
+  couponAmount: number
+  pointsAmount: number
+  payAmount: number
+  pickupCode: string | null
+  expireTime: string
+  payTime: string | null
+  createdAt: string
+  scheduleId: number
+  movieTitle: string
+  cinemaName: string
+  hallName: string
+  showDate: string
+  startTime: string
+  endTime: string
+  seats: OrderSeatVO[]
+}

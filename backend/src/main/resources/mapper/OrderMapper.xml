@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.cinema.module.order.mapper.OrderMapper">
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO t_order (order_no, user_id, schedule_id, ticket_count,
+                             total_amount, discount_amount, coupon_amount, points_amount,
+                             pay_amount, status, pickup_code, expire_time)
+        VALUES (#{orderNo}, #{userId}, #{scheduleId}, #{ticketCount},
+                #{totalAmount}, #{discountAmount}, #{couponAmount}, #{pointsAmount},
+                #{payAmount}, #{status}, #{pickupCode}, #{expireTime})
+    </insert>
+
+    <insert id="insertItem">
+        INSERT INTO t_order_item (order_id, schedule_id, seat_id, price, discount_share, hold_flag)
+        VALUES (#{orderId}, #{scheduleId}, #{seatId}, #{price}, #{discountShare}, 1)
+    </insert>
+
+    <select id="selectDetail" resultType="com.cinema.module.order.vo.OrderVO">
+        SELECT o.id,
+               o.order_no        AS orderNo,
+               o.status,
+               o.ticket_count    AS ticketCount,
+               o.total_amount    AS totalAmount,
+               o.discount_amount AS discountAmount,
+               o.coupon_amount   AS couponAmount,
+               o.points_amount   AS pointsAmount,
+               o.pay_amount      AS payAmount,
+               o.pickup_code     AS pickupCode,
+               o.expire_time     AS expireTime,
+               o.pay_time        AS payTime,
+               o.created_at      AS createdAt,
+               o.schedule_id     AS scheduleId,
+               m.title           AS movieTitle,
+               c.name            AS cinemaName,
+               h.name            AS hallName,
+               sc.show_date      AS showDate,
+               sc.start_time     AS startTime,
+               sc.end_time       AS endTime
+        FROM t_order o
+                 JOIN t_schedule sc ON sc.id = o.schedule_id
+                 JOIN t_movie m ON m.id = sc.movie_id
+                 JOIN t_cinema c ON c.id = sc.cinema_id
+                 JOIN t_hall h ON h.id = sc.hall_id
+        WHERE o.id = #{id}
+          AND o.user_id = #{userId}
+    </select>
+
+    <select id="selectSeats" resultType="com.cinema.module.order.vo.OrderSeatVO">
+        SELECT s.row_no    AS rowNo,
+               s.col_no    AS colNo,
+               s.seat_type AS seatType
+        FROM t_order_item oi
+                 JOIN t_seat s ON s.id = oi.seat_id
+        WHERE oi.order_id = #{orderId}
+          AND oi.hold_flag = 1
+        ORDER BY s.row_no, s.col_no
+    </select>
+
+</mapper>

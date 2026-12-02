@@ -19,4 +19,8 @@ public interface ScheduleMapper {
 
     /** 场次对应影厅的全部座位及其占用状态 */
     List<SeatVO> selectSeatMap(@Param("scheduleId") Long scheduleId);
+
+    /** 按座位 ID 批量查询占用状态 */
+    List<SeatVO> selectSeatsByIds(@Param("scheduleId") Long scheduleId,
+                                  @Param("seatIds") List<Long> seatIds);
 }

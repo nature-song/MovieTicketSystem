@@ -66,4 +66,25 @@
         ORDER BY s.row_no, s.col_no
     </select>
 
+    <select id="selectSeatsByIds" resultType="com.cinema.module.schedule.vo.SeatVO">
+        SELECT s.id,
+               s.row_no    AS rowNo,
+               s.col_no    AS colNo,
+               s.seat_type AS seatType,
+               CASE
+                   WHEN s.status = 0 THEN 2
+                   WHEN oi.seat_id IS NOT NULL THEN 1
+                   ELSE 0
+                   END AS status
+        FROM t_seat s
+                 JOIN t_schedule sc ON sc.hall_id = s.hall_id AND sc.id = #{scheduleId}
+                 LEFT JOIN t_order_item oi
+                           ON oi.seat_id = s.id AND oi.schedule_id = sc.id AND oi.hold_flag = 1
+        WHERE s.id IN
+        <foreach collection="seatIds" item="sid" open="(" separator="," close=")">
+            #{sid}
+        </foreach>
+        ORDER BY s.row_no, s.col_no
+    </select>
+
 </mapper>
