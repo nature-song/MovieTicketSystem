@@ -1,25 +1,123 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import { NSkeleton } from 'naive-ui'
 
 import { getMovie } from '@/api/movie'
+import { listSchedules } from '@/api/schedule'
 import AppHeader from '@/components/AppHeader.vue'
-import type { MovieVO } from '@/types/api'
+import type { MovieVO, ScheduleVO } from '@/types/api'
 
 const route = useRoute()
 const movie = ref<MovieVO | null>(null)
 const loading = ref(true)
 
+const schedules = ref<ScheduleVO[]>([])
+const scheduleLoading = ref(false)
+
+const WEEK = ['周日', '周一', '周二', '周三', '周四', '周五', '周六']
+
+function toKey(d: Date) {
+  const m = `${d.getMonth() + 1}`.padStart(2, '0')
+  const day = `${d.getDate()}`.padStart(2, '0')
+  return `${d.getFullYear()}-${m}-${day}`
+}
+
+/** 未来 7 天 */
+const dates = Array.from({ length: 7 }, (_, i) => {
+  const d = new Date()
+  d.setDate(d.getDate() + i)
+  const key = toKey(d)
+  const label = i === 0 ? '今天' : i === 1 ? '明天' : WEEK[d.getDay()]
+  return { key, label, day: `${d.getMonth() + 1}/${d.getDate()}` }
+})
+
+const activeDate = ref(dates[0].key)
+
+/** 按影院分组 */
+const groups = computed(() => {
+  const map = new Map<number, { name: string; address: string; items: ScheduleVO[] }>()
+  for (const s of schedules.value) {
+    if (!map.has(s.cinemaId)) {
+      map.set(s.cinemaId, {
+        name: s.cinemaName,
+        address: s.address ?? '',
+        items: [],
+      })
+    }
+    map.get(s.cinemaId)!.items.push(s)
+  }
+  return Array.from(map.values())
+})
+
+const SHOW_TYPE: Record<number, string> = { 1: '2D', 2: '3D', 3: 'IMAX', 4: '特色厅' }
+
+async function fetchSchedules(key: string) {
+  if (!movie.value) {
+    return []
+  }
+  try {
+    return await listSchedules(movie.value.id, key)
+  } catch {
+    return []
+  }
+}
+
+async function loadSchedules() {
+  scheduleLoading.value = true
+  schedules.value = await fetchSchedules(activeDate.value)
+  scheduleLoading.value = false
+}
+
+/** 跳过由初次定位触发的 watch 重复请求 */
+let skipWatch = false
+
+/**
+ * 打开页面时自动定位到第一个有场次的日期。
+ * 当天场次可能已经全部过期，直接显示空列表体验很差。
+ */
+async function resolveInitialDate() {
+  scheduleLoading.value = true
+  try {
+    for (const d of dates) {
+      const list = await fetchSchedules(d.key)
+      if (list.length > 0) {
+        if (d.key !== activeDate.value) {
+          skipWatch = true
+          activeDate.value = d.key
+        }
+        schedules.value = list
+        return
+      }
+    }
+    schedules.value = []
+  } finally {
+    scheduleLoading.value = false
+  }
+}
+
 onMounted(async () => {
   try {
     movie.value = await getMovie(route.params.id as string)
+    await resolveInitialDate()
   } catch {
     movie.value = null
   } finally {
     loading.value = false
   }
 })
+
+watch(activeDate, () => {
+  if (skipWatch) {
+    skipWatch = false
+    return
+  }
+  loadSchedules()
+})
+
+function timeText(t: string) {
+  return t.slice(11, 16)
+}
 </script>
 
 <template>
@@ -44,49 +142,107 @@ onMounted(async () => {
         影片不存在或已下映
       </div>
 
-      <div v-else class="mt-6 flex flex-col gap-8 sm:flex-row">
-        <div class="w-full max-w-[200px] shrink-0 overflow-hidden rounded-xl bg-slate-100">
-          <img
-            v-if="movie.poster"
-            :src="movie.poster"
-            :alt="movie.title"
-            class="h-full w-full object-cover"
-          />
-          <div
-            v-else
-            class="flex aspect-[2/3] items-center justify-center text-6xl font-semibold text-slate-300"
-          >
-            {{ movie.title.slice(0, 1) }}
+      <template v-else>
+        <div class="mt-6 flex flex-col gap-8 sm:flex-row">
+          <div class="w-full max-w-[180px] shrink-0 overflow-hidden rounded-xl bg-slate-100">
+            <img
+              v-if="movie.poster"
+              :src="movie.poster"
+              :alt="movie.title"
+              class="h-full w-full object-cover"
+            />
+            <div
+              v-else
+              class="flex aspect-[2/3] items-center justify-center text-5xl font-semibold text-slate-300"
+            >
+              {{ movie.title.slice(0, 1) }}
+            </div>
+          </div>
+
+          <div class="min-w-0 flex-1">
+            <h1 class="text-2xl font-semibold text-slate-900">{{ movie.title }}</h1>
+            <p class="mt-2 text-sm text-slate-500">
+              {{ movie.genre }} · {{ movie.duration }} 分钟
+              <span v-if="movie.releaseDate"> · {{ movie.releaseDate }} 上映</span>
+            </p>
+
+            <dl class="mt-5 grid grid-cols-[64px_1fr] gap-x-4 gap-y-1.5 text-sm">
+              <dt class="text-slate-400">导演</dt>
+              <dd class="text-slate-700">{{ movie.director || '暂无' }}</dd>
+              <dt class="text-slate-400">主演</dt>
+              <dd class="text-slate-700">{{ movie.actors || '暂无' }}</dd>
+              <dt class="text-slate-400">评分</dt>
+              <dd class="text-slate-700">
+                {{ movie.avgScore > 0 ? movie.avgScore.toFixed(1) : '暂无评分' }}
+              </dd>
+            </dl>
+
+            <p v-if="movie.intro" class="mt-4 text-sm leading-relaxed text-slate-600">
+              {{ movie.intro }}
+            </p>
           </div>
         </div>
 
-        <div class="min-w-0 flex-1">
-          <h1 class="text-2xl font-semibold text-slate-900">{{ movie.title }}</h1>
-          <p class="mt-2 text-sm text-slate-500">
-            {{ movie.genre }} · {{ movie.duration }} 分钟
-            <span v-if="movie.releaseDate"> · {{ movie.releaseDate }} 上映</span>
-          </p>
+        <section class="mt-10 border-t border-slate-200 pt-8">
+          <h2 class="text-base font-semibold text-slate-900">选择场次</h2>
 
-          <dl class="mt-6 grid grid-cols-[64px_1fr] gap-x-4 gap-y-2 text-sm">
-            <dt class="text-slate-400">导演</dt>
-            <dd class="text-slate-700">{{ movie.director || '暂无' }}</dd>
-            <dt class="text-slate-400">主演</dt>
-            <dd class="text-slate-700">{{ movie.actors || '暂无' }}</dd>
-            <dt class="text-slate-400">制片国家</dt>
-            <dd class="text-slate-700">{{ movie.country || '暂无' }}</dd>
-            <dt class="text-slate-400">语言</dt>
-            <dd class="text-slate-700">{{ movie.language || '暂无' }}</dd>
-            <dt class="text-slate-400">评分</dt>
-            <dd class="text-slate-700">
-              {{ movie.avgScore > 0 ? movie.avgScore.toFixed(1) : '暂无评分' }}
-            </dd>
-          </dl>
+          <div class="mt-4 flex gap-2 overflow-x-auto pb-1">
+            <button
+              v-for="d in dates"
+              :key="d.key"
+              class="flex shrink-0 flex-col items-center rounded-lg border px-3.5 py-2 transition"
+              :class="
+                activeDate === d.key
+                  ? 'border-brand-600 bg-brand-50 text-brand-700'
+                  : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300'
+              "
+              @click="activeDate = d.key"
+            >
+              <span class="text-xs">{{ d.label }}</span>
+              <span class="mt-0.5 text-sm font-medium">{{ d.day }}</span>
+            </button>
+          </div>
 
-          <p v-if="movie.intro" class="mt-6 text-sm leading-relaxed text-slate-600">
-            {{ movie.intro }}
-          </p>
-        </div>
-      </div>
+          <div v-if="scheduleLoading" class="mt-6 text-sm text-slate-400">加载中…</div>
+
+          <div v-else-if="groups.length === 0" class="mt-10 text-center text-sm text-slate-400">
+            当天暂无场次
+          </div>
+
+          <div v-else class="mt-6 space-y-6">
+            <div v-for="g in groups" :key="g.name">
+              <div class="flex items-baseline gap-2">
+                <h3 class="text-sm font-medium text-slate-900">{{ g.name }}</h3>
+                <span class="truncate text-xs text-slate-400">{{ g.address }}</span>
+              </div>
+
+              <div class="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                <RouterLink
+                  v-for="s in g.items"
+                  :key="s.id"
+                  :to="`/schedules/${s.id}/seats`"
+                  class="flex items-center justify-between rounded-lg border border-slate-200 bg-white px-4 py-3 transition hover:border-brand-300 hover:shadow-sm"
+                >
+                  <div>
+                    <p class="text-base font-medium text-slate-900">
+                      {{ timeText(s.startTime) }}
+                    </p>
+                    <p class="mt-0.5 text-xs text-slate-500">
+                      {{ s.hallName }} · {{ SHOW_TYPE[s.showType] ?? '2D' }}
+                    </p>
+                  </div>
+                  <div class="text-right">
+                    <p class="text-sm text-slate-900">¥{{ s.basePrice }}</p>
+                    <p class="mt-0.5 text-xs text-slate-400">
+                      余 {{ s.availableSeats }} 座
+                    </p>
+                  </div>
+                </RouterLink>
+              </div>
+            </div>
+          </div>
+        </section>
+      </template>
     </main>
   </div>
 </template>

@@ -52,3 +52,44 @@ export interface MovieVO {
   avgScore: number
   commentCount: number
 }
+
+/** 场次信息，对应后端 ScheduleVO */
+export interface ScheduleVO {
+  id: number
+  scheduleNo: string
+  cinemaId: number
+  cinemaName: string
+  city: string | null
+  address: string | null
+  hallId: number
+  hallName: string
+  hallType: number
+  rowCount: number
+  colCount: number
+  movieId: number
+  movieTitle: string
+  showDate: string
+  startTime: string
+  endTime: string
+  showType: number
+  langType: number
+  basePrice: number
+  seatTotal: number
+  seatSold: number
+  availableSeats: number
+}
+
+/** 座位，对应后端 SeatVO。status: 0 可售 / 1 已售 / 2 不可用 */
+export interface SeatVO {
+  id: number
+  rowNo: number
+  colNo: number
+  seatType: number
+  status: number
+}
+
+/** 选座页数据，对应后端 SeatMapVO */
+export interface SeatMapVO {
+  schedule: ScheduleVO
+  seats: SeatVO[]
+}

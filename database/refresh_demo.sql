@@ -86,13 +86,13 @@ FROM t_hall h
                UNION ALL
                SELECT 3, 3, '19:30:00', 48.00) sl
          JOIN t_movie mv ON mv.id = sl.movie_id
-         JOIN (SELECT CURDATE() + INTERVAL 1 DAY AS dt
+         JOIN (SELECT CURDATE() + INTERVAL 0 DAY AS dt
+               UNION ALL SELECT CURDATE() + INTERVAL 1 DAY
                UNION ALL SELECT CURDATE() + INTERVAL 2 DAY
                UNION ALL SELECT CURDATE() + INTERVAL 3 DAY
                UNION ALL SELECT CURDATE() + INTERVAL 4 DAY
                UNION ALL SELECT CURDATE() + INTERVAL 5 DAY
-               UNION ALL SELECT CURDATE() + INTERVAL 6 DAY
-               UNION ALL SELECT CURDATE() + INTERVAL 7 DAY) d
+               UNION ALL SELECT CURDATE() + INTERVAL 6 DAY) d
               ON 1 = 1;
 
 -- ---------------------------------------------------------------------

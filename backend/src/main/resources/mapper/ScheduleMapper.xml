@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.cinema.module.schedule.mapper.ScheduleMapper">
+
+    <sql id="baseColumns">
+        sc.id,
+        sc.schedule_no   AS scheduleNo,
+        sc.cinema_id     AS cinemaId,
+        c.name           AS cinemaName,
+        c.city,
+        c.address,
+        sc.hall_id       AS hallId,
+        h.name           AS hallName,
+        h.hall_type      AS hallType,
+        h.row_count      AS rowCount,
+        h.col_count      AS colCount,
+        sc.movie_id      AS movieId,
+        m.title          AS movieTitle,
+        sc.show_date     AS showDate,
+        sc.start_time    AS startTime,
+        sc.end_time      AS endTime,
+        sc.show_type     AS showType,
+        sc.lang_type     AS langType,
+        sc.base_price    AS basePrice,
+        sc.seat_total    AS seatTotal,
+        sc.seat_sold     AS seatSold
+    </sql>
+
+    <select id="selectByMovie" resultType="com.cinema.module.schedule.vo.ScheduleVO">
+        SELECT <include refid="baseColumns"/>
+        FROM t_schedule sc
+                 JOIN t_cinema c ON c.id = sc.cinema_id
+                 JOIN t_hall h ON h.id = sc.hall_id
+                 JOIN t_movie m ON m.id = sc.movie_id
+        WHERE sc.movie_id = #{movieId}
+          AND sc.show_date = #{date}
+          AND sc.status = 1
+          AND sc.start_time &gt; NOW()
+        ORDER BY c.id ASC, sc.start_time ASC
+    </select>
+
+    <select id="selectById" resultType="com.cinema.module.schedule.vo.ScheduleVO">
+        SELECT <include refid="baseColumns"/>
+        FROM t_schedule sc
+                 JOIN t_cinema c ON c.id = sc.cinema_id
+                 JOIN t_hall h ON h.id = sc.hall_id
+                 JOIN t_movie m ON m.id = sc.movie_id
+        WHERE sc.id = #{id}
+    </select>
+
+    <select id="selectSeatMap" resultType="com.cinema.module.schedule.vo.SeatVO">
+        SELECT s.id,
+               s.row_no    AS rowNo,
+               s.col_no    AS colNo,
+               s.seat_type AS seatType,
+               CASE
+                   WHEN s.status = 0 THEN 2
+                   WHEN oi.seat_id IS NOT NULL THEN 1
+                   ELSE 0
+                   END AS status
+        FROM t_seat s
+                 JOIN t_schedule sc ON sc.hall_id = s.hall_id AND sc.id = #{scheduleId}
+                 LEFT JOIN t_order_item oi
+                           ON oi.seat_id = s.id AND oi.schedule_id = sc.id AND oi.hold_flag = 1
+        ORDER BY s.row_no, s.col_no
+    </select>
+
+</mapper>

@@ -18,6 +18,12 @@ const router = createRouter({
       meta: { public: true, title: '影片详情' },
     },
     {
+      path: '/schedules/:id/seats',
+      name: 'seatSelect',
+      component: () => import('@/views/SeatSelectView.vue'),
+      meta: { public: true, title: '选座' },
+    },
+    {
       path: '/login',
       name: 'login',
       component: () => import('@/views/LoginView.vue'),

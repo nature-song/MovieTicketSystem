@@ -1,0 +1,58 @@
+package com.cinema.module.schedule.service;
+
+import com.cinema.common.constant.ErrorCode;
+import com.cinema.common.exception.BizException;
+import com.cinema.module.schedule.dto.ScheduleQueryDTO;
+import com.cinema.module.schedule.mapper.ScheduleMapper;
+import com.cinema.module.schedule.vo.ScheduleVO;
+import com.cinema.module.schedule.vo.SeatMapVO;
+import com.cinema.module.schedule.vo.SeatVO;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+
+import java.time.LocalDate;
+import java.util.List;
+
+/**
+ * 场次与座位查询。选座下单在订单模块实现，这里只提供只读能力。
+ */
+@Service
+@RequiredArgsConstructor
+public class ScheduleService {
+
+    private final ScheduleMapper scheduleMapper;
+
+    public List<ScheduleVO> listByMovie(ScheduleQueryDTO query) {
+        if (query.getMovieId() == null) {
+            throw new BizException(ErrorCode.PARAM_INVALID, "请指定影片");
+        }
+        LocalDate date = query.getDate() == null ? LocalDate.now() : query.getDate();
+        List<ScheduleVO> list = scheduleMapper.selectByMovie(query.getMovieId(), date);
+        list.forEach(this::fillAvailable);
+        return list;
+    }
+
+    public ScheduleVO detail(Long id) {
+        ScheduleVO vo = scheduleMapper.selectById(id);
+        if (vo == null) {
+            throw new BizException(ErrorCode.SCHEDULE_NOT_FOUND, "场次不存在");
+        }
+        fillAvailable(vo);
+        return vo;
+    }
+
+    public SeatMapVO seatMap(Long scheduleId) {
+        ScheduleVO schedule = detail(scheduleId);
+        List<SeatVO> seats = scheduleMapper.selectSeatMap(scheduleId);
+        SeatMapVO map = new SeatMapVO();
+        map.setSchedule(schedule);
+        map.setSeats(seats);
+        return map;
+    }
+
+    private void fillAvailable(ScheduleVO vo) {
+        int total = vo.getSeatTotal() == null ? 0 : vo.getSeatTotal();
+        int sold = vo.getSeatSold() == null ? 0 : vo.getSeatSold();
+        vo.setAvailableSeats(Math.max(total - sold, 0));
+    }
+}

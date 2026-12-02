@@ -32,6 +32,8 @@ public final class ErrorCode {
 
     /** 影片不存在 */
     public static final int MOVIE_NOT_FOUND = 3010;
+    /** 场次不存在 */
+    public static final int SCHEDULE_NOT_FOUND = 3011;
 
     /** 系统内部错误 */
     public static final int SYSTEM_ERROR = 4001;
