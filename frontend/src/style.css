@@ -1,7 +1,7 @@
 @import 'tailwindcss';
 
 @theme {
-  /* 品牌色：与 Naive UI 主题保持一致 */
+  /* 品牌色，与 Naive UI 主题保持一致 */
   --color-brand-50: #eef2ff;
   --color-brand-100: #e0e7ff;
   --color-brand-200: #c7d2fe;
@@ -28,32 +28,4 @@ body {
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   background-color: #f8fafc;
-}
-
-/* 登录页背景的柔光装饰 */
-.brand-glow::before,
-.brand-glow::after {
-  content: '';
-  position: absolute;
-  border-radius: 9999px;
-  filter: blur(80px);
-  opacity: 0.55;
-  pointer-events: none;
-}
-
-.brand-glow::before {
-  width: 420px;
-  height: 420px;
-  background: #818cf8;
-  top: -120px;
-  right: -80px;
-}
-
-.brand-glow::after {
-  width: 360px;
-  height: 360px;
-  background: #f472b6;
-  bottom: -140px;
-  left: -100px;
-  opacity: 0.35;
 }

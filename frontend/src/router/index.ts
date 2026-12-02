@@ -12,10 +12,16 @@ const router = createRouter({
       meta: { public: true, title: '登录' },
     },
     {
+      path: '/register',
+      name: 'register',
+      component: () => import('@/views/RegisterView.vue'),
+      meta: { public: true, title: '注册' },
+    },
+    {
       path: '/',
       name: 'home',
       component: () => import('@/views/HomeView.vue'),
-      meta: { title: '首页' },
+      meta: { title: '账户' },
     },
     {
       path: '/:pathMatch(.*)*',
@@ -30,7 +36,7 @@ router.beforeEach((to) => {
   if (!to.meta.public && !store.isLoggedIn) {
     return { name: 'login', query: { redirect: to.fullPath } }
   }
-  if (to.name === 'login' && store.isLoggedIn) {
+  if (to.meta.public && store.isLoggedIn) {
     return { name: 'home' }
   }
   return true
@@ -38,7 +44,7 @@ router.beforeEach((to) => {
 
 router.afterEach((to) => {
   const title = to.meta.title as string | undefined
-  document.title = title ? `${title} · 影院订票管理系统` : '影院订票管理系统'
+  document.title = title ? `${title} · 星轶影城` : '星轶影城'
 })
 
 export default router

@@ -15,6 +15,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.util.UUID;
 
 /**
  * 认证业务：注册、登录、查询当前用户。
@@ -37,8 +38,9 @@ public class AuthService {
         }
 
         User user = new User();
-        // 业务编号依赖自增主键，先放占位值，插入后再回填
-        user.setUserNo("PENDING");
+        // 业务编号依赖自增主键，插入前先放一个唯一占位值，
+        // 用 UUID 片段而不是固定字符串，避免并发注册时撞上 user_no 唯一索引。
+        user.setUserNo("P" + UUID.randomUUID().toString().replace("-", "").substring(0, 11));
         user.setPhone(dto.getPhone());
         user.setPassword(passwordUtil.encode(dto.getPassword()));
         user.setNickname(dto.getNickname());
