@@ -1,5 +1,6 @@
 package com.cinema.module.cinema.controller;
 
+import com.cinema.common.audit.AuditLog;
 import com.cinema.common.result.R;
 import com.cinema.module.cinema.dto.CinemaSaveDTO;
 import com.cinema.module.cinema.service.CinemaService;
@@ -26,18 +27,21 @@ public class AdminCinemaController {
         return R.ok(cinemaService.list());
     }
 
+    @AuditLog(type = "CINEMA_CREATE", target = "影院")
     @Operation(summary = "新增影院（超级管理员）")
     @PostMapping
     public R<CinemaVO> create(@RequestBody @Valid CinemaSaveDTO dto) {
         return R.ok(cinemaService.create(dto));
     }
 
+    @AuditLog(type = "CINEMA_UPDATE", target = "影院")
     @Operation(summary = "编辑影院")
     @PutMapping("/{id}")
     public R<CinemaVO> update(@PathVariable Long id, @RequestBody @Valid CinemaSaveDTO dto) {
         return R.ok(cinemaService.update(id, dto));
     }
 
+    @AuditLog(type = "CINEMA_STATUS", target = "影院")
     @Operation(summary = "启用 / 停业（超级管理员）")
     @PutMapping("/{id}/status")
     public R<Void> updateStatus(@PathVariable Long id, @RequestParam Integer status) {

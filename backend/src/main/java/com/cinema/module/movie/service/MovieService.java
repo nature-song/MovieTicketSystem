@@ -98,6 +98,23 @@ public class MovieService {
     }
 
     /**
+     * 立即上映：把上映日期改为今天。若下映日期已过则顺延 90 天，
+     * 避免出现「上映日期在今天、下映日期却在昨天」的矛盾数据。
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public MovieVO release(Long id) {
+        AdminGuard.requireSuperAdmin();
+        Movie movie = requireMovie(id);
+        java.time.LocalDate today = java.time.LocalDate.now();
+        java.time.LocalDate offline = movie.getOfflineDate();
+        if (offline == null || offline.isBefore(today)) {
+            offline = today.plusDays(90);
+        }
+        movieMapper.updateReleaseDate(id, today, offline);
+        return movieMapper.selectDetail(id);
+    }
+
+    /**
      * 上传海报，立即写入影片记录并返回可访问路径。
      */
     @Transactional(rollbackFor = Exception.class)

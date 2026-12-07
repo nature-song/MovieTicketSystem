@@ -2,13 +2,14 @@
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RouterLink, useRoute } from 'vue-router'
-import { NButton, NSkeleton } from 'naive-ui'
+import { NButton, NSkeleton, useMessage } from 'naive-ui'
 
-import { getOrder } from '@/api/order'
+import { applyRefund, getOrder } from '@/api/order'
 import AppHeader from '@/components/AppHeader.vue'
 import type { OrderVO } from '@/types/api'
 
 const route = useRoute()
+const message = useMessage()
 const { t } = useI18n()
 
 const order = ref<OrderVO | null>(null)
@@ -36,6 +37,19 @@ const STATUS_STYLE: Record<number, string> = {
 const statusCls = computed(() =>
   order.value ? (STATUS_STYLE[order.value.status] ?? 'bg-slate-100') : '',
 )
+
+async function handleRefund() {
+  if (!order.value) {
+    return
+  }
+  try {
+    await applyRefund(order.value.id, '用户申请退票')
+    message.success('退票申请已提交，等待影院审核')
+    order.value = await getOrder(order.value.id)
+  } catch {
+    // 错误由请求层提示
+  }
+}
 
 function dt(value: string | null) {
   return value ? value.replace('T', ' ').slice(0, 16) : '-'
@@ -126,6 +140,12 @@ function seatText(rowNo: number, colNo: number) {
               {{ t('orderDetail.payNow', { price: `¥${order.payAmount}` }) }}
             </n-button>
           </RouterLink>
+        </div>
+
+        <div v-if="order.status === 1" class="mt-6">
+          <n-button secondary type="warning" block @click="handleRefund">
+            申请退票（开场前 30 分钟可申请，每月限 3 次）
+          </n-button>
         </div>
 
         <div class="mt-6 flex gap-4 text-sm">

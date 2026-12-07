@@ -137,6 +137,11 @@
         UPDATE t_movie SET status = #{status} WHERE id = #{id}
     </update>
 
+    <update id="updateReleaseDate">
+        UPDATE t_movie SET release_date = #{releaseDate}, offline_date = #{offlineDate}
+        WHERE id = #{id}
+    </update>
+
     <update id="updatePoster">
         UPDATE t_movie SET poster = #{poster} WHERE id = #{id}
     </update>

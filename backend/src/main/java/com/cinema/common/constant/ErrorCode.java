@@ -85,6 +85,9 @@ public final class ErrorCode {
     /** 场次超出影院营业时间 */
     public static final int OUT_OF_BUSINESS_HOURS = 3027;
 
+    /** 本月退票次数已达上限 */
+    public static final int REFUND_LIMIT_EXCEEDED = 3028;
+
     /** 系统内部错误 */
     public static final int SYSTEM_ERROR = 4001;
 }

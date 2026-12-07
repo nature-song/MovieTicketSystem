@@ -1,5 +1,6 @@
 package com.cinema.module.movie.controller;
 
+import com.cinema.common.audit.AuditLog;
 import com.cinema.common.result.PageResult;
 import com.cinema.common.result.R;
 import com.cinema.module.movie.dto.MovieSaveDTO;
@@ -33,18 +34,21 @@ public class AdminMovieController {
         return R.ok(movieService.adminPage(keyword, status, period, page, size));
     }
 
+    @AuditLog(type = "MOVIE_CREATE", target = "影片")
     @Operation(summary = "新增影片（超级管理员）")
     @PostMapping
     public R<MovieVO> create(@RequestBody @Valid MovieSaveDTO dto) {
         return R.ok(movieService.create(dto));
     }
 
+    @AuditLog(type = "MOVIE_UPDATE", target = "影片")
     @Operation(summary = "编辑影片（超级管理员）")
     @PutMapping("/{id}")
     public R<MovieVO> update(@PathVariable Long id, @RequestBody @Valid MovieSaveDTO dto) {
         return R.ok(movieService.update(id, dto));
     }
 
+    @AuditLog(type = "MOVIE_STATUS", target = "影片")
     @Operation(summary = "上架 / 下架（超级管理员）")
     @PutMapping("/{id}/status")
     public R<Void> updateStatus(@PathVariable Long id, @RequestParam Integer status) {
@@ -52,6 +56,14 @@ public class AdminMovieController {
         return R.ok();
     }
 
+    @AuditLog(type = "MOVIE_RELEASE", target = "影片")
+    @Operation(summary = "立即上映（把上映日期改为今天）")
+    @PutMapping("/{id}/release")
+    public R<MovieVO> release(@PathVariable Long id) {
+        return R.ok(movieService.release(id));
+    }
+
+    @AuditLog(type = "MOVIE_POSTER", target = "影片")
     @Operation(summary = "上传海报（超级管理员）")
     @PostMapping("/{id}/poster")
     public R<String> uploadPoster(@PathVariable Long id, @RequestParam("file") MultipartFile file) {

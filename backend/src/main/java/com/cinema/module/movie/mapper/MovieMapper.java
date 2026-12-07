@@ -43,6 +43,11 @@ public interface MovieMapper {
 
     int updateStatus(@Param("id") Long id, @Param("status") Integer status);
 
+    /** 立即上映：把上映日期改为今天，必要时顺延下映日期 */
+    int updateReleaseDate(@Param("id") Long id,
+                          @Param("releaseDate") java.time.LocalDate releaseDate,
+                          @Param("offlineDate") java.time.LocalDate offlineDate);
+
     int updatePoster(@Param("id") Long id, @Param("poster") String poster);
 
     long countUnfinishedSchedules(@Param("movieId") Long movieId);

@@ -14,6 +14,10 @@ public final class AdminContext {
         HOLDER.set(principal);
     }
 
+    public static boolean isPresent() {
+        return HOLDER.get() != null;
+    }
+
     public static AdminPrincipal get() {
         return HOLDER.get();
     }

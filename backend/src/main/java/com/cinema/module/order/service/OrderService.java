@@ -175,6 +175,16 @@ public class OrderService {
         }
     }
 
+    /**
+     * 用户提交退票申请后，订单由已支付置为退款中。座位此时仍占用，
+     * 待管理员审核通过（状态转 5）时再由触发器释放。
+     */
+    public void markRefunding(Long orderId, Long userId) {
+        if (orderMapper.updateToRefunding(orderId, userId) == 0) {
+            throw new BizException(ErrorCode.ORDER_STATUS_INVALID, "订单状态已变更，请刷新后重试");
+        }
+    }
+
     private void insertOrderWithNoRetry(Order order) {
         for (int attempt = 1; attempt <= 3; attempt++) {
             order.setOrderNo("O" + LocalDateTime.now().format(ORDER_NO_TIME)

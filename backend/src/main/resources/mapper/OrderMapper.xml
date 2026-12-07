@@ -101,6 +101,7 @@
         WHERE o.user_id = #{userId}
         GROUP BY o.status
     </select>
+
     <update id="updateToPaid">
         UPDATE t_order
         SET status      = 1,
@@ -118,5 +119,107 @@
           AND user_id = #{userId}
           AND status = 0
     </update>
+
+    <update id="updateToCancelledByAdmin">
+        UPDATE t_order SET status = 3 WHERE id = #{id} AND status = 0
+    </update>
+
+    <update id="updateToCompleted">
+        UPDATE t_order SET status = 2 WHERE id = #{id} AND status = 1
+    </update>
+
+    <update id="updateToRefunding">
+        UPDATE t_order SET status = 4 WHERE id = #{id} AND user_id = #{userId} AND status = 1
+    </update>
+
+    <!-- ================= 管理端 ================= -->
+
+    <sql id="adminFrom">
+        FROM t_order o
+                 JOIN t_user u ON u.id = o.user_id
+                 JOIN t_schedule sc ON sc.id = o.schedule_id
+                 JOIN t_movie m ON m.id = sc.movie_id
+                 JOIN t_cinema c ON c.id = sc.cinema_id
+                 JOIN t_hall h ON h.id = sc.hall_id
+        <where>
+            <if test="q.orderNo != null and q.orderNo != ''">
+                AND o.order_no LIKE CONCAT('%', #{q.orderNo}, '%')
+            </if>
+            <if test="q.phone != null and q.phone != ''">
+                AND u.phone LIKE CONCAT('%', #{q.phone}, '%')
+            </if>
+            <if test="q.cinemaId != null">
+                AND sc.cinema_id = #{q.cinemaId}
+            </if>
+            <if test="q.status != null">
+                AND o.status = #{q.status}
+            </if>
+            <if test="q.startDate != null">
+                AND DATE(o.created_at) &gt;= #{q.startDate}
+            </if>
+            <if test="q.endDate != null">
+                AND DATE(o.created_at) &lt;= #{q.endDate}
+            </if>
+        </where>
+    </sql>
+
+    <select id="selectAdminPage" resultType="com.cinema.module.order.vo.AdminOrderVO">
+        SELECT o.id,
+               o.order_no     AS orderNo,
+               o.user_id      AS userId,
+               u.phone        AS userPhone,
+               u.nickname     AS userNickname,
+               c.id           AS cinemaId,
+               c.name         AS cinemaName,
+               m.title        AS movieTitle,
+               h.name         AS hallName,
+               sc.show_date   AS showDate,
+               sc.start_time  AS startTime,
+               o.ticket_count AS ticketCount,
+               o.total_amount AS totalAmount,
+               o.pay_amount   AS payAmount,
+               o.status,
+               o.pickup_code  AS pickupCode,
+               o.pay_time     AS payTime,
+               o.expire_time  AS expireTime,
+               o.created_at   AS createdAt
+        <include refid="adminFrom"/>
+        ORDER BY o.created_at DESC, o.id DESC
+        LIMIT #{offset}, #{size}
+    </select>
+
+    <select id="countAdmin" resultType="long">
+        SELECT COUNT(*)
+        <include refid="adminFrom"/>
+    </select>
+
+    <select id="selectAdminDetail" resultType="com.cinema.module.order.vo.AdminOrderVO">
+        SELECT o.id,
+               o.order_no     AS orderNo,
+               o.user_id      AS userId,
+               u.phone        AS userPhone,
+               u.nickname     AS userNickname,
+               c.id           AS cinemaId,
+               c.name         AS cinemaName,
+               m.title        AS movieTitle,
+               h.name         AS hallName,
+               sc.show_date   AS showDate,
+               sc.start_time  AS startTime,
+               o.ticket_count AS ticketCount,
+               o.total_amount AS totalAmount,
+               o.pay_amount   AS payAmount,
+               o.status,
+               o.pickup_code  AS pickupCode,
+               o.pay_time     AS payTime,
+               o.expire_time  AS expireTime,
+               o.created_at   AS createdAt
+        FROM t_order o
+                 JOIN t_user u ON u.id = o.user_id
+                 JOIN t_schedule sc ON sc.id = o.schedule_id
+                 JOIN t_movie m ON m.id = sc.movie_id
+                 JOIN t_cinema c ON c.id = sc.cinema_id
+                 JOIN t_hall h ON h.id = sc.hall_id
+        WHERE o.id = #{id}
+    </select>
 
 </mapper>

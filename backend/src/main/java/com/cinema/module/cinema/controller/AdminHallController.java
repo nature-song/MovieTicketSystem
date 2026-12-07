@@ -1,5 +1,6 @@
 package com.cinema.module.cinema.controller;
 
+import com.cinema.common.audit.AuditLog;
 import com.cinema.common.result.R;
 import com.cinema.module.cinema.dto.HallSaveDTO;
 import com.cinema.module.cinema.entity.Seat;
@@ -27,18 +28,21 @@ public class AdminHallController {
         return R.ok(hallService.list(cinemaId));
     }
 
+    @AuditLog(type = "HALL_CREATE", target = "影厅")
     @Operation(summary = "新增影厅并生成座位")
     @PostMapping
     public R<HallVO> create(@RequestBody @Valid HallSaveDTO dto) {
         return R.ok(hallService.create(dto));
     }
 
+    @AuditLog(type = "HALL_UPDATE", target = "影厅")
     @Operation(summary = "编辑影厅名称与类型")
     @PutMapping("/{id}")
     public R<HallVO> update(@PathVariable Long id, @RequestBody @Valid HallSaveDTO dto) {
         return R.ok(hallService.update(id, dto));
     }
 
+    @AuditLog(type = "HALL_STATUS", target = "影厅")
     @Operation(summary = "启用 / 停用")
     @PutMapping("/{id}/status")
     public R<Void> updateStatus(@PathVariable Long id, @RequestParam Integer status) {

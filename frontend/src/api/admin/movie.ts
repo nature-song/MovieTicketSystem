@@ -46,3 +46,7 @@ export function uploadMoviePoster(id: number, file: File) {
     headers: { 'Content-Type': 'multipart/form-data' },
   })
 }
+
+export function releaseMovie(id: number) {
+  return adminRequest<MovieVO>({ url: `/movies/${id}/release`, method: 'put' })
+}

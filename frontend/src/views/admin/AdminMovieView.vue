@@ -5,6 +5,7 @@ import { NButton, NInput, NInputNumber, NModal, NSelect, useMessage } from 'naiv
 import {
   createMovie,
   listAdminMovies,
+  releaseMovie,
   updateMovie,
   updateMovieStatus,
   uploadMoviePoster,
@@ -163,6 +164,16 @@ async function save() {
   }
 }
 
+async function handleRelease(m: MovieVO) {
+  try {
+    await releaseMovie(m.id)
+    message.success(`《${m.title}》已上映，可开始排片`)
+    await load()
+  } catch {
+    // 错误由请求层提示
+  }
+}
+
 async function toggleStatus(m: MovieVO) {
   try {
     await updateMovieStatus(m.id, m.status === 1 ? 0 : 1)
@@ -288,6 +299,13 @@ async function onFileChange(event: Event) {
                 </button>
                 <button class="ml-3 text-xs text-brand-600 hover:underline" @click="choosePoster(m)">
                   海报
+                </button>
+                <button
+                  v-if="periodState(m).text === '未上映'"
+                  class="ml-3 text-xs text-sky-600 hover:underline"
+                  @click="handleRelease(m)"
+                >
+                  立即上映
                 </button>
                 <button
                   class="ml-3 text-xs hover:underline"

@@ -1,6 +1,8 @@
 package com.cinema.module.order.mapper;
 
+import com.cinema.module.order.dto.AdminOrderQueryDTO;
 import com.cinema.module.order.entity.Order;
+import com.cinema.module.order.vo.AdminOrderVO;
 import com.cinema.module.order.vo.OrderListItemVO;
 import com.cinema.module.order.vo.OrderSeatVO;
 import com.cinema.module.order.vo.OrderStatusCountVO;
@@ -44,4 +46,23 @@ public interface OrderMapper {
 
     /** 待支付订单置为已取消（触发器负责释放座位） */
     int updateToCancelled(@Param("id") Long id, @Param("userId") Long userId);
+
+    /* ---------------- 管理端 ---------------- */
+
+    List<AdminOrderVO> selectAdminPage(@Param("q") AdminOrderQueryDTO query,
+                                       @Param("offset") int offset,
+                                       @Param("size") int size);
+
+    long countAdmin(@Param("q") AdminOrderQueryDTO query);
+
+    AdminOrderVO selectAdminDetail(@Param("id") Long id);
+
+    /** 管理员代客取消未支付订单 */
+    int updateToCancelledByAdmin(@Param("id") Long id);
+
+    /** 已支付置为已完成（取票码核销） */
+    int updateToCompleted(@Param("id") Long id);
+
+    /** 已支付置为退款中（用户提交退票申请后） */
+    int updateToRefunding(@Param("id") Long id, @Param("userId") Long userId);
 }

@@ -1,5 +1,6 @@
 package com.cinema.module.schedule.controller;
 
+import com.cinema.common.audit.AuditLog;
 import com.cinema.common.result.R;
 import com.cinema.module.schedule.dto.AutoScheduleDTO;
 import com.cinema.module.schedule.dto.ScheduleBatchDTO;
@@ -50,30 +51,35 @@ public class AdminScheduleController {
         return R.ok(adminScheduleService.freeSlots(hallId, date));
     }
 
+    @AuditLog(type = "SCHEDULE_CREATE", target = "场次")
     @Operation(summary = "单条添加场次")
     @PostMapping
     public R<ScheduleVO> create(@RequestBody @Valid ScheduleSaveDTO dto) {
         return R.ok(adminScheduleService.create(dto));
     }
 
+    @AuditLog(type = "SCHEDULE_BATCH", target = "场次")
     @Operation(summary = "批量生成场次（固定节奏，调用存储过程）")
     @PostMapping("/batch")
     public R<ScheduleBatchResultVO> batch(@RequestBody @Valid ScheduleBatchDTO dto) {
         return R.ok(adminScheduleService.batch(dto));
     }
 
+    @AuditLog(type = "SCHEDULE_AUTO", target = "场次")
     @Operation(summary = "智能排片（自动寻找空档）")
     @PostMapping("/auto")
     public R<AutoScheduleResultVO> auto(@RequestBody @Valid AutoScheduleDTO dto) {
         return R.ok(adminScheduleService.autoCreate(dto));
     }
 
+    @AuditLog(type = "SCHEDULE_PRICE", target = "场次")
     @Operation(summary = "单场次改价")
     @PutMapping("/{id}/price")
     public R<ScheduleVO> updatePrice(@PathVariable Long id, @RequestParam BigDecimal price) {
         return R.ok(adminScheduleService.updatePrice(id, price));
     }
 
+    @AuditLog(type = "SCHEDULE_STATUS", target = "场次")
     @Operation(summary = "停售 / 恢复")
     @PutMapping("/{id}/status")
     public R<Void> updateStatus(@PathVariable Long id, @RequestParam Integer status) {

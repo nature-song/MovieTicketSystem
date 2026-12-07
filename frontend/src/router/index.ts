@@ -103,6 +103,24 @@ const router = createRouter({
           component: () => import('@/views/admin/AdminScheduleView.vue'),
           meta: { title: '排片管理' },
         },
+        {
+          path: 'orders',
+          name: 'adminOrders',
+          component: () => import('@/views/admin/AdminOrderView.vue'),
+          meta: { title: '订单管理' },
+        },
+        {
+          path: 'refunds',
+          name: 'adminRefunds',
+          component: () => import('@/views/admin/AdminRefundView.vue'),
+          meta: { title: '退票审核' },
+        },
+        {
+          path: 'logs',
+          name: 'adminLogs',
+          component: () => import('@/views/admin/AdminLogView.vue'),
+          meta: { title: '操作日志' },
+        },
       ],
     },
 
