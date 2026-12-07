@@ -8,7 +8,7 @@ import lombok.Data;
 @Data
 public class PayDTO {
 
-    @NotNull(message = "请指定订单")
+    /** 由路径参数回填，不从前端取 */
     private Long orderId;
 
     /** 1 模拟 / 2 支付宝 / 3 微信 */

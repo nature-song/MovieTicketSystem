@@ -10,6 +10,10 @@ export function createOrder(data: CreateOrderPayload) {
   return request<OrderVO>({ url: '/orders', method: 'post', data })
 }
 
+export function cancelOrder(id: number) {
+  return request<OrderVO>({ url: `/orders/${id}/cancel`, method: 'put' })
+}
+
 export function getOrder(id: string | number) {
   return request<OrderVO>({ url: `/orders/${id}`, method: 'get' })
 }

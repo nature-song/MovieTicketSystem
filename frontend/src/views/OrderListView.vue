@@ -2,14 +2,15 @@
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
-import { NSkeleton } from 'naive-ui'
+import { NSkeleton, useMessage } from 'naive-ui'
 
-import { getOrderCounts, listOrders } from '@/api/order'
+import { cancelOrder, getOrderCounts, listOrders } from '@/api/order'
 import AppHeader from '@/components/AppHeader.vue'
 import type { OrderListItemVO, OrderStatusCountVO } from '@/types/api'
 
 const route = useRoute()
 const router = useRouter()
+const message = useMessage()
 const { t } = useI18n()
 
 const TABS = computed<{ label: string; status?: number }[]>(() => [
@@ -77,6 +78,16 @@ async function switchTab(status?: number) {
 
 function dt(value: string) {
   return value.replace('T', ' ').slice(5, 16)
+}
+
+async function handleCancel(order: OrderListItemVO) {
+  try {
+    await cancelOrder(order.id)
+    message.success(t('orders.cancelSuccess'))
+    await Promise.all([load(), loadCounts()])
+  } catch {
+    // 错误由请求层提示
+  }
 }
 </script>
 
@@ -159,7 +170,16 @@ function dt(value: string) {
 
             <div class="mt-1.5 flex items-center justify-between">
               <span class="text-xs text-slate-400">{{ t('orders.orderNo') }} {{ o.orderNo }}</span>
-              <span class="text-sm font-medium text-slate-900">¥{{ o.payAmount }}</span>
+              <div class="flex items-center gap-3">
+                <button
+                  v-if="o.status === 0"
+                  class="text-xs text-amber-600 hover:underline"
+                  @click.prevent.stop="handleCancel(o)"
+                >
+                  {{ t('orders.cancel') }}
+                </button>
+                <span class="text-sm font-medium text-slate-900">¥{{ o.payAmount }}</span>
+              </div>
             </div>
           </div>
         </RouterLink>

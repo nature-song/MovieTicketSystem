@@ -27,7 +27,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 /**
- * 下单业务。
+ * 下单与订单查询。
  *
  * 座位冲突由 uk_schedule_seat(schedule_id, seat_id, hold_flag) 唯一索引兜底：
  * 两个人同时抢同一座位时，后插入的一方会触发重复键，整笔订单回滚。
@@ -36,8 +36,10 @@ import java.util.List;
 @RequiredArgsConstructor
 public class OrderService {
 
-    /** 未支付订单锁座时长（分钟） */
+    /** 未支付订单锁座时长（分钟），对应规则 R-02 */
     private static final int LOCK_MINUTES = 15;
+    /** 单笔限购数量，对应规则 R-05 */
+    private static final int MAX_TICKETS = 6;
 
     private static final SecureRandom RANDOM = new SecureRandom();
     private static final DateTimeFormatter ORDER_NO_TIME =
@@ -55,15 +57,22 @@ public class OrderService {
         }
 
         List<Long> seatIds = dto.getSeatIds().stream().distinct().toList();
+        if (seatIds.size() > MAX_TICKETS) {
+            throw new BizException(ErrorCode.PURCHASE_LIMIT_EXCEEDED, "单笔订单最多购买 6 张票");
+        }
+
         List<SeatVO> seats = scheduleService.seatsByIds(schedule.getId(), seatIds);
         if (seats.size() != seatIds.size()) {
             throw new BizException(ErrorCode.SEAT_NOT_FOUND, "所选座位不存在");
         }
         for (SeatVO seat : seats) {
-            if (seat.getStatus() == 2) {
+            if (seat.getState() == null) {
+                continue;
+            }
+            if (seat.getState() == 3) {
                 throw new BizException(ErrorCode.SEAT_NOT_AVAILABLE, "所选座位不可售");
             }
-            if (seat.getStatus() == 1) {
+            if (seat.getState() != 0) {
                 throw new BizException(ErrorCode.SEAT_OCCUPIED, "座位已被占用，请重新选择");
             }
         }
@@ -94,9 +103,11 @@ public class OrderService {
         order.setPointsAmount(BigDecimal.ZERO);
         order.setPayAmount(payAmount);
         order.setStatus(0);
+        // 取票码在支付成功时生成，下单阶段为空
+        order.setPickupCode(null);
         order.setExpireTime(LocalDateTime.now().plusMinutes(LOCK_MINUTES));
 
-        insertOrderWithCodeRetry(order);
+        insertOrderWithNoRetry(order);
 
         for (SeatVO seat : seats) {
             try {
@@ -138,23 +149,36 @@ public class OrderService {
     }
 
     /**
-     * 把待支付订单标记为已支付。积分累计、累计消费与会员升级由数据库触发器完成。
+     * 取消未支付订单。座位由 t_order 更新触发器释放（规则 R-02、状态机 0→3）。
      */
-    public void markPaid(Long orderId, Integer payType) {
-        int rows = orderMapper.updateToPaid(orderId, payType);
+    @Transactional(rollbackFor = Exception.class)
+    public OrderVO cancel(Long userId, Long orderId) {
+        OrderVO order = detail(userId, orderId);
+        if (order.getStatus() != 0) {
+            throw new BizException(ErrorCode.ORDER_STATUS_INVALID, "只有待支付订单可以取消");
+        }
+        int rows = orderMapper.updateToCancelled(orderId, userId);
+        if (rows == 0) {
+            throw new BizException(ErrorCode.ORDER_STATUS_INVALID, "订单状态已变更，请刷新后重试");
+        }
+        return detail(userId, orderId);
+    }
+
+    /**
+     * 把待支付订单标记为已支付，写入支付方式与取票码。
+     * 积分累计、累计消费与会员升级由数据库触发器完成。
+     */
+    public void markPaid(Long orderId, Integer payType, String pickupCode) {
+        int rows = orderMapper.updateToPaid(orderId, payType, pickupCode);
         if (rows == 0) {
             throw new BizException(ErrorCode.ORDER_STATUS_INVALID, "订单状态已变更，请刷新后重试");
         }
     }
 
-    /**
-     * 取票码是唯一索引，随机生成可能撞号，冲突时换一个重试。
-     */
-    private void insertOrderWithCodeRetry(Order order) {
+    private void insertOrderWithNoRetry(Order order) {
         for (int attempt = 1; attempt <= 3; attempt++) {
             order.setOrderNo("O" + LocalDateTime.now().format(ORDER_NO_TIME)
                     + String.format("%04d", RANDOM.nextInt(10000)));
-            order.setPickupCode(String.format("%08d", RANDOM.nextInt(100_000_000)));
             try {
                 orderMapper.insert(order);
                 return;

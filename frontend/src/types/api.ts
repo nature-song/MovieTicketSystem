@@ -81,13 +81,13 @@ export interface ScheduleVO {
   availableSeats: number
 }
 
-/** 座位，对应后端 SeatVO。status: 0 可售 / 1 已售 / 2 不可用 */
+/** 座位，对应后端 SeatVO。state: 0 可售 / 1 已售 / 2 锁定中 / 3 不可售 */
 export interface SeatVO {
   id: number
   rowNo: number
   colNo: number
   seatType: number
-  status: number
+  state: number
 }
 
 /** 选座页数据，对应后端 SeatMapVO */

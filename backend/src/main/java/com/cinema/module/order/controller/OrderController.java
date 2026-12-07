@@ -47,6 +47,12 @@ public class OrderController {
         return R.ok(orderService.statusCounts(UserContext.getUserId()));
     }
 
+    @Operation(summary = "取消未支付订单")
+    @PutMapping("/{id}/cancel")
+    public R<OrderVO> cancel(@PathVariable Long id) {
+        return R.ok(orderService.cancel(UserContext.getUserId(), id));
+    }
+
     @Operation(summary = "订单详情")
     @GetMapping("/{id}")
     public R<OrderVO> detail(@PathVariable Long id) {

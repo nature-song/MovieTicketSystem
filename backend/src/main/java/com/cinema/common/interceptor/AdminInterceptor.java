@@ -38,7 +38,7 @@ public class AdminInterceptor implements HandlerInterceptor {
         try {
             Claims claims = jwtUtil.parse(header.substring(7).trim());
             if (!"ADMIN".equals(claims.get("role", String.class))) {
-                write(response, HttpServletResponse.SC_FORBIDDEN, ErrorCode.ADMIN_FORBIDDEN, "没有管理权限");
+                write(response, HttpServletResponse.SC_FORBIDDEN, ErrorCode.FORBIDDEN, "无访问权限");
                 return false;
             }
 

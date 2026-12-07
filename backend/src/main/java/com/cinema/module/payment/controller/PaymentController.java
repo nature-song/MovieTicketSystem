@@ -9,25 +9,26 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 /**
- * 支付接口，需登录。
+ * 支付接口。
+ *
+ * 路径按系统设计报告 C-05 定在订单资源下：POST /api/v1/orders/{id}/pay，
+ * 这里复用订单前缀，避免出现 /payments 这种报告里没有的资源。
  */
 @Tag(name = "支付", description = "订单支付")
 @RestController
-@RequestMapping("/api/v1/payments")
+@RequestMapping("/api/v1/orders")
 @RequiredArgsConstructor
 public class PaymentController {
 
     private final PaymentService paymentService;
 
     @Operation(summary = "支付订单（模拟渠道回调，成功后返回最新订单）")
-    @PostMapping
-    public R<OrderVO> pay(@RequestBody @Valid PayDTO dto) {
+    @PostMapping("/{id}/pay")
+    public R<OrderVO> pay(@PathVariable Long id, @RequestBody @Valid PayDTO dto) {
+        dto.setOrderId(id);
         return R.ok(paymentService.pay(UserContext.getUserId(), dto));
     }
 }

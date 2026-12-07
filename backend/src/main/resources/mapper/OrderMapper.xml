@@ -103,10 +103,19 @@
     </select>
     <update id="updateToPaid">
         UPDATE t_order
-        SET status   = 1,
-            pay_type = #{payType},
-            pay_time = NOW()
+        SET status      = 1,
+            pay_type    = #{payType},
+            pay_time    = NOW(),
+            pickup_code = #{pickupCode}
         WHERE id = #{id}
+          AND status = 0
+    </update>
+
+    <update id="updateToCancelled">
+        UPDATE t_order
+        SET status = 3
+        WHERE id = #{id}
+          AND user_id = #{userId}
           AND status = 0
     </update>
 

@@ -32,6 +32,15 @@ public class CinemaService {
         return cinemaMapper.selectList(AdminContext.cinemaId());
     }
 
+    /**
+     * 观众端可见的影院，仅营业中的。
+     */
+    public List<CinemaVO> listOpen() {
+        return cinemaMapper.selectList(null).stream()
+                .filter(c -> c.getStatus() != null && c.getStatus() == 1)
+                .toList();
+    }
+
     @Transactional(rollbackFor = Exception.class)
     public CinemaVO create(CinemaSaveDTO dto) {
         AdminGuard.requireSuperAdmin();

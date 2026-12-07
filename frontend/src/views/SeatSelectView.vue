@@ -48,7 +48,7 @@ function restoreSelection() {
   sessionStorage.removeItem(storageKey.value)
   try {
     const ids: number[] = JSON.parse(raw)
-    const available = new Set(data.value.seats.filter((s) => s.status === 0).map((s) => s.id))
+    const available = new Set(data.value.seats.filter((s) => s.state === 0).map((s) => s.id))
     selectedIds.value = ids.filter((id) => available.has(id)).slice(0, MAX_TICKETS)
   } catch {
     selectedIds.value = []
@@ -101,7 +101,7 @@ function seatText(seat: SeatVO) {
 }
 
 function toggleSeat(seat: SeatVO) {
-  if (seat.status !== 0) {
+  if (seat.state !== 0) {
     return
   }
   const index = selectedIds.value.indexOf(seat.id)
@@ -119,11 +119,14 @@ function toggleSeat(seat: SeatVO) {
 const SHOW_TYPE: Record<number, string> = { 1: '2D', 2: '3D', 3: 'IMAX' }
 
 function seatClass(seat: SeatVO) {
-  if (seat.status === 2) {
+  if (seat.state === 3) {
     return 'cursor-not-allowed border-slate-200 bg-slate-100 text-slate-300'
   }
-  if (seat.status === 1) {
+  if (seat.state === 1) {
     return 'cursor-not-allowed border-slate-400 bg-slate-400 text-white'
+  }
+  if (seat.state === 2) {
+    return 'cursor-not-allowed border-amber-300 bg-amber-100 text-amber-500'
   }
   if (selectedIds.value.includes(seat.id)) {
     return 'border-brand-600 bg-brand-600 text-white'
@@ -139,10 +142,13 @@ function seatClass(seat: SeatVO) {
 
 function seatTitle(seat: SeatVO) {
   const pos = seatText(seat)
-  if (seat.status === 1) {
+  if (seat.state === 1) {
     return t('seat.seatSold', { pos })
   }
-  if (seat.status === 2) {
+  if (seat.state === 2) {
+    return t('seat.seatLocked', { pos })
+  }
+  if (seat.state === 3) {
     return t('seat.seatUnavailable', { pos })
   }
   if (seat.seatType === 1) {
@@ -253,12 +259,12 @@ async function handleSubmit() {
                   :key="seat.id"
                   type="button"
                   :title="seatTitle(seat)"
-                  :disabled="seat.status !== 0"
+                  :disabled="seat.state !== 0"
                   class="flex h-6 w-6 items-center justify-center rounded-[3px] border text-[10px]"
                   :class="seatClass(seat)"
                   @click="toggleSeat(seat)"
                 >
-                  <span v-if="seat.status === 1">×</span>
+                  <span v-if="seat.state === 1 || seat.state === 2">×</span>
                 </button>
               </div>
               <span class="w-5"></span>
@@ -282,6 +288,10 @@ async function handleSubmit() {
           <span class="flex items-center gap-1.5">
             <i class="h-4 w-4 rounded-[3px] border border-sky-400 bg-sky-50"></i>
             {{ t('seat.legendAccessible') }}
+          </span>
+          <span class="flex items-center gap-1.5">
+            <i class="h-4 w-4 rounded-[3px] border border-amber-300 bg-amber-100"></i>
+            {{ t('seat.legendLocked') }}
           </span>
           <span class="flex items-center gap-1.5">
             <i class="h-4 w-4 rounded-[3px] bg-slate-400"></i>

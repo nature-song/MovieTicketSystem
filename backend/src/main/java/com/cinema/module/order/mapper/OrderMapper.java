@@ -37,6 +37,11 @@ public interface OrderMapper {
     /** 各状态订单数量 */
     List<OrderStatusCountVO> countGroupByStatus(@Param("userId") Long userId);
 
-    /** 待支付订单置为已支付，附带支付方式与支付时间 */
-    int updateToPaid(@Param("id") Long id, @Param("payType") Integer payType);
+    /** 待支付订单置为已支付，同时写入支付方式、支付时间与取票码 */
+    int updateToPaid(@Param("id") Long id,
+                     @Param("payType") Integer payType,
+                     @Param("pickupCode") String pickupCode);
+
+    /** 待支付订单置为已取消（触发器负责释放座位） */
+    int updateToCancelled(@Param("id") Long id, @Param("userId") Long userId);
 }

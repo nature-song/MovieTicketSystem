@@ -7,9 +7,9 @@ export interface AdminLoginPayload {
 }
 
 export function adminLoginApi(data: AdminLoginPayload) {
-  return adminRequest<AdminLoginVO>({ url: '/auth/login', method: 'post', data })
+  return adminRequest<AdminLoginVO>({ url: '/login', method: 'post', data })
 }
 
 export function adminMeApi() {
-  return adminRequest<AdminVO>({ url: '/auth/me', method: 'get' })
+  return adminRequest<AdminVO>({ url: '/me', method: 'get' })
 }

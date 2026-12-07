@@ -13,7 +13,7 @@ public final class AdminGuard {
 
     public static void requireSuperAdmin() {
         if (!AdminContext.isSuperAdmin()) {
-            throw new BizException(ErrorCode.ADMIN_FORBIDDEN, "只有超级管理员可以执行该操作");
+            throw new BizException(ErrorCode.FORBIDDEN, "只有超级管理员可以执行该操作");
         }
     }
 
@@ -26,12 +26,12 @@ public final class AdminGuard {
         }
         Long own = AdminContext.cinemaId();
         if (own == null || !own.equals(cinemaId)) {
-            throw new BizException(ErrorCode.ADMIN_FORBIDDEN, "没有该影院的操作权限");
+            throw new BizException(ErrorCode.FORBIDDEN, "没有该影院的操作权限");
         }
     }
 
     /**
-     * 列表查询时使用的影院过滤条件：超级管理员返回 null 表示全部。
+     * 列表查询时使用的影院过滤条件：超级管理员返回请求值，影院管理员强制为本影院。
      */
     public static Long scopeCinemaId(Long requested) {
         if (AdminContext.isSuperAdmin()) {

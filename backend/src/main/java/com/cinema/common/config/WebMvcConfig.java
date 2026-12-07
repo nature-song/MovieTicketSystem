@@ -36,6 +36,7 @@ public class WebMvcConfig implements WebMvcConfigurer {
             "/api/v1/auth/register",
             "/api/v1/movies/**",
             "/api/v1/schedules/**",
+            "/api/v1/cinemas/**",
             "/v3/api-docs/**",
             "/swagger-ui/**",
             "/swagger-ui.html",
@@ -53,7 +54,7 @@ public class WebMvcConfig implements WebMvcConfigurer {
         // 管理端令牌：登录接口开放，其余全部校验
         registry.addInterceptor(adminInterceptor)
                 .addPathPatterns(ADMIN_PREFIX)
-                .excludePathPatterns("/api/v1/admin/auth/login");
+                .excludePathPatterns("/api/v1/admin/login");
     }
 
     @Override

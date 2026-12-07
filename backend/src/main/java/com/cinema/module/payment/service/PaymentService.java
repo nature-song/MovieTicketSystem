@@ -20,8 +20,8 @@ import java.time.format.DateTimeFormatter;
  * 支付业务。
  *
  * 本项目不接入真实支付渠道，「确认支付」即视为渠道回调成功：
- * 写入支付流水后把订单置为已支付，积分累计、会员升级、累计消费
- * 全部由 t_order 的更新触发器完成，这里不重复计算。
+ * 写入支付流水后把订单置为已支付并生成取票码，积分累计、会员升级、
+ * 累计消费全部由 t_order 的更新触发器完成，这里不重复计算。
  */
 @Service
 @RequiredArgsConstructor
@@ -41,13 +41,11 @@ public class PaymentService {
             throw new BizException(ErrorCode.ORDER_STATUS_INVALID, "订单当前状态不可支付");
         }
         if (order.getExpireTime().isBefore(LocalDateTime.now())) {
-            throw new BizException(ErrorCode.ORDER_EXPIRED, "订单已超时，请重新下单");
+            throw new BizException(ErrorCode.ORDER_EXPIRED, "锁座已超时，请重新下单");
         }
 
         insertPaymentWithRetry(order, dto.getChannel());
-
-        // 状态变更后，积分与会员等级由数据库触发器处理
-        orderService.markPaid(order.getId(), dto.getChannel());
+        markPaidWithPickupCode(order, dto.getChannel());
 
         return orderService.detail(userId, order.getId());
     }
@@ -73,5 +71,19 @@ public class PaymentService {
             }
         }
         throw new BizException(ErrorCode.SYSTEM_ERROR, "支付流水号生成失败，请重试");
+    }
+
+    /** 取票码在支付成功时生成，是唯一索引，撞号则换一个重试 */
+    private void markPaidWithPickupCode(OrderVO order, Integer channel) {
+        for (int attempt = 1; attempt <= 3; attempt++) {
+            String code = String.format("%08d", RANDOM.nextInt(100_000_000));
+            try {
+                orderService.markPaid(order.getId(), channel, code);
+                return;
+            } catch (DuplicateKeyException e) {
+                // 取票码撞号，换一个重试
+            }
+        }
+        throw new BizException(ErrorCode.SYSTEM_ERROR, "取票码生成失败，请重试");
     }
 }

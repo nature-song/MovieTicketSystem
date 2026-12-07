@@ -13,11 +13,12 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
 /**
- * 管理端认证接口。登录接口免校验，其余需管理员令牌。
+ * 管理端认证。
+ * 路径与系统设计报告 3.4 节接口清单 D-01 保持一致：POST /api/v1/admin/login。
  */
 @Tag(name = "管理端-认证", description = "管理员登录")
 @RestController
-@RequestMapping("/api/v1/admin/auth")
+@RequestMapping("/api/v1/admin")
 @RequiredArgsConstructor
 public class AdminAuthController {
 

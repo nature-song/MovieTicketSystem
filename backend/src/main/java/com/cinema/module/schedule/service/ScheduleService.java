@@ -35,7 +35,7 @@ public class ScheduleService {
     public ScheduleVO detail(Long id) {
         ScheduleVO vo = scheduleMapper.selectById(id);
         if (vo == null) {
-            throw new BizException(ErrorCode.SCHEDULE_NOT_FOUND, "场次不存在");
+            throw new BizException(ErrorCode.SCHEDULE_NOT_FOUND, "场次不存在或已停售");
         }
         fillAvailable(vo);
         return vo;

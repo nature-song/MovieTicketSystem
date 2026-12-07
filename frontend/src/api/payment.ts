@@ -8,5 +8,9 @@ export interface PayPayload {
 }
 
 export function payOrder(data: PayPayload) {
-  return request<OrderVO>({ url: '/payments', method: 'post', data })
+  return request<OrderVO>({
+    url: `/orders/${data.orderId}/pay`,
+    method: 'post',
+    data: { channel: data.channel },
+  })
 }
