@@ -2,6 +2,7 @@ package com.cinema.module.schedule.mapper;
 
 import com.cinema.module.schedule.vo.ScheduleVO;
 import com.cinema.module.schedule.vo.SeatVO;
+import com.cinema.module.schedule.vo.TimeRangeVO;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
@@ -39,6 +40,10 @@ public interface ScheduleMapper {
                        @Param("startTime") LocalDateTime startTime,
                        @Param("endTime") LocalDateTime endTime);
 
+    /** 某影厅某天已排场次的时间区间，用于空档查询与智能排片 */
+    List<TimeRangeVO> selectOccupiedByHallAndDate(@Param("hallId") Long hallId,
+                                                  @Param("date") LocalDate date);
+
     int insertSchedule(@Param("scheduleNo") String scheduleNo,
                        @Param("cinemaId") Long cinemaId,
                        @Param("hallId") Long hallId,
@@ -56,8 +61,6 @@ public interface ScheduleMapper {
     int updatePrice(@Param("id") Long id, @Param("basePrice") BigDecimal basePrice);
 
     int updateStatus(@Param("id") Long id, @Param("status") Integer status);
-
-    long countSoldSeats(@Param("id") Long id);
 
     /** 调用批量排片存储过程，返回参数写入 map */
     void callGenerateSchedules(Map<String, Object> params);

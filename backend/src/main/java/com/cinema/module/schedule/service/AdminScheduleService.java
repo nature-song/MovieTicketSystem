@@ -9,11 +9,15 @@ import com.cinema.module.cinema.service.CinemaService;
 import com.cinema.module.cinema.vo.CinemaVO;
 import com.cinema.module.movie.service.MovieService;
 import com.cinema.module.movie.vo.MovieVO;
+import com.cinema.module.schedule.dto.AutoScheduleDTO;
 import com.cinema.module.schedule.dto.ScheduleBatchDTO;
 import com.cinema.module.schedule.dto.ScheduleSaveDTO;
 import com.cinema.module.schedule.mapper.ScheduleMapper;
+import com.cinema.module.schedule.vo.AutoScheduleResultVO;
+import com.cinema.module.schedule.vo.FreeSlotVO;
 import com.cinema.module.schedule.vo.ScheduleBatchResultVO;
 import com.cinema.module.schedule.vo.ScheduleVO;
+import com.cinema.module.schedule.vo.TimeRangeVO;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -23,6 +27,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -32,7 +37,8 @@ import java.util.Map;
  *
  * 三条业务规则：
  * - R-03 同厅场次不重叠，间隔不少于 15 分钟：单条添加由 countConflict 校验，
- *   批量生成由存储过程 sp_generate_schedules 内部校验并整批回滚；
+ *   批量生成由存储过程 sp_generate_schedules 内部校验并整批回滚，
+ *   智能排片按已占用区间自动避开；
  * - R-04 影片仅可在上映日期至下映日期之间排片：本层校验；
  * - R-14 场次起止时间须落在影院营业时间内：本层校验。
  */
@@ -40,7 +46,12 @@ import java.util.Map;
 @RequiredArgsConstructor
 public class AdminScheduleService {
 
+    /** 场间清场与保洁时间，对应规则 R-03 */
+    private static final int CLEARANCE_MINUTES = 15;
+
     private static final DateTimeFormatter NO_TIME = DateTimeFormatter.ofPattern("yyyyMMddHHmm");
+    private static final LocalTime DEFAULT_OPEN = LocalTime.of(9, 0);
+    private static final LocalTime DEFAULT_CLOSE = LocalTime.of(23, 59);
 
     private final ScheduleMapper scheduleMapper;
     private final HallMapper hallMapper;
@@ -53,6 +64,35 @@ public class AdminScheduleService {
                 AdminGuard.scopeCinemaId(cinemaId), date, movieId, hallId, status);
         list.forEach(this::fillAvailable);
         return list;
+    }
+
+    /* ---------------- 空档查询 ---------------- */
+
+    /**
+     * 查某影厅某天的已排场次与空闲区间，排片前用来判断哪里还能放。
+     */
+    public FreeSlotVO freeSlots(Long hallId, LocalDate date) {
+        Hall hall = requireHall(hallId);
+        AdminGuard.requireCinemaAccess(hall.getCinemaId());
+        CinemaVO cinema = cinemaService.get(hall.getCinemaId());
+
+        LocalTime open = cinema.getOpenTime() == null ? DEFAULT_OPEN : cinema.getOpenTime();
+        LocalTime close = cinema.getCloseTime() == null ? DEFAULT_CLOSE : cinema.getCloseTime();
+
+        List<TimeRangeVO> occupied = scheduleMapper.selectOccupiedByHallAndDate(hallId, date);
+        List<TimeRangeVO> free = computeFree(date, open, close, occupied);
+
+        FreeSlotVO vo = new FreeSlotVO();
+        vo.setHallId(hall.getId());
+        vo.setHallName(hall.getName());
+        vo.setCinemaId(cinema.getId());
+        vo.setCinemaName(cinema.getName());
+        vo.setShowDate(date);
+        vo.setOpenTime(open);
+        vo.setCloseTime(close);
+        vo.setOccupied(occupied);
+        vo.setFree(free);
+        return vo;
     }
 
     /* ---------------- 单条添加 ---------------- */
@@ -82,7 +122,7 @@ public class AdminScheduleService {
         return vo;
     }
 
-    /* ---------------- 批量生成 ---------------- */
+    /* ---------------- 批量生成（固定节奏） ---------------- */
 
     @Transactional(rollbackFor = Exception.class)
     public ScheduleBatchResultVO batch(ScheduleBatchDTO dto) {
@@ -121,6 +161,75 @@ public class AdminScheduleService {
         return new ScheduleBatchResultVO(created == null ? 0 : created, msg);
     }
 
+    /* ---------------- 智能排片 ---------------- */
+
+    /**
+     * 只给影片、影厅、日期区间与每天场次，系统在营业时间内自动寻找空档。
+     * 与固定节奏的批量生成互为补充：前者省心，后者可控。
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public AutoScheduleResultVO autoCreate(AutoScheduleDTO dto) {
+        Hall hall = requireHall(dto.getHallId());
+        AdminGuard.requireCinemaAccess(hall.getCinemaId());
+        MovieVO movie = movieService.detail(dto.getMovieId());
+        CinemaVO cinema = cinemaService.get(hall.getCinemaId());
+
+        if (dto.getStartDate().isAfter(dto.getEndDate())) {
+            throw new BizException(ErrorCode.PARAM_INVALID, "结束日期不能早于起始日期");
+        }
+
+        LocalTime open = cinema.getOpenTime() == null ? DEFAULT_OPEN : cinema.getOpenTime();
+        LocalTime close = cinema.getCloseTime() == null ? DEFAULT_CLOSE : cinema.getCloseTime();
+        int duration = movie.getDuration();
+
+        int created = 0;
+        int skippedDays = 0;
+        int failedDays = 0;
+        List<String> failedDates = new ArrayList<>();
+
+        for (LocalDate day = dto.getStartDate(); !day.isAfter(dto.getEndDate()); day = day.plusDays(1)) {
+            if (!inPeriod(movie, day)) {
+                skippedDays++;
+                continue;
+            }
+
+            List<TimeRangeVO> occupied = scheduleMapper.selectOccupiedByHallAndDate(hall.getId(), day);
+            List<TimeRangeVO> free = computeFree(day, open, close, occupied);
+
+            int placedToday = 0;
+            for (TimeRangeVO window : free) {
+                LocalDateTime cursor = window.getStart();
+                while (placedToday < dto.getPerDay()) {
+                    LocalDateTime end = cursor.plusMinutes(duration);
+                    if (end.isAfter(window.getEnd())) {
+                        break;
+                    }
+                    String scheduleNo = "S" + cursor.format(NO_TIME)
+                            + String.format("%03d", hall.getId());
+                    scheduleMapper.insertSchedule(scheduleNo, hall.getCinemaId(), hall.getId(),
+                            movie.getId(), day, cursor, end, dto.getShowType(), dto.getLangType(),
+                            dto.getBasePrice(), hall.getSeatCount());
+                    created++;
+                    placedToday++;
+                    cursor = end.plusMinutes(CLEARANCE_MINUTES);
+                }
+                if (placedToday >= dto.getPerDay()) {
+                    break;
+                }
+            }
+
+            if (placedToday == 0) {
+                failedDays++;
+                failedDates.add(day.toString());
+            }
+        }
+
+        String message = failedDays == 0
+                ? String.format("成功生成 %d 个场次", created)
+                : String.format("生成 %d 个场次，%d 天无可用空档", created, failedDays);
+        return new AutoScheduleResultVO(created, skippedDays, failedDays, failedDates, message);
+    }
+
     /* ---------------- 改价与停售 ---------------- */
 
     @Transactional(rollbackFor = Exception.class)
@@ -146,7 +255,41 @@ public class AdminScheduleService {
         scheduleMapper.updateStatus(id, status);
     }
 
+    /* ---------------- 空档计算 ---------------- */
+
+    /**
+     * 营业时间内扣掉已排场次，且每段场次前后各留 15 分钟清场间隔。
+     */
+    private List<TimeRangeVO> computeFree(LocalDate date, LocalTime open, LocalTime close,
+                                          List<TimeRangeVO> occupied) {
+        LocalDateTime cursor = LocalDateTime.of(date, open);
+        LocalDateTime windowEnd = LocalDateTime.of(date, close);
+        List<TimeRangeVO> free = new ArrayList<>();
+
+        for (TimeRangeVO occ : occupied) {
+            LocalDateTime freeEnd = occ.getStart().minusMinutes(CLEARANCE_MINUTES);
+            if (freeEnd.isAfter(cursor)) {
+                free.add(new TimeRangeVO(cursor, freeEnd));
+            }
+            LocalDateTime next = occ.getEnd().plusMinutes(CLEARANCE_MINUTES);
+            if (next.isAfter(cursor)) {
+                cursor = next;
+            }
+        }
+        if (cursor.isBefore(windowEnd)) {
+            free.add(new TimeRangeVO(cursor, windowEnd));
+        }
+        return free;
+    }
+
     /* ---------------- 校验与工具 ---------------- */
+
+    private boolean inPeriod(MovieVO movie, LocalDate day) {
+        if (day.isBefore(movie.getReleaseDate())) {
+            return false;
+        }
+        return movie.getOfflineDate() == null || !day.isAfter(movie.getOfflineDate());
+    }
 
     private void validatePeriod(MovieVO movie, LocalDate showDate) {
         if (showDate.isBefore(movie.getReleaseDate())) {

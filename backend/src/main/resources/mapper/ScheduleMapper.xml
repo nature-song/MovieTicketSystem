@@ -125,6 +125,15 @@
           AND DATE_ADD(end_time, INTERVAL 15 MINUTE) &gt; #{startTime}
     </select>
 
+    <select id="selectOccupiedByHallAndDate" resultType="com.cinema.module.schedule.vo.TimeRangeVO">
+        SELECT start_time AS start, end_time AS end
+        FROM t_schedule
+        WHERE hall_id = #{hallId}
+          AND show_date = #{date}
+          AND status &lt;&gt; 2
+        ORDER BY start_time
+    </select>
+
     <insert id="insertSchedule">
         INSERT INTO t_schedule (schedule_no, cinema_id, hall_id, movie_id, show_date,
                                 start_time, end_time, show_type, lang_type,

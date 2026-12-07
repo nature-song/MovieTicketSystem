@@ -27,9 +27,10 @@ public class AdminMovieController {
     @GetMapping
     public R<PageResult<MovieVO>> list(@RequestParam(required = false) String keyword,
                                        @RequestParam(required = false) Integer status,
+                                       @RequestParam(required = false) String period,
                                        @RequestParam(defaultValue = "1") Integer page,
                                        @RequestParam(defaultValue = "10") Integer size) {
-        return R.ok(movieService.adminPage(keyword, status, page, size));
+        return R.ok(movieService.adminPage(keyword, status, period, page, size));
     }
 
     @Operation(summary = "新增影片（超级管理员）")

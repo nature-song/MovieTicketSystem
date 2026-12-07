@@ -25,10 +25,13 @@ public interface MovieMapper {
 
     List<MovieVO> selectAdminPage(@Param("keyword") String keyword,
                                   @Param("status") Integer status,
+                                  @Param("period") String period,
                                   @Param("offset") int offset,
                                   @Param("size") int size);
 
-    long countAdmin(@Param("keyword") String keyword, @Param("status") Integer status);
+    long countAdmin(@Param("keyword") String keyword,
+                    @Param("status") Integer status,
+                    @Param("period") String period);
 
     Movie selectById(@Param("id") Long id);
 

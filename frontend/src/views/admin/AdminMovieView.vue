@@ -31,6 +31,26 @@ const statusOptions = [
   { label: '已下架', value: 0 },
 ]
 
+/** 档期筛选：决定影片能不能排片 */
+const periodFilter = ref('')
+const periodOptions = [
+  { label: '全部档期', value: '' },
+  { label: '未上映', value: 'upcoming' },
+  { label: '上映中', value: 'showing' },
+  { label: '已下映', value: 'offline' },
+]
+
+function periodState(m: MovieVO): { text: string; cls: string } {
+  const today = new Date().toISOString().slice(0, 10)
+  if (m.releaseDate > today) {
+    return { text: '未上映', cls: 'bg-slate-100 text-slate-500' }
+  }
+  if (m.offlineDate && m.offlineDate < today) {
+    return { text: '已下映', cls: 'bg-slate-100 text-slate-400' }
+  }
+  return { text: '上映中', cls: 'bg-sky-50 text-sky-600' }
+}
+
 const totalPages = computed(() => Math.max(1, Math.ceil(total.value / pageSize)))
 
 async function load() {
@@ -39,6 +59,7 @@ async function load() {
     const data = await listAdminMovies({
       keyword: keyword.value.trim() || undefined,
       status: statusFilter.value < 0 ? undefined : statusFilter.value,
+      period: periodFilter.value || undefined,
       page: page.value,
       size: pageSize,
     })
@@ -199,6 +220,9 @@ async function onFileChange(event: Event) {
             @update:value="search"
           />
         </div>
+        <div class="w-32">
+          <n-select v-model:value="periodFilter" :options="periodOptions" @update:value="search" />
+        </div>
         <n-button @click="search">查询</n-button>
       </div>
 
@@ -215,16 +239,17 @@ async function onFileChange(event: Event) {
             <th class="px-4 py-3 font-medium">类型</th>
             <th class="px-4 py-3 font-medium">时长</th>
             <th class="px-4 py-3 font-medium">上映日期</th>
-            <th class="px-4 py-3 font-medium">状态</th>
+            <th class="px-4 py-3 font-medium">档期</th>
+            <th class="px-4 py-3 font-medium">上架状态</th>
             <th class="px-4 py-3 text-right font-medium">操作</th>
           </tr>
         </thead>
         <tbody class="divide-y divide-slate-100">
           <tr v-if="loading">
-            <td colspan="8" class="px-4 py-10 text-center text-slate-400">加载中…</td>
+            <td colspan="9" class="px-4 py-10 text-center text-slate-400">加载中…</td>
           </tr>
           <tr v-else-if="rows.length === 0">
-            <td colspan="8" class="px-4 py-10 text-center text-slate-400">暂无影片</td>
+            <td colspan="9" class="px-4 py-10 text-center text-slate-400">暂无影片</td>
           </tr>
           <tr v-for="m in rows" :key="m.id" class="hover:bg-slate-50/60">
             <td class="px-4 py-2">
@@ -240,6 +265,14 @@ async function onFileChange(event: Event) {
             <td class="px-4 py-2 text-slate-500">{{ m.genre || '-' }}</td>
             <td class="px-4 py-2 text-slate-500">{{ m.duration }} 分钟</td>
             <td class="px-4 py-2 text-slate-500">{{ m.releaseDate }}</td>
+            <td class="px-4 py-2">
+              <span
+                class="rounded-full px-2 py-0.5 text-xs"
+                :class="periodState(m).cls"
+              >
+                {{ periodState(m).text }}
+              </span>
+            </td>
             <td class="px-4 py-2">
               <span
                 class="rounded-full px-2 py-0.5 text-xs"

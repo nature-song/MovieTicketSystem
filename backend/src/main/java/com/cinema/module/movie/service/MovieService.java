@@ -54,16 +54,16 @@ public class MovieService {
 
     /* ---------------- 管理端 ---------------- */
 
-    public PageResult<MovieVO> adminPage(String keyword, Integer status, Integer page, Integer size) {
+    public PageResult<MovieVO> adminPage(String keyword, Integer status, String period, Integer page, Integer size) {
         int p = page == null || page < 1 ? 1 : page;
         int s = size == null || size < 1 ? 10 : Math.min(size, MAX_PAGE_SIZE);
 
-        long total = movieMapper.countAdmin(keyword, status);
+        long total = movieMapper.countAdmin(keyword, status, period);
         if (total == 0) {
             return PageResult.of(0, p, s, List.of());
         }
         int offset = (p - 1) * s;
-        return PageResult.of(total, p, s, movieMapper.selectAdminPage(keyword, status, offset, s));
+        return PageResult.of(total, p, s, movieMapper.selectAdminPage(keyword, status, period, offset, s));
     }
 
     @Transactional(rollbackFor = Exception.class)

@@ -17,6 +17,7 @@ export interface MovieSavePayload {
 export function listAdminMovies(params: {
   keyword?: string
   status?: number
+  period?: string
   page?: number
   size?: number
 }) {

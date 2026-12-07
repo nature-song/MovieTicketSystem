@@ -72,6 +72,16 @@
             <if test="status != null">
                 AND m.status = #{status}
             </if>
+            <if test="period == 'upcoming'">
+                AND m.release_date &gt; CURDATE()
+            </if>
+            <if test="period == 'showing'">
+                AND m.release_date &lt;= CURDATE()
+                AND (m.offline_date IS NULL OR m.offline_date &gt;= CURDATE())
+            </if>
+            <if test="period == 'offline'">
+                AND m.offline_date IS NOT NULL AND m.offline_date &lt; CURDATE()
+            </if>
         </where>
     </sql>
 

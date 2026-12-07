@@ -31,6 +31,43 @@ export interface ScheduleBatchResult {
   message: string
 }
 
+export interface AutoSchedulePayload {
+  cinemaId?: number
+  hallId: number
+  movieId: number
+  startDate: string
+  endDate: string
+  perDay: number
+  basePrice: number
+  showType: number
+  langType: number
+}
+
+export interface AutoScheduleResult {
+  created: number
+  skippedDays: number
+  failedDays: number
+  failedDates: string[]
+  message: string
+}
+
+export interface TimeRange {
+  start: string
+  end: string
+}
+
+export interface FreeSlot {
+  hallId: number
+  hallName: string
+  cinemaId: number
+  cinemaName: string
+  showDate: string
+  openTime: string
+  closeTime: string
+  occupied: TimeRange[]
+  free: TimeRange[]
+}
+
 export function listAdminSchedules(params: {
   cinemaId?: number
   date?: string
@@ -63,4 +100,12 @@ export function updateScheduleStatus(id: number, status: number) {
     method: 'put',
     params: { status },
   })
+}
+
+export function getFreeSlots(hallId: number, date: string) {
+  return adminRequest<FreeSlot>({ url: '/schedules/free-slots', method: 'get', params: { hallId, date } })
+}
+
+export function autoSchedule(data: AutoSchedulePayload) {
+  return adminRequest<AutoScheduleResult>({ url: '/schedules/auto', method: 'post', data })
 }

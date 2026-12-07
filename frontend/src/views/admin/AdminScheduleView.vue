@@ -11,6 +11,9 @@ import {
   listAdminSchedules,
   updateSchedulePrice,
   updateScheduleStatus,
+  autoSchedule,
+  getFreeSlots,
+  type AutoSchedulePayload,
   type ScheduleBatchPayload,
   type ScheduleSavePayload,
 } from '@/api/admin/schedule'
@@ -254,6 +257,89 @@ async function toggleStatus(s: ScheduleVO) {
     // 错误由请求层提示
   }
 }
+
+/* ---------------- 空档查询 ---------------- */
+const slotShow = ref(false)
+const slotLoading = ref(false)
+const slotHallId = ref(0)
+const slotDate = ref(todayKey())
+const slotData = ref<import('@/api/admin/schedule').FreeSlot | null>(null)
+
+function openSlots() {
+  slotHallId.value = halls.value[0]?.id ?? 0
+  slotDate.value = filterDate.value || todayKey()
+  slotData.value = null
+  slotShow.value = true
+  void querySlots()
+}
+
+async function querySlots() {
+  if (!slotHallId.value || !slotDate.value) {
+    return
+  }
+  slotLoading.value = true
+  try {
+    slotData.value = await getFreeSlots(slotHallId.value, slotDate.value)
+  } catch {
+    slotData.value = null
+  } finally {
+    slotLoading.value = false
+  }
+}
+
+function clock(v: string) {
+  return v.slice(11, 16)
+}
+
+/* ---------------- 智能排片 ---------------- */
+const autoShow = ref(false)
+const autoSaving = ref(false)
+const autoForm = reactive<AutoSchedulePayload>({
+  hallId: 0,
+  movieId: 0,
+  startDate: '',
+  endDate: '',
+  perDay: 2,
+  basePrice: 45,
+  showType: 1,
+  langType: 1,
+})
+
+function openAuto() {
+  Object.assign(autoForm, {
+    cinemaId: cinemaId.value ?? undefined,
+    hallId: halls.value[0]?.id ?? 0,
+    movieId: movies.value[0]?.id ?? 0,
+    startDate: '',
+    endDate: '',
+    perDay: 2,
+    basePrice: 45,
+    showType: 1,
+    langType: 1,
+  })
+  autoShow.value = true
+}
+
+async function saveAuto() {
+  if (!autoForm.hallId || !autoForm.movieId || !autoForm.startDate || !autoForm.endDate) {
+    message.warning('请选择影厅、影片与日期区间')
+    return
+  }
+  autoSaving.value = true
+  try {
+    const result = await autoSchedule({ ...autoForm, cinemaId: cinemaId.value ?? undefined })
+    message.success(result.message || `成功生成 ${result.created} 个场次`)
+    if (result.failedDays > 0) {
+      message.warning(`${result.failedDays} 天没有足够空档：${result.failedDates.join('、')}`)
+    }
+    autoShow.value = false
+    await load()
+  } catch {
+    // 错误由请求层提示
+  } finally {
+    autoSaving.value = false
+  }
+}
 </script>
 
 <template>
@@ -297,8 +383,10 @@ async function toggleStatus(s: ScheduleVO) {
       </div>
 
       <div class="flex gap-2">
+        <n-button @click="openSlots">查看空档</n-button>
         <n-button @click="openSingle">添加场次</n-button>
-        <n-button type="primary" @click="openBatch">批量排片</n-button>
+        <n-button @click="openBatch">批量排片</n-button>
+        <n-button type="primary" @click="openAuto">智能排片</n-button>
       </div>
     </div>
 
@@ -487,6 +575,120 @@ async function toggleStatus(s: ScheduleVO) {
         <div class="flex justify-end gap-2">
           <n-button @click="priceShow = false">取消</n-button>
           <n-button type="primary" :loading="priceSaving" @click="savePrice">保存</n-button>
+        </div>
+      </template>
+    </n-modal>
+
+    <!-- 空档查询 -->
+    <n-modal v-model:show="slotShow" preset="card" class="max-w-[520px]" title="影厅空档">
+      <div class="flex items-end gap-2">
+        <label class="flex-1 text-sm space-y-1">
+          <span class="text-slate-500">影厅</span>
+          <n-select v-model:value="slotHallId" :options="hallOptions" />
+        </label>
+        <label class="flex-1 text-sm space-y-1">
+          <span class="text-slate-500">日期</span>
+          <input
+            v-model="slotDate"
+            type="date"
+            class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-brand-500"
+          />
+        </label>
+        <n-button :loading="slotLoading" @click="querySlots">查询</n-button>
+      </div>
+
+      <div v-if="slotData" class="mt-5 space-y-4">
+        <p class="text-xs text-slate-400">
+          营业时间 {{ slotData.openTime.slice(0, 5) }} - {{ slotData.closeTime.slice(0, 5) }}，
+          空闲已扣除场次前后各 15 分钟清场间隔
+        </p>
+
+        <div>
+          <p class="text-sm font-medium text-slate-700">已排场次（{{ slotData.occupied.length }}）</p>
+          <div v-if="slotData.occupied.length === 0" class="mt-1 text-xs text-slate-400">
+            当天还没有排片
+          </div>
+          <div v-else class="mt-2 flex flex-wrap gap-2">
+            <span
+              v-for="(o, i) in slotData.occupied"
+              :key="i"
+              class="rounded bg-slate-100 px-2 py-1 text-xs text-slate-600"
+            >
+              {{ clock(o.start) }} - {{ clock(o.end) }}
+            </span>
+          </div>
+        </div>
+
+        <div>
+          <p class="text-sm font-medium text-slate-700">可排片空档（{{ slotData.free.length }}）</p>
+          <div v-if="slotData.free.length === 0" class="mt-1 text-xs text-slate-400">
+            当天已排满
+          </div>
+          <div v-else class="mt-2 flex flex-wrap gap-2">
+            <span
+              v-for="(f, i) in slotData.free"
+              :key="i"
+              class="rounded bg-emerald-50 px-2 py-1 text-xs text-emerald-700"
+            >
+              {{ clock(f.start) }} - {{ clock(f.end) }}
+            </span>
+          </div>
+        </div>
+      </div>
+    </n-modal>
+
+    <!-- 智能排片 -->
+    <n-modal v-model:show="autoShow" preset="card" class="max-w-[560px]" title="智能排片">
+      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <label class="text-sm space-y-1">
+          <span class="text-slate-500">影厅 *</span>
+          <n-select v-model:value="autoForm.hallId" :options="hallOptions" />
+        </label>
+        <label class="text-sm space-y-1">
+          <span class="text-slate-500">影片 *</span>
+          <n-select v-model:value="autoForm.movieId" :options="movieOptions" />
+        </label>
+        <label class="text-sm space-y-1">
+          <span class="text-slate-500">起始日期 *</span>
+          <input
+            v-model="autoForm.startDate"
+            type="date"
+            class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-brand-500"
+          />
+        </label>
+        <label class="text-sm space-y-1">
+          <span class="text-slate-500">结束日期 *</span>
+          <input
+            v-model="autoForm.endDate"
+            type="date"
+            class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-brand-500"
+          />
+        </label>
+        <label class="text-sm space-y-1">
+          <span class="text-slate-500">每天场次</span>
+          <n-input-number v-model:value="autoForm.perDay" :min="1" :max="20" class="w-full" />
+        </label>
+        <label class="text-sm space-y-1">
+          <span class="text-slate-500">票价</span>
+          <n-input-number v-model:value="autoForm.basePrice" :min="1" class="w-full" />
+        </label>
+        <label class="text-sm space-y-1">
+          <span class="text-slate-500">制式</span>
+          <n-select v-model:value="autoForm.showType" :options="typeOptions" />
+        </label>
+        <label class="text-sm space-y-1">
+          <span class="text-slate-500">语言版本</span>
+          <n-select v-model:value="autoForm.langType" :options="langOptions" />
+        </label>
+        <p class="text-xs text-slate-400 sm:col-span-2">
+          系统会在营业时间内自动寻找空档，按片长与 15 分钟清场间隔逐场安插，
+          跳过影片档期之外的日期。
+        </p>
+      </div>
+      <template #footer>
+        <div class="flex justify-end gap-2">
+          <n-button @click="autoShow = false">取消</n-button>
+          <n-button type="primary" :loading="autoSaving" @click="saveAuto">开始排片</n-button>
         </div>
       </template>
     </n-modal>
