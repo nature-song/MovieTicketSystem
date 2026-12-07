@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { NButton, NSkeleton, useMessage } from 'naive-ui'
 
@@ -15,6 +16,7 @@ const route = useRoute()
 const router = useRouter()
 const store = useUserStore()
 const message = useMessage()
+const { t } = useI18n()
 
 const data = ref<SeatMapVO | null>(null)
 const loading = ref(true)
@@ -46,9 +48,7 @@ function restoreSelection() {
   sessionStorage.removeItem(storageKey.value)
   try {
     const ids: number[] = JSON.parse(raw)
-    const available = new Set(
-      data.value.seats.filter((s) => s.status === 0).map((s) => s.id),
-    )
+    const available = new Set(data.value.seats.filter((s) => s.status === 0).map((s) => s.id))
     selectedIds.value = ids.filter((id) => available.has(id)).slice(0, MAX_TICKETS)
   } catch {
     selectedIds.value = []
@@ -97,7 +97,7 @@ const discountRate = computed(() => store.user?.discountRate ?? 1)
 const payPrice = computed(() => Number((totalPrice.value * discountRate.value).toFixed(2)))
 
 function seatText(seat: SeatVO) {
-  return `${seat.rowNo} 排 ${seat.colNo} 座`
+  return t('seat.seatLabel', { row: seat.rowNo, col: seat.colNo })
 }
 
 function toggleSeat(seat: SeatVO) {
@@ -110,13 +110,13 @@ function toggleSeat(seat: SeatVO) {
     return
   }
   if (selectedIds.value.length >= MAX_TICKETS) {
-    message.warning(`单笔订单最多选择 ${MAX_TICKETS} 个座位`)
+    message.warning(t('seat.maxWarning', { n: MAX_TICKETS }))
     return
   }
   selectedIds.value.push(seat.id)
 }
 
-const SHOW_TYPE: Record<number, string> = { 1: '2D', 2: '3D', 3: 'IMAX', 4: '特色厅' }
+const SHOW_TYPE: Record<number, string> = { 1: '2D', 2: '3D', 3: 'IMAX' }
 
 function seatClass(seat: SeatVO) {
   if (seat.status === 2) {
@@ -140,27 +140,26 @@ function seatClass(seat: SeatVO) {
 function seatTitle(seat: SeatVO) {
   const pos = seatText(seat)
   if (seat.status === 1) {
-    return `${pos}（已售）`
+    return t('seat.seatSold', { pos })
   }
   if (seat.status === 2) {
-    return `${pos}（不可用）`
+    return t('seat.seatUnavailable', { pos })
   }
   if (seat.seatType === 1) {
-    return `${pos}（情侣座）`
+    return t('seat.seatCouple', { pos })
   }
   if (seat.seatType === 2) {
-    return `${pos}（无障碍座）`
+    return t('seat.seatAccessible', { pos })
   }
   return pos
 }
 
-function timeText(t: string) {
-  return t.slice(11, 16)
+function timeText(tm: string) {
+  return tm.slice(11, 16)
 }
 
 async function handleSubmit() {
   if (!data.value || selectedIds.value.length === 0) {
-    message.warning('请先选择座位')
     return
   }
 
@@ -202,7 +201,7 @@ async function handleSubmit() {
         :to="`/movies/${data.schedule.movieId}`"
         class="text-sm text-slate-500 hover:text-slate-900"
       >
-        ← 返回场次
+        {{ t('seat.backToSchedule') }}
       </RouterLink>
 
       <div v-if="loading" class="mt-8">
@@ -211,7 +210,7 @@ async function handleSubmit() {
       </div>
 
       <div v-else-if="!data" class="mt-20 text-center text-sm text-slate-400">
-        场次不存在
+        {{ t('seat.notFound') }}
       </div>
 
       <template v-else>
@@ -224,21 +223,19 @@ async function handleSubmit() {
             </span>
           </p>
           <p class="mt-1 text-sm text-slate-500">
-            {{ data.schedule.showDate }}
-            {{ timeText(data.schedule.startTime) }} 开场
-            · ¥{{ data.schedule.basePrice }} / 张
+            {{ data.schedule.showDate }} {{ timeText(data.schedule.startTime) }} · ¥{{
+              data.schedule.basePrice
+            }}
           </p>
         </div>
 
-        <!-- 银幕 -->
         <div class="mt-10">
           <div class="mx-auto max-w-md">
             <div class="h-1.5 rounded-full bg-gradient-to-r from-slate-200 via-slate-400 to-slate-200"></div>
-            <p class="mt-2 text-center text-xs tracking-widest text-slate-400">银 幕</p>
+            <p class="mt-2 text-center text-xs tracking-widest text-slate-400">{{ t('seat.screen') }}</p>
           </div>
         </div>
 
-        <!-- 座位图 -->
         <div class="mt-8 overflow-x-auto pb-2">
           <div class="mx-auto w-max min-w-full">
             <div
@@ -246,9 +243,7 @@ async function handleSubmit() {
               :key="row.rowNo"
               class="mt-1.5 flex items-center justify-center gap-1.5"
             >
-              <span class="w-5 shrink-0 text-right text-xs text-slate-300">
-                {{ row.rowNo }}
-              </span>
+              <span class="w-5 shrink-0 text-right text-xs text-slate-300">{{ row.rowNo }}</span>
               <div
                 class="grid gap-1.5"
                 :style="{ gridTemplateColumns: `repeat(${data.schedule.colCount}, 24px)` }"
@@ -271,53 +266,57 @@ async function handleSubmit() {
           </div>
         </div>
 
-        <!-- 图例 -->
         <div class="mt-8 flex flex-wrap items-center justify-center gap-5 text-xs text-slate-500">
           <span class="flex items-center gap-1.5">
-            <i class="h-4 w-4 rounded-[3px] border border-slate-400 bg-white"></i>可选
+            <i class="h-4 w-4 rounded-[3px] border border-slate-400 bg-white"></i>
+            {{ t('seat.legendAvailable') }}
           </span>
           <span class="flex items-center gap-1.5">
-            <i class="h-4 w-4 rounded-[3px] border border-brand-600 bg-brand-600"></i>已选
+            <i class="h-4 w-4 rounded-[3px] border border-brand-600 bg-brand-600"></i>
+            {{ t('seat.legendSelected') }}
           </span>
           <span class="flex items-center gap-1.5">
-            <i class="h-4 w-4 rounded-[3px] border border-pink-400 bg-pink-50"></i>情侣座
+            <i class="h-4 w-4 rounded-[3px] border border-pink-400 bg-pink-50"></i>
+            {{ t('seat.legendCouple') }}
           </span>
           <span class="flex items-center gap-1.5">
-            <i class="h-4 w-4 rounded-[3px] border border-sky-400 bg-sky-50"></i>无障碍座
+            <i class="h-4 w-4 rounded-[3px] border border-sky-400 bg-sky-50"></i>
+            {{ t('seat.legendAccessible') }}
           </span>
           <span class="flex items-center gap-1.5">
-            <i class="h-4 w-4 rounded-[3px] bg-slate-400"></i>已售
+            <i class="h-4 w-4 rounded-[3px] bg-slate-400"></i>
+            {{ t('seat.legendSold') }}
           </span>
           <span class="flex items-center gap-1.5">
-            <i class="h-4 w-4 rounded-[3px] border border-slate-200 bg-slate-100"></i>不可用
+            <i class="h-4 w-4 rounded-[3px] border border-slate-200 bg-slate-100"></i>
+            {{ t('seat.legendUnavailable') }}
           </span>
         </div>
 
         <p class="mt-8 text-center text-xs text-slate-400">
-          共 {{ data.schedule.seatTotal }} 座，已售 {{ data.schedule.seatSold }} 座，
-          可选 {{ data.schedule.availableSeats }} 座
+          {{ t('seat.summary', {
+            total: data.schedule.seatTotal,
+            sold: data.schedule.seatSold,
+            avail: data.schedule.availableSeats,
+          }) }}
         </p>
       </template>
     </main>
 
-    <!-- 底部结算栏 -->
-    <div
-      v-if="data"
-      class="fixed inset-x-0 bottom-0 border-t border-slate-200 bg-white"
-    >
+    <div v-if="data" class="fixed inset-x-0 bottom-0 border-t border-slate-200 bg-white">
       <div class="mx-auto flex max-w-4xl items-center justify-between gap-4 px-6 py-3">
         <div class="min-w-0">
           <p v-if="selectedSeats.length === 0" class="text-sm text-slate-400">
-            请选择座位，最多 {{ MAX_TICKETS }} 个
+            {{ t('seat.selectHint', { n: MAX_TICKETS }) }}
           </p>
           <template v-else>
             <p class="truncate text-sm text-slate-900">
               {{ selectedSeats.map(seatText).join('、') }}
             </p>
             <p class="mt-0.5 text-xs text-slate-500">
-              共 {{ selectedSeats.length }} 张
+              {{ t('seat.tickets', { n: selectedSeats.length }) }}
               <span v-if="discountRate < 1">
-                · 会员 {{ (discountRate * 10).toFixed(1) }} 折
+                {{ t('seat.memberDiscount', { rate: (discountRate * 10).toFixed(1) }) }}
               </span>
             </p>
           </template>
@@ -327,7 +326,7 @@ async function handleSubmit() {
           <div class="text-right">
             <p class="text-base font-semibold text-slate-900">¥{{ payPrice }}</p>
             <p v-if="discountRate < 1 && totalPrice > payPrice" class="text-xs text-slate-400">
-              原价 ¥{{ totalPrice }}
+              {{ t('seat.original', { price: totalPrice }) }}
             </p>
           </div>
           <n-button
@@ -337,7 +336,7 @@ async function handleSubmit() {
             :loading="submitting"
             @click="handleSubmit"
           >
-            确认下单
+            {{ t('seat.confirm') }}
           </n-button>
         </div>
       </div>

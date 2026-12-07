@@ -1,13 +1,16 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import { NButton, NForm, NFormItem, NInput, type FormInst, type FormRules } from 'naive-ui'
 
+import { setLocale } from '@/i18n'
 import { useUserStore } from '@/stores/user'
 
 const router = useRouter()
 const route = useRoute()
 const store = useUserStore()
+const { t, locale } = useI18n()
 
 const formRef = ref<FormInst | null>(null)
 const loading = ref(false)
@@ -16,12 +19,16 @@ const form = ref({
   password: '',
 })
 
-const rules: FormRules = {
+const rules = computed<FormRules>(() => ({
   phone: [
-    { required: true, message: '请输入手机号', trigger: ['blur', 'input'] },
-    { pattern: /^1\d{10}$/, message: '请输入 11 位手机号', trigger: 'blur' },
+    { required: true, message: t('login.phoneRequired'), trigger: ['blur', 'input'] },
+    { pattern: /^1\d{10}$/, message: t('login.phoneInvalid'), trigger: 'blur' },
   ],
-  password: [{ required: true, message: '请输入密码', trigger: ['blur', 'input'] }],
+  password: [{ required: true, message: t('login.passwordRequired'), trigger: ['blur', 'input'] }],
+}))
+
+function toggleLocale() {
+  setLocale(locale.value === 'zh-CN' ? 'en-US' : 'zh-CN')
 }
 
 async function handleLogin() {
@@ -45,7 +52,13 @@ async function handleLogin() {
 </script>
 
 <template>
-  <div class="flex min-h-screen items-center justify-center bg-slate-50 px-6 py-12">
+  <div class="relative flex min-h-screen items-center justify-center bg-slate-50 px-6 py-12">
+    <button
+      class="absolute right-6 top-6 rounded-lg px-2 py-1 text-xs text-slate-500 transition hover:bg-slate-200/70 hover:text-slate-900"
+      @click="toggleLocale"
+    >
+      {{ locale === 'zh-CN' ? 'EN' : '中文' }}
+    </button>
     <div class="w-full max-w-[400px] rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
       <div class="mb-8 flex items-center gap-3">
         <div
@@ -54,13 +67,13 @@ async function handleLogin() {
           影
         </div>
         <div>
-          <p class="text-sm font-semibold text-slate-900">星轶影城</p>
-          <p class="text-xs text-slate-400">在线选座购票</p>
+          <p class="text-sm font-semibold text-slate-900">{{ t('app.name') }}</p>
+          <p class="text-xs text-slate-400">{{ t('app.tagline') }}</p>
         </div>
       </div>
 
-      <h1 class="text-xl font-semibold text-slate-900">登录</h1>
-      <p class="mt-1 text-sm text-slate-500">使用手机号和密码登录</p>
+      <h1 class="text-xl font-semibold text-slate-900">{{ t('login.title') }}</h1>
+      <p class="mt-1 text-sm text-slate-500">{{ t('login.subtitle') }}</p>
 
       <n-form
         ref="formRef"
@@ -74,7 +87,7 @@ async function handleLogin() {
           <n-input
             v-model:value="form.phone"
             size="large"
-            placeholder="手机号"
+            :placeholder="t('login.phone')"
             :maxlength="11"
             clearable
           />
@@ -84,7 +97,7 @@ async function handleLogin() {
             v-model:value="form.password"
             type="password"
             size="large"
-            placeholder="密码"
+            :placeholder="t('login.password')"
             show-password-on="click"
           />
         </n-form-item>
@@ -98,13 +111,13 @@ async function handleLogin() {
         class="mt-1"
         @click="handleLogin"
       >
-        登录
+        {{ t('login.submit') }}
       </n-button>
 
       <p class="mt-6 text-center text-sm text-slate-500">
-        还没有账号？
+        {{ t('login.noAccount') }}
         <router-link to="/register" class="ml-1 text-brand-600 hover:underline">
-          立即注册
+          {{ t('login.goRegister') }}
         </router-link>
       </p>
     </div>

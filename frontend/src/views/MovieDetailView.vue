@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { RouterLink, useRoute } from 'vue-router'
 import { NSkeleton } from 'naive-ui'
 
@@ -9,13 +10,13 @@ import AppHeader from '@/components/AppHeader.vue'
 import type { MovieVO, ScheduleVO } from '@/types/api'
 
 const route = useRoute()
+const { t, locale } = useI18n()
+
 const movie = ref<MovieVO | null>(null)
 const loading = ref(true)
 
 const schedules = ref<ScheduleVO[]>([])
 const scheduleLoading = ref(false)
-
-const WEEK = ['周日', '周一', '周二', '周三', '周四', '周五', '周六']
 
 function toKey(d: Date) {
   const m = `${d.getMonth() + 1}`.padStart(2, '0')
@@ -23,34 +24,36 @@ function toKey(d: Date) {
   return `${d.getFullYear()}-${m}-${day}`
 }
 
-/** 未来 7 天 */
-const dates = Array.from({ length: 7 }, (_, i) => {
-  const d = new Date()
-  d.setDate(d.getDate() + i)
-  const key = toKey(d)
-  const label = i === 0 ? '今天' : i === 1 ? '明天' : WEEK[d.getDay()]
-  return { key, label, day: `${d.getMonth() + 1}/${d.getDate()}` }
-})
+const todayKey = toKey(new Date())
+const activeDate = ref(todayKey)
 
-const activeDate = ref(dates[0].key)
+/** 未来 7 天，星期名跟随当前语言 */
+const dates = computed(() =>
+  Array.from({ length: 7 }, (_, i) => {
+    const d = new Date()
+    d.setDate(d.getDate() + i)
+    const label =
+      i === 0
+        ? t('movieDetail.today')
+        : i === 1
+          ? t('movieDetail.tomorrow')
+          : new Intl.DateTimeFormat(locale.value, { weekday: 'short' }).format(d)
+    return { key: toKey(d), label, day: `${d.getMonth() + 1}/${d.getDate()}` }
+  }),
+)
 
-/** 按影院分组 */
 const groups = computed(() => {
   const map = new Map<number, { name: string; address: string; items: ScheduleVO[] }>()
   for (const s of schedules.value) {
     if (!map.has(s.cinemaId)) {
-      map.set(s.cinemaId, {
-        name: s.cinemaName,
-        address: s.address ?? '',
-        items: [],
-      })
+      map.set(s.cinemaId, { name: s.cinemaName, address: s.address ?? '', items: [] })
     }
     map.get(s.cinemaId)!.items.push(s)
   }
   return Array.from(map.values())
 })
 
-const SHOW_TYPE: Record<number, string> = { 1: '2D', 2: '3D', 3: 'IMAX', 4: '特色厅' }
+const SHOW_TYPE: Record<number, string> = { 1: '2D', 2: '3D', 3: 'IMAX' }
 
 async function fetchSchedules(key: string) {
   if (!movie.value) {
@@ -79,7 +82,7 @@ let skipWatch = false
 async function resolveInitialDate() {
   scheduleLoading.value = true
   try {
-    for (const d of dates) {
+    for (const d of dates.value) {
       const list = await fetchSchedules(d.key)
       if (list.length > 0) {
         if (d.key !== activeDate.value) {
@@ -115,8 +118,8 @@ watch(activeDate, () => {
   loadSchedules()
 })
 
-function timeText(t: string) {
-  return t.slice(11, 16)
+function timeText(tm: string) {
+  return tm.slice(11, 16)
 }
 </script>
 
@@ -126,7 +129,7 @@ function timeText(t: string) {
 
     <main class="mx-auto max-w-4xl px-6 py-8">
       <RouterLink to="/" class="text-sm text-slate-500 hover:text-slate-900">
-        ← 返回
+        ← {{ t('common.back') }}
       </RouterLink>
 
       <div v-if="loading" class="mt-8 flex gap-8">
@@ -139,7 +142,7 @@ function timeText(t: string) {
       </div>
 
       <div v-else-if="!movie" class="mt-20 text-center text-sm text-slate-400">
-        影片不存在或已下映
+        {{ t('movieDetail.notFound') }}
       </div>
 
       <template v-else>
@@ -162,18 +165,18 @@ function timeText(t: string) {
           <div class="min-w-0 flex-1">
             <h1 class="text-2xl font-semibold text-slate-900">{{ movie.title }}</h1>
             <p class="mt-2 text-sm text-slate-500">
-              {{ movie.genre }} · {{ movie.duration }} 分钟
-              <span v-if="movie.releaseDate"> · {{ movie.releaseDate }} 上映</span>
+              {{ movie.genre }} · {{ movie.duration }} {{ t('common.minutes') }}
+              <span v-if="movie.releaseDate"> · {{ movie.releaseDate }}</span>
             </p>
 
-            <dl class="mt-5 grid grid-cols-[64px_1fr] gap-x-4 gap-y-1.5 text-sm">
-              <dt class="text-slate-400">导演</dt>
-              <dd class="text-slate-700">{{ movie.director || '暂无' }}</dd>
-              <dt class="text-slate-400">主演</dt>
-              <dd class="text-slate-700">{{ movie.actors || '暂无' }}</dd>
-              <dt class="text-slate-400">评分</dt>
+            <dl class="mt-5 grid grid-cols-[80px_1fr] gap-x-4 gap-y-1.5 text-sm">
+              <dt class="text-slate-400">{{ t('movieDetail.director') }}</dt>
+              <dd class="text-slate-700">{{ movie.director || '-' }}</dd>
+              <dt class="text-slate-400">{{ t('movieDetail.cast') }}</dt>
+              <dd class="text-slate-700">{{ movie.actors || '-' }}</dd>
+              <dt class="text-slate-400">{{ t('movieDetail.score') }}</dt>
               <dd class="text-slate-700">
-                {{ movie.avgScore > 0 ? movie.avgScore.toFixed(1) : '暂无评分' }}
+                {{ movie.avgScore > 0 ? movie.avgScore.toFixed(1) : t('movieDetail.noScore') }}
               </dd>
             </dl>
 
@@ -184,7 +187,7 @@ function timeText(t: string) {
         </div>
 
         <section class="mt-10 border-t border-slate-200 pt-8">
-          <h2 class="text-base font-semibold text-slate-900">选择场次</h2>
+          <h2 class="text-base font-semibold text-slate-900">{{ t('movieDetail.selectSchedule') }}</h2>
 
           <div class="mt-4 flex gap-2 overflow-x-auto pb-1">
             <button
@@ -203,10 +206,12 @@ function timeText(t: string) {
             </button>
           </div>
 
-          <div v-if="scheduleLoading" class="mt-6 text-sm text-slate-400">加载中…</div>
+          <div v-if="scheduleLoading" class="mt-6 text-sm text-slate-400">
+            {{ t('common.loading') }}
+          </div>
 
           <div v-else-if="groups.length === 0" class="mt-10 text-center text-sm text-slate-400">
-            当天暂无场次
+            {{ t('movieDetail.noSchedule') }}
           </div>
 
           <div v-else class="mt-6 space-y-6">
@@ -224,9 +229,7 @@ function timeText(t: string) {
                   class="flex items-center justify-between rounded-lg border border-slate-200 bg-white px-4 py-3 transition hover:border-brand-300 hover:shadow-sm"
                 >
                   <div>
-                    <p class="text-base font-medium text-slate-900">
-                      {{ timeText(s.startTime) }}
-                    </p>
+                    <p class="text-base font-medium text-slate-900">{{ timeText(s.startTime) }}</p>
                     <p class="mt-0.5 text-xs text-slate-500">
                       {{ s.hallName }} · {{ SHOW_TYPE[s.showType] ?? '2D' }}
                     </p>
@@ -234,7 +237,7 @@ function timeText(t: string) {
                   <div class="text-right">
                     <p class="text-sm text-slate-900">¥{{ s.basePrice }}</p>
                     <p class="mt-0.5 text-xs text-slate-400">
-                      余 {{ s.availableSeats }} 座
+                      {{ t('movieDetail.remain', { n: s.availableSeats }) }}
                     </p>
                   </div>
                 </RouterLink>

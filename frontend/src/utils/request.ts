@@ -1,5 +1,6 @@
 import axios, { type AxiosRequestConfig } from 'axios'
 
+import { t, translateApiError } from '@/i18n'
 import type { ApiResult } from '@/types/api'
 import { message } from '@/utils/notify'
 
@@ -24,13 +25,16 @@ service.interceptors.response.use(
     const status = error.response?.status
     if (status === 401) {
       localStorage.removeItem(TOKEN_KEY)
-      message.error('登录已过期，请重新登录')
+      message.error(t('error.sessionExpired'))
       if (!window.location.pathname.startsWith('/login')) {
         window.location.assign('/login')
       }
     } else {
-      const msg = error.response?.data?.message ?? '网络异常，请稍后再试'
-      message.error(msg)
+      const body = error.response?.data as { code?: number; message?: string } | undefined
+      const text = body?.code
+        ? translateApiError(body.code, body.message ?? '')
+        : t('error.network')
+      message.error(text)
     }
     return Promise.reject(error)
   },
@@ -45,8 +49,8 @@ export async function request<T>(config: AxiosRequestConfig): Promise<T> {
   const body = response.data
 
   if (body.code !== 200) {
-    message.error(body.message || '操作失败')
-    throw new Error(body.message || '操作失败')
+    message.error(translateApiError(body.code, body.message || t('error.4001')))
+    throw new Error(body.message || 'request failed')
   }
   return body.data
 }

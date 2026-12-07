@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { onMounted, ref, watch } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { RouterLink } from 'vue-router'
 import { NInput, NSkeleton } from 'naive-ui'
 
@@ -7,10 +8,12 @@ import { listMovies, type MovieState } from '@/api/movie'
 import AppHeader from '@/components/AppHeader.vue'
 import type { MovieVO } from '@/types/api'
 
-const tabs: { key: MovieState; label: string }[] = [
-  { key: 'showing', label: '正在热映' },
-  { key: 'upcoming', label: '即将上映' },
-]
+const { t } = useI18n()
+
+const tabs = computed<{ key: MovieState; label: string }[]>(() => [
+  { key: 'showing', label: t('movies.showing') },
+  { key: 'upcoming', label: t('movies.upcoming') },
+])
 
 const activeTab = ref<MovieState>('showing')
 const keyword = ref('')
@@ -36,11 +39,12 @@ async function load() {
 
 onMounted(load)
 watch(activeTab, load)
+
+let timer = 0
 watch(keyword, () => {
   window.clearTimeout(timer)
   timer = window.setTimeout(load, 300)
 })
-let timer = 0
 </script>
 
 <template>
@@ -51,23 +55,23 @@ let timer = 0
       <div class="flex flex-wrap items-center justify-between gap-4">
         <div class="flex items-center gap-1">
           <button
-            v-for="t in tabs"
-            :key="t.key"
+            v-for="tab in tabs"
+            :key="tab.key"
             class="rounded-lg px-3 py-1.5 text-sm transition"
             :class="
-              activeTab === t.key
+              activeTab === tab.key
                 ? 'bg-slate-900 font-medium text-white'
                 : 'text-slate-600 hover:bg-slate-200/70'
             "
-            @click="activeTab = t.key"
+            @click="activeTab = tab.key"
           >
-            {{ t.label }}
+            {{ tab.label }}
           </button>
         </div>
 
         <n-input
           v-model:value="keyword"
-          placeholder="搜索片名"
+          :placeholder="t('movies.searchPlaceholder')"
           clearable
           size="medium"
           class="w-full sm:w-56"
@@ -81,11 +85,8 @@ let timer = 0
         </div>
       </div>
 
-      <div
-        v-else-if="movies.length === 0"
-        class="mt-20 text-center text-sm text-slate-400"
-      >
-        没有找到相关影片
+      <div v-else-if="movies.length === 0" class="mt-20 text-center text-sm text-slate-400">
+        {{ t('movies.empty') }}
       </div>
 
       <div v-else class="mt-8 grid gap-5 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
@@ -120,10 +121,10 @@ let timer = 0
           <div class="px-3 py-2.5">
             <p class="truncate text-sm font-medium text-slate-900">{{ m.title }}</p>
             <p class="mt-1 truncate text-xs text-slate-500">
-              {{ m.genre }} · {{ m.duration }} 分钟
+              {{ m.genre }} · {{ m.duration }} {{ t('common.minutes') }}
             </p>
             <p v-if="activeTab === 'upcoming'" class="mt-0.5 text-xs text-brand-600">
-              {{ m.releaseDate }} 上映
+              {{ t('movies.releaseOn', { date: m.releaseDate }) }}
             </p>
           </div>
         </RouterLink>

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { RouterLink } from 'vue-router'
 import { NSkeleton } from 'naive-ui'
 
@@ -10,6 +11,8 @@ import { useUserStore } from '@/stores/user'
 import type { MemberProgressVO, OrderStatusCountVO } from '@/types/api'
 
 const store = useUserStore()
+const { t } = useI18n()
+
 const loading = ref(true)
 const progress = ref<MemberProgressVO | null>(null)
 const counts = ref<OrderStatusCountVO[]>([])
@@ -17,12 +20,12 @@ const counts = ref<OrderStatusCountVO[]>([])
 /** 进度条宽度，挂载后再赋值以触发过渡动画 */
 const barWidth = ref(0)
 
-const ORDER_ENTRIES: { label: string; status: number }[] = [
-  { label: '待支付', status: 0 },
-  { label: '已支付', status: 1 },
-  { label: '已完成', status: 2 },
-  { label: '退款中', status: 4 },
-]
+const ORDER_ENTRIES = computed(() => [
+  { label: t('status.0'), status: 0 },
+  { label: t('status.1'), status: 1 },
+  { label: t('status.2'), status: 2 },
+  { label: t('status.4'), status: 4 },
+])
 
 function countOf(status: number) {
   return counts.value.find((c) => c.status === status)?.total ?? 0
@@ -50,9 +53,9 @@ onMounted(async () => {
 })
 
 const basic = computed(() => [
-  { label: '昵称', value: store.user?.nickname ?? '-' },
-  { label: '手机号', value: store.user?.phone ?? '-' },
-  { label: '用户编号', value: store.user?.userNo ?? '-' },
+  { label: t('settings.nickname'), value: store.user?.nickname ?? '-' },
+  { label: t('settings.phone'), value: store.user?.phone ?? '-' },
+  { label: t('settings.userNo'), value: store.user?.userNo ?? '-' },
 ])
 </script>
 
@@ -61,7 +64,7 @@ const basic = computed(() => [
     <AppHeader />
 
     <main class="mx-auto max-w-3xl px-6 py-8">
-      <h1 class="text-lg font-semibold text-slate-900">个人设置</h1>
+      <h1 class="text-lg font-semibold text-slate-900">{{ t('settings.title') }}</h1>
 
       <div v-if="loading" class="mt-6 space-y-3">
         <n-skeleton height="150px" :sharp="false" />
@@ -76,22 +79,25 @@ const basic = computed(() => [
         >
           <div class="flex items-start justify-between">
             <div>
-              <p class="text-xs text-white/60">当前等级</p>
+              <p class="text-xs text-white/60">{{ t('settings.currentLevel') }}</p>
               <p class="mt-1 text-xl font-semibold">{{ progress.currentLevel.levelName }}</p>
             </div>
             <div class="text-right">
-              <p class="text-xs text-white/60">可用积分</p>
+              <p class="text-xs text-white/60">{{ t('settings.points') }}</p>
               <p class="mt-1 text-xl font-semibold">{{ store.user?.points ?? 0 }}</p>
             </div>
           </div>
 
           <div class="mt-6">
             <div class="flex items-baseline justify-between text-xs text-white/70">
-              <span>累计消费 ¥{{ progress.totalConsume }}</span>
+              <span>{{ t('settings.totalConsume', { amount: `¥${progress.totalConsume}` }) }}</span>
               <span v-if="progress.nextLevel">
-                距 {{ progress.nextLevel.levelName }}还差 ¥{{ progress.remainingAmount }}
+                {{ t('settings.toNext', {
+                  level: progress.nextLevel.levelName,
+                  amount: `¥${progress.remainingAmount}`,
+                }) }}
               </span>
-              <span v-else>已达最高等级</span>
+              <span v-else>{{ t('settings.maxLevel') }}</span>
             </div>
 
             <div class="mt-2 h-2 overflow-hidden rounded-full bg-white/20">
@@ -107,19 +113,27 @@ const basic = computed(() => [
             </div>
           </div>
 
-          <div class="mt-5 flex gap-6 border-t border-white/15 pt-4 text-xs text-white/70">
-            <span>购票折扣 {{ (progress.currentLevel.discountRate * 10).toFixed(1) }} 折</span>
-            <span>积分倍率 {{ progress.currentLevel.pointRate }} 倍</span>
-            <span>{{ progress.nextLevel ? `下一等级 ${progress.nextLevel.levelName}` : '已是最高等级' }}</span>
+          <div class="mt-5 flex flex-wrap gap-6 border-t border-white/15 pt-4 text-xs text-white/70">
+            <span>
+              {{ t('settings.discount', { rate: (progress.currentLevel.discountRate * 10).toFixed(1) }) }}
+            </span>
+            <span>{{ t('settings.pointRate', { rate: progress.currentLevel.pointRate }) }}</span>
+            <span>
+              {{
+                progress.nextLevel
+                  ? t('settings.nextLevel', { level: progress.nextLevel.levelName })
+                  : t('settings.alreadyMax')
+              }}
+            </span>
           </div>
         </section>
 
         <!-- 我的订单快捷入口 -->
         <section class="mt-8">
           <div class="flex items-center justify-between">
-            <h2 class="text-sm font-medium text-slate-500">我的订单</h2>
+            <h2 class="text-sm font-medium text-slate-500">{{ t('settings.myOrders') }}</h2>
             <RouterLink to="/orders" class="text-xs text-brand-600 hover:underline">
-              查看全部
+              {{ t('settings.viewAll') }}
             </RouterLink>
           </div>
 
@@ -128,11 +142,14 @@ const basic = computed(() => [
           >
             <RouterLink
               v-for="e in ORDER_ENTRIES"
-              :key="e.label"
+              :key="e.status"
               :to="`/orders?status=${e.status}`"
               class="bg-white px-3 py-4 text-center transition hover:bg-slate-50"
             >
-              <p class="text-lg font-semibold" :class="countOf(e.status) > 0 ? 'text-slate-900' : 'text-slate-300'">
+              <p
+                class="text-lg font-semibold"
+                :class="countOf(e.status) > 0 ? 'text-slate-900' : 'text-slate-300'"
+              >
                 {{ countOf(e.status) }}
               </p>
               <p class="mt-0.5 text-xs text-slate-500">{{ e.label }}</p>
@@ -142,7 +159,7 @@ const basic = computed(() => [
 
         <!-- 基本资料 -->
         <section class="mt-8">
-          <h2 class="text-sm font-medium text-slate-500">基本资料</h2>
+          <h2 class="text-sm font-medium text-slate-500">{{ t('settings.basicInfo') }}</h2>
           <div
             class="mt-3 grid grid-cols-1 gap-px overflow-hidden rounded-xl border border-slate-200 bg-slate-200 sm:grid-cols-2"
           >

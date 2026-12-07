@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import {
   NButton,
@@ -12,9 +13,11 @@ import {
 } from 'naive-ui'
 
 import { registerApi } from '@/api/auth'
+import { setLocale } from '@/i18n'
 
 const router = useRouter()
 const message = useMessage()
+const { t, locale } = useI18n()
 
 const formRef = ref<FormInst | null>(null)
 const loading = ref(false)
@@ -25,27 +28,31 @@ const form = ref({
   confirmPassword: '',
 })
 
-const rules: FormRules = {
+const rules = computed<FormRules>(() => ({
   phone: [
-    { required: true, message: '请输入手机号', trigger: ['blur', 'input'] },
-    { pattern: /^1\d{10}$/, message: '请输入 11 位手机号', trigger: 'blur' },
+    { required: true, message: t('register.phoneRequired'), trigger: ['blur', 'input'] },
+    { pattern: /^1\d{10}$/, message: t('register.phoneInvalid'), trigger: 'blur' },
   ],
   nickname: [
-    { required: true, message: '请输入昵称', trigger: ['blur', 'input'] },
-    { max: 20, message: '昵称不超过 20 个字', trigger: 'blur' },
+    { required: true, message: t('register.nicknameRequired'), trigger: ['blur', 'input'] },
+    { max: 20, message: t('register.nicknameMax'), trigger: 'blur' },
   ],
   password: [
-    { required: true, message: '请设置密码', trigger: ['blur', 'input'] },
-    { min: 6, max: 20, message: '密码长度为 6 到 20 位', trigger: 'blur' },
+    { required: true, message: t('register.passwordRequired'), trigger: ['blur', 'input'] },
+    { min: 6, max: 20, message: t('register.passwordRule'), trigger: 'blur' },
   ],
   confirmPassword: [
-    { required: true, message: '请再次输入密码', trigger: ['blur', 'input'] },
+    { required: true, message: t('register.confirmRequired'), trigger: ['blur', 'input'] },
     {
       validator: (_rule: unknown, value: string) => value === form.value.password,
-      message: '两次输入的密码不一致',
+      message: t('register.passwordMismatch'),
       trigger: ['blur', 'input'],
     },
   ],
+}))
+
+function toggleLocale() {
+  setLocale(locale.value === 'zh-CN' ? 'en-US' : 'zh-CN')
 }
 
 async function handleRegister() {
@@ -62,7 +69,7 @@ async function handleRegister() {
       password: form.value.password,
       nickname: form.value.nickname,
     })
-    message.success('注册成功，请登录')
+    message.success(t('register.success'))
     await router.replace({ name: 'login', query: { phone: form.value.phone } })
   } catch {
     // 错误提示由请求层统一处理
@@ -73,7 +80,13 @@ async function handleRegister() {
 </script>
 
 <template>
-  <div class="flex min-h-screen items-center justify-center bg-slate-50 px-6 py-12">
+  <div class="relative flex min-h-screen items-center justify-center bg-slate-50 px-6 py-12">
+    <button
+      class="absolute right-6 top-6 rounded-lg px-2 py-1 text-xs text-slate-500 transition hover:bg-slate-200/70 hover:text-slate-900"
+      @click="toggleLocale"
+    >
+      {{ locale === 'zh-CN' ? 'EN' : '中文' }}
+    </button>
     <div class="w-full max-w-[400px] rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
       <div class="mb-8 flex items-center gap-3">
         <div
@@ -82,13 +95,13 @@ async function handleRegister() {
           影
         </div>
         <div>
-          <p class="text-sm font-semibold text-slate-900">星轶影城</p>
-          <p class="text-xs text-slate-400">在线选座购票</p>
+          <p class="text-sm font-semibold text-slate-900">{{ t('app.name') }}</p>
+          <p class="text-xs text-slate-400">{{ t('app.tagline') }}</p>
         </div>
       </div>
 
-      <h1 class="text-xl font-semibold text-slate-900">注册</h1>
-      <p class="mt-1 text-sm text-slate-500">注册后即可在线选座购票</p>
+      <h1 class="text-xl font-semibold text-slate-900">{{ t('register.title') }}</h1>
+      <p class="mt-1 text-sm text-slate-500">{{ t('register.subtitle') }}</p>
 
       <n-form
         ref="formRef"
@@ -102,7 +115,7 @@ async function handleRegister() {
           <n-input
             v-model:value="form.phone"
             size="large"
-            placeholder="手机号"
+            :placeholder="t('register.phone')"
             :maxlength="11"
             clearable
           />
@@ -111,7 +124,7 @@ async function handleRegister() {
           <n-input
             v-model:value="form.nickname"
             size="large"
-            placeholder="昵称"
+            :placeholder="t('register.nickname')"
             :maxlength="20"
             clearable
           />
@@ -121,7 +134,7 @@ async function handleRegister() {
             v-model:value="form.password"
             type="password"
             size="large"
-            placeholder="设置密码（6-20 位）"
+            :placeholder="t('register.password')"
             show-password-on="click"
           />
         </n-form-item>
@@ -130,7 +143,7 @@ async function handleRegister() {
             v-model:value="form.confirmPassword"
             type="password"
             size="large"
-            placeholder="确认密码"
+            :placeholder="t('register.confirmPassword')"
             show-password-on="click"
           />
         </n-form-item>
@@ -144,13 +157,13 @@ async function handleRegister() {
         class="mt-1"
         @click="handleRegister"
       >
-        注册
+        {{ t('register.submit') }}
       </n-button>
 
       <p class="mt-6 text-center text-sm text-slate-500">
-        已有账号？
+        {{ t('register.hasAccount') }}
         <router-link to="/login" class="ml-1 text-brand-600 hover:underline">
-          去登录
+          {{ t('register.goLogin') }}
         </router-link>
       </p>
     </div>

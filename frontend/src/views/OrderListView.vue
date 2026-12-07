@@ -1,23 +1,25 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { NSkeleton } from 'naive-ui'
 
 import { getOrderCounts, listOrders } from '@/api/order'
 import AppHeader from '@/components/AppHeader.vue'
-import { ORDER_STATUS, type OrderListItemVO, type OrderStatusCountVO } from '@/types/api'
+import type { OrderListItemVO, OrderStatusCountVO } from '@/types/api'
 
 const route = useRoute()
 const router = useRouter()
+const { t } = useI18n()
 
-const TABS: { label: string; status?: number }[] = [
-  { label: '全部' },
-  { label: '待支付', status: 0 },
-  { label: '已支付', status: 1 },
-  { label: '已完成', status: 2 },
-  { label: '已取消', status: 3 },
-  { label: '退款中', status: 4 },
-]
+const TABS = computed<{ label: string; status?: number }[]>(() => [
+  { label: t('orders.all') },
+  { label: t('status.0'), status: 0 },
+  { label: t('status.1'), status: 1 },
+  { label: t('status.2'), status: 2 },
+  { label: t('status.3'), status: 3 },
+  { label: t('status.4'), status: 4 },
+])
 
 const activeStatus = ref<number | undefined>(
   route.query.status !== undefined ? Number(route.query.status) : undefined,
@@ -73,8 +75,8 @@ async function switchTab(status?: number) {
   await load()
 }
 
-function dt(t: string) {
-  return t.replace('T', ' ').slice(5, 16)
+function dt(value: string) {
+  return value.replace('T', ' ').slice(5, 16)
 }
 </script>
 
@@ -83,23 +85,23 @@ function dt(t: string) {
     <AppHeader />
 
     <main class="mx-auto max-w-3xl px-6 py-8">
-      <h1 class="text-lg font-semibold text-slate-900">我的订单</h1>
+      <h1 class="text-lg font-semibold text-slate-900">{{ t('orders.title') }}</h1>
 
       <div class="mt-4 flex gap-1 overflow-x-auto border-b border-slate-200 pb-px">
         <button
-          v-for="t in TABS"
-          :key="t.label"
+          v-for="tab in TABS"
+          :key="tab.label"
           class="shrink-0 border-b-2 px-3 py-2 text-sm transition"
           :class="
-            activeStatus === t.status
+            activeStatus === tab.status
               ? 'border-brand-600 font-medium text-brand-600'
               : 'border-transparent text-slate-500 hover:text-slate-900'
           "
-          @click="switchTab(t.status)"
+          @click="switchTab(tab.status)"
         >
-          {{ t.label }}
-          <span v-if="countOf(t.status) > 0" class="ml-1 text-xs text-slate-400">
-            {{ countOf(t.status) }}
+          {{ tab.label }}
+          <span v-if="countOf(tab.status) > 0" class="ml-1 text-xs text-slate-400">
+            {{ countOf(tab.status) }}
           </span>
         </button>
       </div>
@@ -109,9 +111,9 @@ function dt(t: string) {
       </div>
 
       <div v-else-if="orders.length === 0" class="mt-24 text-center">
-        <p class="text-sm text-slate-400">暂无订单</p>
+        <p class="text-sm text-slate-400">{{ t('orders.empty') }}</p>
         <RouterLink to="/" class="mt-3 inline-block text-sm text-brand-600 hover:underline">
-          去看看正在热映的影片
+          {{ t('orders.emptyHint') }}
         </RouterLink>
       </div>
 
@@ -144,7 +146,7 @@ function dt(t: string) {
                 class="shrink-0 rounded-full px-2 py-0.5 text-xs"
                 :class="STATUS_STYLE[o.status] ?? 'bg-slate-100 text-slate-500'"
               >
-                {{ ORDER_STATUS[o.status] ?? '未知' }}
+                {{ t(`status.${o.status}`) }}
               </span>
             </div>
 
@@ -152,11 +154,11 @@ function dt(t: string) {
               {{ o.cinemaName }} · {{ o.hallName }}
             </p>
             <p class="mt-0.5 text-xs text-slate-500">
-              {{ dt(o.startTime) }} · {{ o.ticketCount }} 张
+              {{ dt(o.startTime) }} · {{ o.ticketCount }}
             </p>
 
             <div class="mt-1.5 flex items-center justify-between">
-              <span class="text-xs text-slate-400">订单号 {{ o.orderNo }}</span>
+              <span class="text-xs text-slate-400">{{ t('orders.orderNo') }} {{ o.orderNo }}</span>
               <span class="text-sm font-medium text-slate-900">¥{{ o.payAmount }}</span>
             </div>
           </div>
