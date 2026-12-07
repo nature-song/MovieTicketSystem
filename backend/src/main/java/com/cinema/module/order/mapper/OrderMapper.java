@@ -36,4 +36,7 @@ public interface OrderMapper {
 
     /** 各状态订单数量 */
     List<OrderStatusCountVO> countGroupByStatus(@Param("userId") Long userId);
+
+    /** 待支付订单置为已支付，附带支付方式与支付时间 */
+    int updateToPaid(@Param("id") Long id, @Param("payType") Integer payType);
 }

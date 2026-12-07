@@ -44,6 +44,10 @@ public final class ErrorCode {
     public static final int SEAT_NOT_AVAILABLE = 3015;
     /** 座位已被占用 */
     public static final int SEAT_OCCUPIED = 3016;
+    /** 订单状态不允许该操作 */
+    public static final int ORDER_STATUS_INVALID = 3017;
+    /** 订单已超时 */
+    public static final int ORDER_EXPIRED = 3018;
 
     /** 系统内部错误 */
     public static final int SYSTEM_ERROR = 4001;

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.cinema.module.payment.mapper.PaymentMapper">
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO t_payment (pay_no, order_id, channel, amount, status, trade_no, pay_time)
+        VALUES (#{payNo}, #{orderId}, #{channel}, #{amount}, #{status}, #{tradeNo}, #{payTime})
+    </insert>
+
+</mapper>

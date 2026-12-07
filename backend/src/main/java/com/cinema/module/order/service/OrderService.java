@@ -138,6 +138,16 @@ public class OrderService {
     }
 
     /**
+     * 把待支付订单标记为已支付。积分累计、累计消费与会员升级由数据库触发器完成。
+     */
+    public void markPaid(Long orderId, Integer payType) {
+        int rows = orderMapper.updateToPaid(orderId, payType);
+        if (rows == 0) {
+            throw new BizException(ErrorCode.ORDER_STATUS_INVALID, "订单状态已变更，请刷新后重试");
+        }
+    }
+
+    /**
      * 取票码是唯一索引，随机生成可能撞号，冲突时换一个重试。
      */
     private void insertOrderWithCodeRetry(Order order) {

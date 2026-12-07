@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
-import { NSkeleton } from 'naive-ui'
+import { NButton, NSkeleton } from 'naive-ui'
 
 import { getOrder } from '@/api/order'
 import AppHeader from '@/components/AppHeader.vue'
@@ -104,16 +104,31 @@ function seatText(rowNo: number, colNo: number) {
 
             <dt class="text-slate-400">下单时间</dt>
             <dd class="text-slate-700">{{ dt(order.createdAt) }}</dd>
+
+            <template v-if="order.payTime">
+              <dt class="text-slate-400">支付时间</dt>
+              <dd class="text-slate-700">{{ dt(order.payTime) }}</dd>
+            </template>
           </dl>
 
-          <p v-if="order.status === 0" class="mt-4 border-t border-slate-100 pt-3 text-xs text-amber-600">
+          <p
+            v-if="order.status === 0"
+            class="mt-4 border-t border-slate-100 pt-3 text-xs text-amber-600"
+          >
             请在 {{ dt(order.expireTime) }} 前完成支付，超时订单将自动取消并释放座位
           </p>
         </section>
 
-        <RouterLink to="/" class="mt-6 inline-block text-sm text-brand-600 hover:underline">
-          继续浏览影片
-        </RouterLink>
+        <div v-if="order.status === 0" class="mt-6">
+          <RouterLink :to="`/orders/${order.id}/pay`">
+            <n-button type="primary" size="large" block>立即支付 ¥{{ order.payAmount }}</n-button>
+          </RouterLink>
+        </div>
+
+        <div class="mt-6 flex gap-4 text-sm">
+          <RouterLink to="/orders" class="text-brand-600 hover:underline">我的订单</RouterLink>
+          <RouterLink to="/" class="text-slate-500 hover:text-slate-900">继续浏览影片</RouterLink>
+        </div>
       </template>
     </main>
   </div>

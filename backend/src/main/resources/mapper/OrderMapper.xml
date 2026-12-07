@@ -101,5 +101,13 @@
         WHERE o.user_id = #{userId}
         GROUP BY o.status
     </select>
+    <update id="updateToPaid">
+        UPDATE t_order
+        SET status   = 1,
+            pay_type = #{payType},
+            pay_time = NOW()
+        WHERE id = #{id}
+          AND status = 0
+    </update>
 
 </mapper>

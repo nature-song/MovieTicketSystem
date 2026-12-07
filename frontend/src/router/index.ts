@@ -36,6 +36,12 @@ const router = createRouter({
       meta: { title: '订单详情' },
     },
     {
+      path: '/orders/:id/pay',
+      name: 'pay',
+      component: () => import('@/views/PayView.vue'),
+      meta: { title: '收银台' },
+    },
+    {
       path: '/login',
       name: 'login',
       component: () => import('@/views/LoginView.vue'),
