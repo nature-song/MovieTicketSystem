@@ -33,6 +33,17 @@ public class CinemaService {
     }
 
     /**
+     * 按 ID 取影院，供其他模块校验营业时间等使用。
+     */
+    public CinemaVO get(Long id) {
+        CinemaVO vo = cinemaMapper.selectVOById(id);
+        if (vo == null) {
+            throw new BizException(ErrorCode.CINEMA_NOT_FOUND, "影院不存在");
+        }
+        return vo;
+    }
+
+    /**
      * 观众端可见的影院，仅营业中的。
      */
     public List<CinemaVO> listOpen() {

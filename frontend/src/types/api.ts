@@ -79,6 +79,8 @@ export interface ScheduleVO {
   seatTotal: number
   seatSold: number
   availableSeats: number
+  /** 1 售票 / 0 停售 / 2 已结束，仅管理端使用 */
+  status?: number
 }
 
 /** 座位，对应后端 SeatVO。state: 0 可售 / 1 已售 / 2 锁定中 / 3 不可售 */

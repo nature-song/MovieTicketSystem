@@ -97,6 +97,12 @@ const router = createRouter({
           component: () => import('@/views/admin/AdminHallView.vue'),
           meta: { title: '影厅管理' },
         },
+        {
+          path: 'schedules',
+          name: 'adminSchedules',
+          component: () => import('@/views/admin/AdminScheduleView.vue'),
+          meta: { title: '排片管理' },
+        },
       ],
     },
 

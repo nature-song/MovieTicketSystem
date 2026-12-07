@@ -41,7 +41,7 @@
     </select>
 
     <select id="selectById" resultType="com.cinema.module.schedule.vo.ScheduleVO">
-        SELECT <include refid="baseColumns"/>
+        SELECT <include refid="baseColumns"/>, sc.status
         FROM t_schedule sc
                  JOIN t_cinema c ON c.id = sc.cinema_id
                  JOIN t_hall h ON h.id = sc.hall_id
@@ -96,5 +96,77 @@
         </foreach>
         ORDER BY s.row_no, s.col_no
     </select>
+
+    <!-- ================= 管理端 ================= -->
+
+    <select id="selectAdminList" resultType="com.cinema.module.schedule.vo.ScheduleVO">
+        SELECT <include refid="baseColumns"/>, sc.status
+        FROM t_schedule sc
+                 JOIN t_cinema c ON c.id = sc.cinema_id
+                 JOIN t_hall h ON h.id = sc.hall_id
+                 JOIN t_movie m ON m.id = sc.movie_id
+        <where>
+            <if test="cinemaId != null">AND sc.cinema_id = #{cinemaId}</if>
+            <if test="date != null">AND sc.show_date = #{date}</if>
+            <if test="movieId != null">AND sc.movie_id = #{movieId}</if>
+            <if test="hallId != null">AND sc.hall_id = #{hallId}</if>
+            <if test="status != null">AND sc.status = #{status}</if>
+        </where>
+        ORDER BY sc.start_time DESC, sc.id DESC
+        LIMIT 300
+    </select>
+
+    <select id="countConflict" resultType="long">
+        SELECT COUNT(*)
+        FROM t_schedule
+        WHERE hall_id = #{hallId}
+          AND status &lt;&gt; 2
+          AND start_time &lt; DATE_ADD(#{endTime}, INTERVAL 15 MINUTE)
+          AND DATE_ADD(end_time, INTERVAL 15 MINUTE) &gt; #{startTime}
+    </select>
+
+    <insert id="insertSchedule">
+        INSERT INTO t_schedule (schedule_no, cinema_id, hall_id, movie_id, show_date,
+                                start_time, end_time, show_type, lang_type,
+                                base_price, seat_total, seat_sold, status)
+        VALUES (#{scheduleNo}, #{cinemaId}, #{hallId}, #{movieId}, #{showDate},
+                #{startTime}, #{endTime}, #{showType}, #{langType},
+                #{basePrice}, #{seatTotal}, 0, 1)
+    </insert>
+
+    <select id="selectIdByScheduleNo" resultType="long">
+        SELECT id FROM t_schedule WHERE schedule_no = #{scheduleNo}
+    </select>
+
+    <update id="updatePrice">
+        UPDATE t_schedule SET base_price = #{basePrice} WHERE id = #{id}
+    </update>
+
+    <update id="updateStatus">
+        UPDATE t_schedule SET status = #{status} WHERE id = #{id}
+    </update>
+
+    <select id="countSoldSeats" resultType="long">
+        SELECT seat_sold FROM t_schedule WHERE id = #{id}
+    </select>
+
+    <update id="callGenerateSchedules" statementType="CALLABLE" parameterType="map">
+        { call sp_generate_schedules(
+            #{cinemaId, mode=IN, jdbcType=BIGINT},
+            #{hallId, mode=IN, jdbcType=BIGINT},
+            #{movieId, mode=IN, jdbcType=BIGINT},
+            #{startDate, mode=IN, jdbcType=DATE},
+            #{endDate, mode=IN, jdbcType=DATE},
+            #{firstStart, mode=IN, jdbcType=TIME},
+            #{perDay, mode=IN, jdbcType=INTEGER},
+            #{intervalMin, mode=IN, jdbcType=INTEGER},
+            #{price, mode=IN, jdbcType=DECIMAL},
+            #{showType, mode=IN, jdbcType=TINYINT},
+            #{langType, mode=IN, jdbcType=TINYINT},
+            #{created, mode=OUT, jdbcType=INTEGER},
+            #{code, mode=OUT, jdbcType=INTEGER},
+            #{msg, mode=OUT, jdbcType=VARCHAR}
+        ) }
+    </update>
 
 </mapper>

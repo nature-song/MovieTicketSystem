@@ -42,4 +42,7 @@ public class ScheduleVO {
     private Integer seatSold;
     /** 剩余可售座位，由 service 计算 */
     private Integer availableSeats;
+
+    /** 1 售票 / 0 停售 / 2 已结束，仅管理端使用 */
+    private Integer status;
 }

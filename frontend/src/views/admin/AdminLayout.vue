@@ -21,6 +21,7 @@ const MENUS = [
   { label: '影片管理', path: '/admin/movies' },
   { label: '影院管理', path: '/admin/cinemas' },
   { label: '影厅管理', path: '/admin/halls' },
+  { label: '排片管理', path: '/admin/schedules' },
 ]
 
 const pageTitle = computed(() => (route.meta.title as string | undefined) ?? '管理后台')
