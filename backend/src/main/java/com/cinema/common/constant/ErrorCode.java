@@ -29,6 +29,12 @@ public final class ErrorCode {
     public static final int PHONE_EXISTS = 2005;
     /** 手机号未注册 */
     public static final int ACCOUNT_NOT_FOUND = 2006;
+    /** 管理员账号或密码错误 */
+    public static final int ADMIN_LOGIN_FAILED = 2007;
+    /** 管理员账号已停用 */
+    public static final int ADMIN_DISABLED = 2008;
+    /** 没有管理权限 */
+    public static final int ADMIN_FORBIDDEN = 2009;
 
     /** 影片不存在 */
     public static final int MOVIE_NOT_FOUND = 3010;

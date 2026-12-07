@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.cinema.module.stats.mapper.StatsMapper">
+
+    <select id="selectOverview" resultType="com.cinema.module.stats.vo.StatsOverviewVO">
+        SELECT IFNULL(SUM(CASE WHEN show_date = CURDATE() THEN box_office END), 0)   AS todayBoxOffice,
+               IFNULL(SUM(CASE WHEN show_date = CURDATE() THEN order_count END), 0)  AS todayOrders,
+               IFNULL(SUM(CASE WHEN show_date = CURDATE() THEN ticket_count END), 0) AS todayTickets,
+               IFNULL(SUM(CASE
+                              WHEN show_date >= DATE_FORMAT(CURDATE(), '%Y-%m-01')
+                                  THEN box_office END), 0)                          AS monthBoxOffice
+        FROM v_box_office_daily
+        <where>
+            <if test="cinemaId != null">
+                cinema_id = #{cinemaId}
+            </if>
+        </where>
+    </select>
+
+</mapper>

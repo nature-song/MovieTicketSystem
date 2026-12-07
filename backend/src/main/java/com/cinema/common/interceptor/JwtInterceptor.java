@@ -39,7 +39,13 @@ public class JwtInterceptor implements HandlerInterceptor {
         String token = header.substring(7).trim();
         try {
             Claims claims = jwtUtil.parse(token);
-            UserContext.set(Long.valueOf(claims.getSubject()), claims.get("role", String.class));
+            String role = claims.get("role", String.class);
+            // 管理员令牌不能用于用户端接口，避免越权
+            if (!"USER".equals(role)) {
+                writeUnauthorized(response, "请使用观众账号登录");
+                return false;
+            }
+            UserContext.set(Long.valueOf(claims.getSubject()), role);
             return true;
         } catch (Exception e) {
             writeUnauthorized(response, "登录已过期，请重新登录");

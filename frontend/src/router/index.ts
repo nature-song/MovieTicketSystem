@@ -1,5 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router'
 
+import { useAdminStore } from '@/stores/admin'
 import { useUserStore } from '@/stores/user'
 
 const router = createRouter({
@@ -59,6 +60,28 @@ const router = createRouter({
       component: () => import('@/views/SettingsView.vue'),
       meta: { title: '个人设置' },
     },
+
+    /* ---------------- 管理端 ---------------- */
+    {
+      path: '/admin/login',
+      name: 'adminLogin',
+      component: () => import('@/views/admin/AdminLoginView.vue'),
+      meta: { adminPublic: true, title: '管理后台登录' },
+    },
+    {
+      path: '/admin',
+      component: () => import('@/views/admin/AdminLayout.vue'),
+      meta: { admin: true },
+      children: [
+        {
+          path: '',
+          name: 'adminDashboard',
+          component: () => import('@/views/admin/AdminDashboardView.vue'),
+          meta: { title: '概览' },
+        },
+      ],
+    },
+
     {
       path: '/:pathMatch(.*)*',
       redirect: '/',
@@ -67,6 +90,18 @@ const router = createRouter({
 })
 
 router.beforeEach((to) => {
+  // 管理端路由单独判断
+  if (to.path.startsWith('/admin')) {
+    const adminStore = useAdminStore()
+    if (to.meta.adminPublic) {
+      return adminStore.isLoggedIn ? { name: 'adminDashboard' } : true
+    }
+    if (!adminStore.isLoggedIn) {
+      return { name: 'adminLogin', query: { redirect: to.fullPath } }
+    }
+    return true
+  }
+
   const store = useUserStore()
 
   if (!to.meta.public && !store.isLoggedIn) {

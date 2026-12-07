@@ -1,5 +1,6 @@
 package com.cinema.common.config;
 
+import com.cinema.common.interceptor.AdminInterceptor;
 import com.cinema.common.interceptor.JwtInterceptor;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Configuration;
@@ -16,6 +17,10 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 public class WebMvcConfig implements WebMvcConfigurer {
 
     private final JwtInterceptor jwtInterceptor;
+    private final AdminInterceptor adminInterceptor;
+
+    /** 管理端接口的公共前缀，走独立令牌校验 */
+    private static final String ADMIN_PREFIX = "/api/v1/admin/**";
 
     /** 无需登录即可访问的路径（影片浏览对游客开放） */
     private static final String[] WHITE_LIST = {
@@ -31,9 +36,16 @@ public class WebMvcConfig implements WebMvcConfigurer {
 
     @Override
     public void addInterceptors(InterceptorRegistry registry) {
+        // 用户端令牌：排除管理端前缀，管理端由自己的拦截器处理
         registry.addInterceptor(jwtInterceptor)
                 .addPathPatterns("/api/**")
-                .excludePathPatterns(WHITE_LIST);
+                .excludePathPatterns(WHITE_LIST)
+                .excludePathPatterns(ADMIN_PREFIX);
+
+        // 管理端令牌：登录接口开放，其余全部校验
+        registry.addInterceptor(adminInterceptor)
+                .addPathPatterns(ADMIN_PREFIX)
+                .excludePathPatterns("/api/v1/admin/auth/login");
     }
 
     @Override

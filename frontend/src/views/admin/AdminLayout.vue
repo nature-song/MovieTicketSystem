@@ -1,0 +1,90 @@
+<script setup lang="ts">
+import { computed, onMounted } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+
+import { useAdminStore } from '@/stores/admin'
+
+const router = useRouter()
+const route = useRoute()
+const store = useAdminStore()
+
+onMounted(() => {
+  if (store.isLoggedIn && !store.admin) {
+    store.fetchMe().catch(() => {
+      // 令牌失效由请求层处理
+    })
+  }
+})
+
+const pageTitle = computed(() => (route.meta.title as string | undefined) ?? '管理后台')
+
+const scopeText = computed(() => {
+  if (!store.admin) {
+    return ''
+  }
+  return store.admin.role === 2 ? '全部影院' : (store.admin.cinemaName ?? '')
+})
+
+function handleLogout() {
+  store.logout()
+  router.replace('/admin/login')
+}
+</script>
+
+<template>
+  <div class="flex min-h-screen bg-slate-100">
+    <!-- 侧边栏 -->
+    <aside class="flex w-56 shrink-0 flex-col bg-slate-900">
+      <div class="flex h-14 items-center gap-2.5 border-b border-white/10 px-5">
+        <span
+          class="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-600 text-sm font-semibold text-white"
+        >
+          影
+        </span>
+        <span class="text-sm font-semibold text-white">管理后台</span>
+      </div>
+
+      <nav class="flex-1 space-y-0.5 p-3">
+        <RouterLink
+          to="/admin"
+          class="block rounded-lg px-3 py-2 text-sm text-slate-300 transition hover:bg-white/10 hover:text-white"
+          exact-active-class="bg-brand-600 text-white hover:bg-brand-600"
+        >
+          概览
+        </RouterLink>
+      </nav>
+
+      <div class="border-t border-white/10 p-3">
+        <RouterLink to="/" class="block rounded-lg px-3 py-2 text-xs text-slate-400 hover:text-white">
+          ← 返回观影首页
+        </RouterLink>
+      </div>
+    </aside>
+
+    <!-- 主区域 -->
+    <div class="flex min-w-0 flex-1 flex-col">
+      <header
+        class="flex h-14 shrink-0 items-center justify-between border-b border-slate-200 bg-white px-6"
+      >
+        <h1 class="text-sm font-medium text-slate-900">{{ pageTitle }}</h1>
+
+        <div class="flex items-center gap-3">
+          <div class="text-right">
+            <p class="text-sm text-slate-900">{{ store.admin?.realName }}</p>
+            <p class="text-xs text-slate-400">{{ scopeText }}</p>
+          </div>
+          <button
+            class="text-xs text-slate-500 transition hover:text-slate-900"
+            @click="handleLogout"
+          >
+            退出
+          </button>
+        </div>
+      </header>
+
+      <main class="flex-1 p-6">
+        <router-view />
+      </main>
+    </div>
+  </div>
+</template>

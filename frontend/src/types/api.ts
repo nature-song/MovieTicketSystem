@@ -171,6 +171,31 @@ export interface MemberProgressVO {
   remainingAmount: number
 }
 
+/** 管理员信息，对应后端 AdminVO */
+export interface AdminVO {
+  id: number
+  username: string
+  realName: string
+  cinemaId: number | null
+  cinemaName: string | null
+  /** 1 影院管理员 / 2 超级管理员 */
+  role: number
+}
+
+/** 管理员登录返回 */
+export interface AdminLoginVO {
+  token: string
+  admin: AdminVO
+}
+
+/** 管理端概览数据 */
+export interface StatsOverviewVO {
+  todayBoxOffice: number
+  todayOrders: number
+  todayTickets: number
+  monthBoxOffice: number
+}
+
 /** 订单状态元信息，供各页面复用 */
 export const ORDER_STATUS: Record<number, string> = {
   0: '待支付',

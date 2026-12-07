@@ -36,6 +36,23 @@ public class JwtUtil {
                 .compact();
     }
 
+    /**
+     * 签发管理员令牌。载荷额外带上所属影院与管理角色，
+     * 超级管理员的 cinemaId 记为 0，表示不限影院。
+     */
+    public String signAdmin(Long adminId, Long cinemaId, Integer adminRole) {
+        Date now = new Date();
+        return Jwts.builder()
+                .subject(String.valueOf(adminId))
+                .claim("role", "ADMIN")
+                .claim("cinemaId", cinemaId == null ? 0L : cinemaId)
+                .claim("adminRole", adminRole)
+                .issuedAt(now)
+                .expiration(new Date(now.getTime() + expireMillis))
+                .signWith(key)
+                .compact();
+    }
+
     /** 解析失败会抛异常，由拦截器统一处理 */
     public Claims parse(String token) {
         return Jwts.parser()
