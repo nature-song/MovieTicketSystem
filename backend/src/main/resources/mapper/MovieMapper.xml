@@ -62,4 +62,78 @@
         WHERE m.id = #{id} AND m.status = 1
     </select>
 
+    <!-- 管理端：包含已下架影片 -->
+    <sql id="adminFilter">
+        <where>
+            <if test="keyword != null and keyword != ''">
+                AND (m.title LIKE CONCAT('%', #{keyword}, '%')
+                     OR m.movie_no LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+            <if test="status != null">
+                AND m.status = #{status}
+            </if>
+        </where>
+    </sql>
+
+    <select id="selectAdminPage" resultType="com.cinema.module.movie.vo.MovieVO">
+        SELECT <include refid="columns"/>,
+               m.status
+        FROM t_movie m
+        <include refid="adminFilter"/>
+        ORDER BY m.id DESC
+        LIMIT #{offset}, #{size}
+    </select>
+
+    <select id="countAdmin" resultType="long">
+        SELECT COUNT(*) FROM t_movie m
+        <include refid="adminFilter"/>
+    </select>
+
+    <select id="selectById" resultType="com.cinema.module.movie.entity.Movie">
+        SELECT id, movie_no AS movieNo, title, genre, director, actors, country, language,
+               duration, release_date AS releaseDate, offline_date AS offlineDate,
+               intro, poster, avg_score AS avgScore, comment_count AS commentCount, status
+        FROM t_movie
+        WHERE id = #{id}
+    </select>
+
+    <select id="selectMaxMovieNo" resultType="string">
+        SELECT MAX(movie_no) FROM t_movie
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO t_movie (movie_no, title, genre, director, actors, country, language, duration,
+                             release_date, offline_date, intro, poster, avg_score, comment_count, status)
+        VALUES (#{movieNo}, #{title}, #{genre}, #{director}, #{actors}, #{country}, #{language},
+                #{duration}, #{releaseDate}, #{offlineDate}, #{intro}, #{poster}, 0.0, 0, #{status})
+    </insert>
+
+    <update id="update">
+        UPDATE t_movie
+        SET title        = #{title},
+            genre        = #{genre},
+            director     = #{director},
+            actors       = #{actors},
+            country      = #{country},
+            language     = #{language},
+            duration     = #{duration},
+            release_date = #{releaseDate},
+            offline_date = #{offlineDate},
+            intro        = #{intro}
+        WHERE id = #{id}
+    </update>
+
+    <update id="updateStatus">
+        UPDATE t_movie SET status = #{status} WHERE id = #{id}
+    </update>
+
+    <update id="updatePoster">
+        UPDATE t_movie SET poster = #{poster} WHERE id = #{id}
+    </update>
+
+    <select id="countUnfinishedSchedules" resultType="long">
+        SELECT COUNT(*) FROM t_schedule
+        WHERE movie_id = #{movieId} AND end_time > NOW()
+    </select>
+
 </mapper>

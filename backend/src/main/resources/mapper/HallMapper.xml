@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.cinema.module.cinema.mapper.HallMapper">
+
+    <select id="selectList" resultType="com.cinema.module.cinema.vo.HallVO">
+        SELECT h.id,
+               h.cinema_id  AS cinemaId,
+               c.name       AS cinemaName,
+               h.hall_no    AS hallNo,
+               h.name,
+               h.hall_type  AS hallType,
+               h.row_count  AS rowCount,
+               h.col_count  AS colCount,
+               h.seat_count AS seatCount,
+               h.status
+        FROM t_hall h
+                 JOIN t_cinema c ON c.id = h.cinema_id
+        <where>
+            <if test="cinemaId != null">
+                h.cinema_id = #{cinemaId}
+            </if>
+        </where>
+        ORDER BY h.cinema_id, h.hall_no
+    </select>
+
+    <select id="selectVOById" resultType="com.cinema.module.cinema.vo.HallVO">
+        SELECT h.id,
+               h.cinema_id  AS cinemaId,
+               c.name       AS cinemaName,
+               h.hall_no    AS hallNo,
+               h.name,
+               h.hall_type  AS hallType,
+               h.row_count  AS rowCount,
+               h.col_count  AS colCount,
+               h.seat_count AS seatCount,
+               h.status
+        FROM t_hall h
+                 JOIN t_cinema c ON c.id = h.cinema_id
+        WHERE h.id = #{id}
+    </select>
+
+    <select id="selectById" resultType="com.cinema.module.cinema.entity.Hall">
+        SELECT id, cinema_id AS cinemaId, hall_no AS hallNo, name, hall_type AS hallType,
+               row_count AS rowCount, col_count AS colCount, seat_count AS seatCount, status
+        FROM t_hall
+        WHERE id = #{id}
+    </select>
+
+    <select id="countByCinema" resultType="long">
+        SELECT COUNT(*) FROM t_hall WHERE cinema_id = #{cinemaId}
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO t_hall (cinema_id, hall_no, name, hall_type, row_count, col_count, seat_count, status)
+        VALUES (#{cinemaId}, #{hallNo}, #{name}, #{hallType}, #{rowCount}, #{colCount}, #{seatCount}, #{status})
+    </insert>
+
+    <update id="updateBasic">
+        UPDATE t_hall SET name = #{name}, hall_type = #{hallType} WHERE id = #{id}
+    </update>
+
+    <update id="updateStatus">
+        UPDATE t_hall SET status = #{status} WHERE id = #{id}
+    </update>
+
+    <select id="countSchedules" resultType="long">
+        SELECT COUNT(*) FROM t_schedule WHERE hall_id = #{hallId} AND end_time > NOW()
+    </select>
+
+</mapper>

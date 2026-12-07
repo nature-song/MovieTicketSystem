@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.cinema.module.cinema.mapper.CinemaMapper">
+
+    <select id="selectList" resultType="com.cinema.module.cinema.vo.CinemaVO">
+        SELECT c.id,
+               c.cinema_no  AS cinemaNo,
+               c.name,
+               c.city,
+               c.address,
+               c.phone,
+               c.open_time  AS openTime,
+               c.close_time AS closeTime,
+               c.intro,
+               c.status,
+               (SELECT COUNT(*) FROM t_hall h WHERE h.cinema_id = c.id) AS hallCount
+        FROM t_cinema c
+        <where>
+            <if test="cinemaId != null">
+                c.id = #{cinemaId}
+            </if>
+        </where>
+        ORDER BY c.id
+    </select>
+
+    <select id="selectById" resultType="com.cinema.module.cinema.entity.Cinema">
+        SELECT id, cinema_no AS cinemaNo, name, city, address, phone,
+               open_time AS openTime, close_time AS closeTime, intro, status
+        FROM t_cinema
+        WHERE id = #{id}
+    </select>
+
+    <select id="selectVOById" resultType="com.cinema.module.cinema.vo.CinemaVO">
+        SELECT id, cinema_no AS cinemaNo, name, city, address, phone,
+               open_time AS openTime, close_time AS closeTime, intro, status
+        FROM t_cinema
+        WHERE id = #{id}
+    </select>
+
+    <select id="countByName" resultType="long">
+        SELECT COUNT(*) FROM t_cinema WHERE name = #{name}
+    </select>
+
+    <select id="selectMaxCinemaNo" resultType="string">
+        SELECT MAX(cinema_no) FROM t_cinema
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO t_cinema (cinema_no, name, city, address, phone, open_time, close_time, intro, status)
+        VALUES (#{cinemaNo}, #{name}, #{city}, #{address}, #{phone},
+                #{openTime}, #{closeTime}, #{intro}, #{status})
+    </insert>
+
+    <update id="update">
+        UPDATE t_cinema
+        SET name       = #{name},
+            city       = #{city},
+            address    = #{address},
+            phone      = #{phone},
+            open_time  = #{openTime},
+            close_time = #{closeTime},
+            intro      = #{intro}
+        WHERE id = #{id}
+    </update>
+
+    <update id="updateStatus">
+        UPDATE t_cinema SET status = #{status} WHERE id = #{id}
+    </update>
+
+    <select id="countOpenSchedules" resultType="long">
+        SELECT COUNT(*) FROM t_schedule
+        WHERE cinema_id = #{cinemaId} AND end_time > NOW() AND status = 1
+    </select>
+
+</mapper>

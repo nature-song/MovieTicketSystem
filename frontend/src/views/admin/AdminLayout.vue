@@ -16,6 +16,13 @@ onMounted(() => {
   }
 })
 
+const MENUS = [
+  { label: '概览', path: '/admin' },
+  { label: '影片管理', path: '/admin/movies' },
+  { label: '影院管理', path: '/admin/cinemas' },
+  { label: '影厅管理', path: '/admin/halls' },
+]
+
 const pageTitle = computed(() => (route.meta.title as string | undefined) ?? '管理后台')
 
 const scopeText = computed(() => {
@@ -46,11 +53,14 @@ function handleLogout() {
 
       <nav class="flex-1 space-y-0.5 p-3">
         <RouterLink
-          to="/admin"
+          v-for="m in MENUS"
+          :key="m.path"
+          :to="m.path"
           class="block rounded-lg px-3 py-2 text-sm text-slate-300 transition hover:bg-white/10 hover:text-white"
-          exact-active-class="bg-brand-600 text-white hover:bg-brand-600"
+          active-class="bg-brand-600 text-white hover:bg-brand-600"
+          :exact-active-class="m.path === '/admin' ? 'bg-brand-600 text-white hover:bg-brand-600' : ''"
         >
-          概览
+          {{ m.label }}
         </RouterLink>
       </nav>
 

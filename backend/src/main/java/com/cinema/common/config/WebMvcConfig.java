@@ -3,10 +3,14 @@ package com.cinema.common.config;
 import com.cinema.common.interceptor.AdminInterceptor;
 import com.cinema.common.interceptor.JwtInterceptor;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.servlet.config.annotation.CorsRegistry;
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
+import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
+
+import java.nio.file.Paths;
 
 /**
  * Web 层配置：注册 JWT 拦截器、配置跨域。
@@ -18,6 +22,10 @@ public class WebMvcConfig implements WebMvcConfigurer {
 
     private final JwtInterceptor jwtInterceptor;
     private final AdminInterceptor adminInterceptor;
+
+    /** 上传文件根目录 */
+    @Value("${app.upload-dir:./uploads}")
+    private String uploadDir;
 
     /** 管理端接口的公共前缀，走独立令牌校验 */
     private static final String ADMIN_PREFIX = "/api/v1/admin/**";
@@ -56,5 +64,13 @@ public class WebMvcConfig implements WebMvcConfigurer {
                 .allowedHeaders("*")
                 .allowCredentials(true)
                 .maxAge(3600);
+    }
+    /**
+     * 把 uploads 目录映射为 /uploads/** 静态资源，供海报等上传文件访问。
+     */
+    @Override
+    public void addResourceHandlers(ResourceHandlerRegistry registry) {
+        String location = Paths.get(uploadDir).toAbsolutePath().normalize().toUri().toString();
+        registry.addResourceHandler("/uploads/**").addResourceLocations(location);
     }
 }

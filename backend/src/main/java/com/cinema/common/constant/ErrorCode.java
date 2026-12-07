@@ -20,7 +20,6 @@ public final class ErrorCode {
     public static final int UNAUTHORIZED = 2001;
     /** 无访问权限 */
     public static final int FORBIDDEN = 2002;
-
     /** 账号或密码错误 */
     public static final int LOGIN_FAILED = 2003;
     /** 账号已被冻结 */
@@ -54,6 +53,16 @@ public final class ErrorCode {
     public static final int ORDER_STATUS_INVALID = 3017;
     /** 订单已超时 */
     public static final int ORDER_EXPIRED = 3018;
+    /** 影院不存在 */
+    public static final int CINEMA_NOT_FOUND = 3020;
+    /** 影厅不存在 */
+    public static final int HALL_NOT_FOUND = 3021;
+    /** 影院仍有未结束场次 */
+    public static final int CINEMA_IN_USE = 3022;
+    /** 影厅仍有未结束场次 */
+    public static final int HALL_IN_USE = 3023;
+    /** 文件上传失败 */
+    public static final int FILE_UPLOAD_FAILED = 3024;
 
     /** 系统内部错误 */
     public static final int SYSTEM_ERROR = 4001;

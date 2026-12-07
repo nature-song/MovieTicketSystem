@@ -79,6 +79,24 @@ const router = createRouter({
           component: () => import('@/views/admin/AdminDashboardView.vue'),
           meta: { title: '概览' },
         },
+        {
+          path: 'movies',
+          name: 'adminMovies',
+          component: () => import('@/views/admin/AdminMovieView.vue'),
+          meta: { title: '影片管理' },
+        },
+        {
+          path: 'cinemas',
+          name: 'adminCinemas',
+          component: () => import('@/views/admin/AdminCinemaView.vue'),
+          meta: { title: '影院管理' },
+        },
+        {
+          path: 'halls',
+          name: 'adminHalls',
+          component: () => import('@/views/admin/AdminHallView.vue'),
+          meta: { title: '影厅管理' },
+        },
       ],
     },
 

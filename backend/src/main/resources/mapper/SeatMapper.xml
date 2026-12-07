@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.cinema.module.cinema.mapper.SeatMapper">
+
+    <select id="countByHall" resultType="long">
+        SELECT COUNT(*) FROM t_seat WHERE hall_id = #{hallId}
+    </select>
+
+    <select id="selectByHall" resultType="com.cinema.module.cinema.entity.Seat">
+        SELECT hall_id AS hallId, row_no AS rowNo, col_no AS colNo, seat_type AS seatType
+        FROM t_seat
+        WHERE hall_id = #{hallId}
+        ORDER BY row_no, col_no
+    </select>
+
+    <insert id="insertBatch">
+        INSERT INTO t_seat (hall_id, row_no, col_no, seat_type, status) VALUES
+        <foreach collection="seats" item="s" separator=",">
+            (#{s.hallId}, #{s.rowNo}, #{s.colNo}, #{s.seatType}, 1)
+        </foreach>
+    </insert>
+
+    <delete id="deleteByHall">
+        DELETE FROM t_seat WHERE hall_id = #{hallId}
+    </delete>
+
+</mapper>

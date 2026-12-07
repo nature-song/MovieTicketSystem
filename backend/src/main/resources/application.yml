@@ -6,6 +6,14 @@ spring:
     name: cinema-booking
   profiles:
     active: dev
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 10MB
+
+# 上传文件存放目录与访问前缀
+app:
+  upload-dir: ./uploads
 
 mybatis:
   mapper-locations: classpath:mapper/*.xml

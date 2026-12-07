@@ -51,6 +51,8 @@ export interface MovieVO {
   poster: string | null
   avgScore: number
   commentCount: number
+  /** 1 上架 / 0 下架，用户端接口不返回，管理端列表使用 */
+  status?: number
 }
 
 /** 场次信息，对应后端 ScheduleVO */

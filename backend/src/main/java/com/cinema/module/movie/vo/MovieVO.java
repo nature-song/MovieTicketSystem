@@ -25,4 +25,6 @@ public class MovieVO {
     private String poster;
     private BigDecimal avgScore;
     private Integer commentCount;
+    /** 1 上架 / 0 下架，仅管理端使用 */
+    private Integer status;
 }
