@@ -56,7 +56,13 @@ hall_id = halls[0]["id"] if halls else None
 d = call("GET", f"/admin/halls/{hall_id}/seat-layout", token=AT)
 seats = d.get("data") or []
 ck_true("取到座位列表", len(seats) > 0, f"{len(seats)} 个座位")
-seat = seats[0] if seats else None
+# 首位座位可能已被种子订单占用，从中间挑一个，遇占用继续顺延
+seat = None
+for candidate in seats[len(seats) // 2:] + seats[:len(seats) // 2]:
+    d0 = call("PUT", f"/admin/seats/{candidate['id']}", {"seatType": 0, "status": 1}, token=AT)
+    if d0.get("code") == 200:
+        seat = candidate
+        break
 
 if seat:
     sid = seat["id"]

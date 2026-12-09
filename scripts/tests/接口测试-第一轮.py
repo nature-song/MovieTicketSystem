@@ -85,7 +85,9 @@ st, d = call("POST", "/auth/register", {"phone": "13800000001", "password": "123
 check_true("账户", "A-01 重复手机号注册应拒绝", d.get("code") != 200, f"返回 {d.get('code')} {d.get('message','')}")
 st, d = call("POST", "/auth/register", {"phone": "13900008888", "password": "12"})
 check_true("账户", "A-01 密码过短应拒绝", d.get("code") != 200, f"返回 {d.get('code')}")
-st, d = call("POST", "/auth/register", {"phone": "13900007777", "password": "123456", "nickname": "测试注册"})
+import random
+TEST_PHONE = "139" + str(random.randint(10000000, 99999999))
+st, d = call("POST", "/auth/register", {"phone": TEST_PHONE, "password": "123456", "nickname": "测试注册"})
 check("账户", "A-01 合法注册应成功", 200, d.get("code"))
 NEW_USER_ID = (d.get("data") or {}).get("id")
 
@@ -100,6 +102,11 @@ st, d = call("PUT", "/user/profile", {"nickname": "改名测试"}, token=UT1)
 check("账户", "A-06 修改个人资料", 200, d.get("code"))
 st, d = call("PUT", "/user/password", {"oldPassword": "123456", "newPassword": "654321"}, token=UT1)
 check("账户", "A-07 修改密码", 200, d.get("code"))
+# 测试结束把密码改回演示密码，保证脚本可重复执行
+st2, d2 = call("POST", "/auth/login", {"phone": "13800000001", "password": "654321"})
+if d2.get("code") == 200:
+    t_tmp = d2["data"]["token"]
+    call("PUT", "/user/password", {"oldPassword": "654321", "newPassword": "123456"}, t_tmp)
 
 # ============ 公开接口 B ============
 print("\n【二】公开接口 B-01 ~ B-06")
