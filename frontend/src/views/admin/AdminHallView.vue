@@ -5,10 +5,13 @@ import { NButton, NInput, NInputNumber, NModal, NSelect, useMessage } from 'naiv
 import { listCinemas } from '@/api/admin/cinema'
 import {
   createHall,
+  getSeatLayout,
   listHalls,
   updateHall,
   updateHallStatus,
+  updateSeat,
   type HallSavePayload,
+  type SeatLayoutVO,
 } from '@/api/admin/hall'
 import { useAdminStore } from '@/stores/admin'
 import type { CinemaVO, HallVO } from '@/types/admin'
@@ -149,6 +152,99 @@ async function toggleStatus(h: HallVO) {
   }
 }
 
+/* ---------------- 座位布局编辑 ---------------- */
+const layoutShow = ref(false)
+const layoutHall = ref<HallVO | null>(null)
+const layoutLoading = ref(false)
+const seats = ref<SeatLayoutVO[]>([])
+const selectedSeat = ref<SeatLayoutVO | null>(null)
+const seatSaving = ref(false)
+const seatForm = reactive({ seatType: 0, status: 1 })
+
+const seatRows = computed(() => {
+  const map = new Map<number, SeatLayoutVO[]>()
+  for (const s of seats.value) {
+    if (!map.has(s.rowNo)) {
+      map.set(s.rowNo, [])
+    }
+    map.get(s.rowNo)!.push(s)
+  }
+  return Array.from(map.entries())
+    .sort((a, b) => a[0] - b[0])
+    .map(([rowNo, items]) => ({
+      rowNo,
+      seats: items.sort((a, b) => a.colNo - b.colNo),
+    }))
+})
+
+const SEAT_TYPE_TEXT: Record<number, string> = { 0: '普通座', 1: '情侣座', 2: '无障碍座' }
+const seatTypeOptions = [
+  { label: '普通座', value: 0 },
+  { label: '情侣座', value: 1 },
+  { label: '无障碍座', value: 2 },
+]
+
+function seatClass(s: SeatLayoutVO) {
+  if (selectedSeat.value?.id === s.id) {
+    return 'ring-2 ring-brand-500 ring-offset-1'
+  }
+  if (s.status === 0) {
+    return 'border-slate-200 bg-slate-200 text-slate-400'
+  }
+  if (s.seatType === 1) {
+    return 'border-pink-400 bg-pink-50 text-pink-500'
+  }
+  if (s.seatType === 2) {
+    return 'border-sky-400 bg-sky-50 text-sky-500'
+  }
+  return 'border-slate-300 bg-white text-slate-400'
+}
+
+async function openLayout(h: HallVO) {
+  layoutHall.value = h
+  layoutShow.value = true
+  selectedSeat.value = null
+  seats.value = []
+  await loadLayout()
+}
+
+async function loadLayout() {
+  if (!layoutHall.value) {
+    return
+  }
+  layoutLoading.value = true
+  try {
+    seats.value = await getSeatLayout(layoutHall.value.id)
+  } catch {
+    seats.value = []
+  } finally {
+    layoutLoading.value = false
+  }
+}
+
+function pickSeat(s: SeatLayoutVO) {
+  selectedSeat.value = s
+  seatForm.seatType = s.seatType
+  seatForm.status = s.status
+}
+
+async function saveSeat() {
+  if (!selectedSeat.value) {
+    return
+  }
+  seatSaving.value = true
+  try {
+    const updated = await updateSeat(selectedSeat.value.id, seatForm.seatType, seatForm.status)
+    message.success('座位已更新')
+    selectedSeat.value = updated
+    await loadLayout()
+  } catch {
+    // 错误由请求层提示
+  } finally {
+    seatSaving.value = false
+  }
+}
+
 async function changeCinema(value: number) {
   cinemaId.value = value
   await load()
@@ -207,7 +303,8 @@ async function changeCinema(value: number) {
               </span>
             </td>
             <td class="px-4 py-3 text-right">
-              <button class="text-xs text-brand-600 hover:underline" @click="openEdit(h)">编辑</button>
+              <button class="text-xs text-brand-600 hover:underline" @click="openLayout(h)">座位</button>
+              <button class="ml-3 text-xs text-brand-600 hover:underline" @click="openEdit(h)">编辑</button>
               <button
                 class="ml-3 text-xs hover:underline"
                 :class="h.status === 1 ? 'text-amber-600' : 'text-emerald-600'"
@@ -269,6 +366,86 @@ async function changeCinema(value: number) {
           <n-button type="primary" :loading="saving" @click="save">保存</n-button>
         </div>
       </template>
+    </n-modal>
+    <n-modal
+      v-model:show="layoutShow"
+      preset="card"
+      class="max-w-[860px]"
+      :title="`座位布局 · ${layoutHall?.name ?? ''}`"
+    >
+      <div class="flex gap-6">
+        <div class="min-w-0 flex-1">
+          <p class="text-xs text-slate-400">点击座位进行编辑，共 {{ seats.length }} 个座位</p>
+
+          <div v-if="layoutLoading" class="mt-6 text-sm text-slate-400">加载中…</div>
+          <div v-else class="mt-4 space-y-1.5">
+            <div v-for="row in seatRows" :key="row.rowNo" class="flex items-center gap-1.5">
+              <span class="w-5 text-right text-[11px] text-slate-300">{{ row.rowNo }}</span>
+              <button
+                v-for="s in row.seats"
+                :key="s.id"
+                type="button"
+                class="flex h-6 w-6 items-center justify-center rounded-[3px] border text-[10px]"
+                :class="seatClass(s)"
+                :title="`${s.rowNo} 排 ${s.colNo} 座 · ${SEAT_TYPE_TEXT[s.seatType]} · ${s.status === 1 ? '可售' : '停用'}`"
+                @click="pickSeat(s)"
+              >
+                {{ s.colNo }}
+              </button>
+            </div>
+          </div>
+
+          <div class="mt-4 flex flex-wrap gap-4 text-[11px] text-slate-500">
+            <span class="flex items-center gap-1">
+              <i class="h-3.5 w-3.5 rounded-[3px] border border-slate-300 bg-white"></i>普通座
+            </span>
+            <span class="flex items-center gap-1">
+              <i class="h-3.5 w-3.5 rounded-[3px] border border-pink-400 bg-pink-50"></i>情侣座
+            </span>
+            <span class="flex items-center gap-1">
+              <i class="h-3.5 w-3.5 rounded-[3px] border border-sky-400 bg-sky-50"></i>无障碍座
+            </span>
+            <span class="flex items-center gap-1">
+              <i class="h-3.5 w-3.5 rounded-[3px] border border-slate-200 bg-slate-200"></i>已停用
+            </span>
+          </div>
+        </div>
+
+        <div class="w-52 shrink-0 border-l border-slate-100 pl-5">
+          <p class="text-sm font-medium text-slate-900">座位编辑</p>
+          <p v-if="!selectedSeat" class="mt-2 text-xs text-slate-400">请在左侧点击一个座位</p>
+          <template v-else>
+            <p class="mt-2 text-xs text-slate-500">
+              {{ selectedSeat.rowNo }} 排 {{ selectedSeat.colNo }} 座
+            </p>
+            <label class="mt-4 block text-xs space-y-1">
+              <span class="text-slate-500">座位类型</span>
+              <n-select v-model:value="seatForm.seatType" :options="seatTypeOptions" size="small" />
+            </label>
+            <label class="mt-3 block text-xs space-y-1">
+              <span class="text-slate-500">状态</span>
+              <n-select
+                v-model:value="seatForm.status"
+                :options="[
+                  { label: '可售', value: 1 },
+                  { label: '停用', value: 0 },
+                ]"
+                size="small"
+              />
+            </label>
+            <n-button
+              class="mt-4 w-full"
+              type="primary"
+              size="small"
+              :loading="seatSaving"
+              @click="saveSeat"
+            >
+              保存
+            </n-button>
+            <p class="mt-2 text-[11px] text-slate-400">已售座位不建议停用</p>
+          </template>
+        </div>
+      </div>
     </n-modal>
   </div>
 </template>

@@ -16,4 +16,16 @@ public interface SeatMapper {
     int insertBatch(@Param("seats") List<Seat> seats);
 
     int deleteByHall(@Param("hallId") Long hallId);
+    /* ---------------- 管理端 ---------------- */
+
+    com.cinema.module.cinema.vo.AdminSeatVO selectAdminById(@Param("id") Long id);
+
+    java.util.List<com.cinema.module.cinema.vo.AdminSeatVO> selectAdminByHall(@Param("hallId") Long hallId);
+
+    int updateSeat(@Param("id") Long id,
+                   @Param("seatType") Integer seatType,
+                   @Param("status") Integer status);
+
+    /** 该座位是否存在有效占用（待支付/已支付/退款中订单） */
+    long countActiveHold(@Param("seatId") Long seatId);
 }

@@ -4,7 +4,9 @@ import com.cinema.common.audit.AuditLog;
 import com.cinema.common.result.R;
 import com.cinema.module.cinema.dto.HallSaveDTO;
 import com.cinema.module.cinema.entity.Seat;
+import com.cinema.module.cinema.service.AdminSeatService;
 import com.cinema.module.cinema.service.HallService;
+import com.cinema.module.cinema.vo.AdminSeatVO;
 import com.cinema.module.cinema.vo.HallVO;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -21,6 +23,7 @@ import java.util.List;
 public class AdminHallController {
 
     private final HallService hallService;
+    private final AdminSeatService adminSeatService;
 
     @Operation(summary = "影厅列表")
     @GetMapping
@@ -48,6 +51,12 @@ public class AdminHallController {
     public R<Void> updateStatus(@PathVariable Long id, @RequestParam Integer status) {
         hallService.updateStatus(id, status);
         return R.ok();
+    }
+
+    @Operation(summary = "座位布局（含座位 ID 与启停状态，供管理端编辑）")
+    @GetMapping("/{id}/seat-layout")
+    public R<List<AdminSeatVO>> seatLayout(@PathVariable Long id) {
+        return R.ok(adminSeatService.layout(id));
     }
 
     @Operation(summary = "查看影厅座位")

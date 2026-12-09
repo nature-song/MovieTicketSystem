@@ -76,4 +76,61 @@
           AND c.valid_end &lt; NOW()
     </update>
 
+    <!-- ================= 领券中心 ================= -->
+
+    <select id="selectClaimable" resultType="com.cinema.module.coupon.vo.CouponTemplateVO">
+        SELECT c.id,
+               c.coupon_no    AS couponNo,
+               c.name,
+               c.coupon_type  AS couponType,
+               c.face_value   AS faceValue,
+               c.discount_rate AS discountRate,
+               c.min_amount   AS minAmount,
+               c.valid_start  AS validStart,
+               c.valid_end    AS validEnd,
+               c.scope_type   AS scopeType,
+               c.movie_id     AS movieId,
+               m.title        AS movieTitle,
+               c.remain_qty   AS remainQty,
+               (uc.id IS NOT NULL) AS claimed
+        FROM t_coupon c
+                 LEFT JOIN t_movie m ON m.id = c.movie_id
+                 LEFT JOIN t_user_coupon uc ON uc.coupon_id = c.id AND uc.user_id = #{userId}
+        WHERE c.status = 1
+          AND c.remain_qty &gt; 0
+          AND NOW() BETWEEN c.valid_start AND c.valid_end
+        ORDER BY c.coupon_type ASC, c.min_amount ASC, c.id ASC
+    </select>
+
+    <select id="selectTemplate" resultType="com.cinema.module.coupon.vo.CouponTemplateVO">
+        SELECT c.id,
+               c.coupon_no    AS couponNo,
+               c.name,
+               c.coupon_type  AS couponType,
+               c.face_value   AS faceValue,
+               c.discount_rate AS discountRate,
+               c.min_amount   AS minAmount,
+               c.valid_start  AS validStart,
+               c.valid_end    AS validEnd,
+               c.scope_type   AS scopeType,
+               c.movie_id     AS movieId,
+               c.remain_qty   AS remainQty
+        FROM t_coupon c
+        WHERE c.id = #{id}
+    </select>
+
+    <update id="decreaseRemain">
+        UPDATE t_coupon SET remain_qty = remain_qty - 1
+        WHERE id = #{id} AND remain_qty &gt; 0
+    </update>
+
+    <insert id="insertUserCoupon">
+        INSERT INTO t_user_coupon (user_id, coupon_id, receive_time, status)
+        VALUES (#{userId}, #{couponId}, NOW(), 0)
+    </insert>
+
+    <select id="countUserCoupon" resultType="long">
+        SELECT COUNT(*) FROM t_user_coupon WHERE user_id = #{userId} AND coupon_id = #{couponId}
+    </select>
+
 </mapper>

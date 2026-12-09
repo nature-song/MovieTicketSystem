@@ -3,6 +3,7 @@ package com.cinema.module.coupon.service;
 import com.cinema.common.constant.ErrorCode;
 import com.cinema.common.exception.BizException;
 import com.cinema.module.coupon.mapper.CouponMapper;
+import com.cinema.module.coupon.vo.CouponTemplateVO;
 import com.cinema.module.coupon.vo.UserCouponVO;
 import com.cinema.module.schedule.vo.ScheduleVO;
 import lombok.RequiredArgsConstructor;
@@ -87,6 +88,42 @@ public class CouponService {
             amount = afterMemberDiscount;
         }
         return amount;
+    }
+
+    /* ---------------- 领券中心 ---------------- */
+
+    /** 可领取的券模板列表，带当前用户是否已领取的标记 */
+    public List<CouponTemplateVO> claimable(Long userId) {
+        return couponMapper.selectClaimable(userId);
+    }
+
+    /**
+     * 领取优惠券。同一券模板每人限领一张（由 uk_user_coupon 唯一索引兜底），
+     * 库存用带条件的 UPDATE 扣减，避免超发。
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public void claim(Long userId, Long couponId) {
+        CouponTemplateVO template = couponMapper.selectTemplate(couponId);
+        if (template == null) {
+            throw new BizException(ErrorCode.COUPON_UNAVAILABLE, "优惠券不存在");
+        }
+
+        LocalDateTime now = LocalDateTime.now();
+        if (now.isBefore(template.getValidStart()) || now.isAfter(template.getValidEnd())) {
+            throw new BizException(ErrorCode.COUPON_UNAVAILABLE, "该优惠券不在领取时间");
+        }
+        if (couponMapper.countUserCoupon(userId, couponId) > 0) {
+            throw new BizException(ErrorCode.COUPON_UNAVAILABLE, "该优惠券已经领取过");
+        }
+        if (couponMapper.decreaseRemain(couponId) == 0) {
+            throw new BizException(ErrorCode.COUPON_UNAVAILABLE, "该优惠券已被领完");
+        }
+
+        try {
+            couponMapper.insertUserCoupon(userId, couponId);
+        } catch (org.springframework.dao.DuplicateKeyException e) {
+            throw new BizException(ErrorCode.COUPON_UNAVAILABLE, "该优惠券已经领取过");
+        }
     }
 
     /** 下单成功后占券，失败说明券已被并发占用 */

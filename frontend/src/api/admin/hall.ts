@@ -30,3 +30,26 @@ export function updateHallStatus(id: number, status: number) {
 export function listHallSeats(id: number) {
   return adminRequest<SeatLiteVO[]>({ url: `/halls/${id}/seats`, method: 'get' })
 }
+
+export interface SeatLayoutVO {
+  id: number
+  hallId: number
+  rowNo: number
+  colNo: number
+  /** 0 普通 / 1 情侣 / 2 无障碍 */
+  seatType: number
+  /** 1 可售 / 0 停用 */
+  status: number
+}
+
+export function getSeatLayout(hallId: number) {
+  return adminRequest<SeatLayoutVO[]>({ url: `/halls/${hallId}/seat-layout`, method: 'get' })
+}
+
+export function updateSeat(id: number, seatType: number, status: number) {
+  return adminRequest<SeatLayoutVO>({
+    url: `/seats/${id}`,
+    method: 'put',
+    data: { seatType, status },
+  })
+}

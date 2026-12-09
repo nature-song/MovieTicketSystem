@@ -1,18 +1,23 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
-import { useI18n } from 'vue-i18n'
 import { NSkeleton, useMessage } from 'naive-ui'
 
-import { listMyCoupons } from '@/api/coupon'
+import {
+  claimCoupon,
+  listClaimableCoupons,
+  listMyCoupons,
+  type ClaimableCoupon,
+} from '@/api/coupon'
 import AppHeader from '@/components/AppHeader.vue'
 import type { UserCouponVO } from '@/types/api'
 
-const { t } = useI18n()
 const message = useMessage()
 
 const loading = ref(true)
 const active = ref<'usable' | 'used' | 'expired'>('usable')
 const coupons = ref<UserCouponVO[]>([])
+const claimable = ref<ClaimableCoupon[]>([])
+const claimingId = ref<number | null>(null)
 
 const tabs = [
   { key: 'usable', label: '可使用' },
@@ -56,15 +61,47 @@ function dateText(v: string) {
   return v.slice(0, 10)
 }
 
-onMounted(async () => {
+async function loadAll() {
+  loading.value = true
   try {
-    coupons.value = await listMyCoupons()
+    const [mine, center] = await Promise.all([listMyCoupons(), listClaimableCoupons()])
+    coupons.value = mine
+    claimable.value = center
   } catch {
-    message.error(t('common.empty'))
+    message.error('优惠券加载失败')
   } finally {
     loading.value = false
   }
-})
+}
+
+async function handleClaim(item: ClaimableCoupon) {
+  claimingId.value = item.id
+  try {
+    await claimCoupon(item.id)
+    message.success('领取成功，可在「可使用」中查看')
+    await loadAll()
+  } catch {
+    // 错误由请求层提示
+  } finally {
+    claimingId.value = null
+  }
+}
+
+function faceText(item: ClaimableCoupon) {
+  if (item.couponType === 2) {
+    return `${(Number(item.discountRate) * 10).toFixed(1)} 折`
+  }
+  return `¥${Number(item.faceValue).toFixed(0)}`
+}
+
+function conditionTextOf(item: ClaimableCoupon) {
+  const parts: string[] = []
+  parts.push(Number(item.minAmount) > 0 ? `满 ¥${Number(item.minAmount).toFixed(0)} 可用` : '无门槛')
+  parts.push(item.scopeType === 1 && item.movieTitle ? `限《${item.movieTitle}》` : '全场通用')
+  return parts.join(' · ')
+}
+
+onMounted(loadAll)
 </script>
 
 <template>
@@ -74,6 +111,43 @@ onMounted(async () => {
     <main class="mx-auto max-w-4xl px-6 py-8">
       <h1 class="text-lg font-semibold text-slate-900">我的优惠券</h1>
       <p class="mt-1 text-xs text-slate-400">下单选座时可选择一张优惠券抵扣，每笔订单限用一张</p>
+
+      <!-- 领券中心 -->
+      <section v-if="claimable.length > 0" class="mt-6">
+        <div class="flex items-baseline justify-between">
+          <h2 class="text-sm font-medium text-slate-900">领券中心</h2>
+          <span class="text-xs text-slate-400">每种券每人限领一张</span>
+        </div>
+
+        <div class="mt-3 grid gap-3 sm:grid-cols-2">
+          <div
+            v-for="item in claimable"
+            :key="item.id"
+            class="flex items-center justify-between rounded-xl border border-dashed border-accent-200 bg-accent-50/40 px-4 py-3"
+          >
+            <div class="min-w-0">
+              <p class="truncate text-sm font-medium text-slate-900">
+                <span class="mr-2 text-accent-600">{{ faceText(item) }}</span>{{ item.name }}
+              </p>
+              <p class="mt-1 truncate text-[11px] text-slate-500">{{ conditionTextOf(item) }}</p>
+              <p class="mt-0.5 text-[11px] text-slate-400">剩余 {{ item.remainQty }} 张</p>
+            </div>
+
+            <button
+              class="ml-3 shrink-0 rounded-full px-4 py-1.5 text-xs font-medium transition"
+              :class="
+                item.claimed
+                  ? 'cursor-default bg-slate-100 text-slate-400'
+                  : 'bg-accent-500 text-white hover:bg-accent-600'
+              "
+              :disabled="item.claimed || claimingId === item.id"
+              @click="handleClaim(item)"
+            >
+              {{ item.claimed ? '已领取' : claimingId === item.id ? '领取中' : '领取' }}
+            </button>
+          </div>
+        </div>
+      </section>
 
       <div class="mt-5 flex gap-2">
         <button

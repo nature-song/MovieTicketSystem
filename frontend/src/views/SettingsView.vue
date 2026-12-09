@@ -47,6 +47,8 @@ const LEVEL_PERKS: Record<number, string[]> = {
 
 const currentLevelNo = computed(() => progress.value?.currentLevel.levelNo ?? 1)
 
+const activeLevel = computed<MemberLevelVO | null>(() => levels.value[levelIndex.value] ?? null)
+
 function levelSkin(levelNo: number) {
   return LEVEL_SKIN[levelNo] ?? LEVEL_SKIN[1]
 }
@@ -249,52 +251,62 @@ async function savePassword() {
             </div>
           </div>
 
-          <div class="no-scrollbar mt-3 flex snap-x snap-mandatory gap-4 overflow-x-auto pb-2">
+          <!-- 一次只展示一个等级，左右箭头切换 -->
+          <div v-if="activeLevel" class="mt-3">
             <div
-              v-for="(lv, i) in levels"
-              :id="`level-card-${i}`"
-              :key="lv.id"
-              class="min-w-[290px] snap-center rounded-2xl bg-gradient-to-br p-5 text-white shadow-lg ring-1"
-              :class="levelSkin(lv.levelNo)"
+              class="rounded-2xl bg-gradient-to-br p-6 text-white shadow-lg ring-1 transition-all duration-300"
+              :class="levelSkin(activeLevel.levelNo)"
             >
               <div class="flex items-start justify-between">
                 <div>
                   <p class="text-[11px] tracking-widest text-white/60">XIYI CINEMA · 会员</p>
-                  <p class="mt-1 text-2xl font-bold">{{ lv.levelName }}</p>
+                  <p class="mt-1 text-3xl font-bold">{{ activeLevel.levelName }}</p>
                 </div>
                 <span
-                  v-if="lv.levelNo === currentLevelNo"
-                  class="rounded-full bg-white/20 px-2.5 py-1 text-[11px] backdrop-blur"
+                  v-if="activeLevel.levelNo === currentLevelNo"
+                  class="rounded-full bg-white/20 px-3 py-1 text-[11px] backdrop-blur"
                 >
                   当前等级
                 </span>
               </div>
 
-              <div class="mt-4 flex items-end justify-between text-xs">
+              <div class="mt-6 flex items-end justify-between text-xs">
                 <div>
                   <p class="text-white/60">购票折扣</p>
-                  <p class="mt-0.5 text-lg font-semibold">
-                    {{ (Number(lv.discountRate) * 10).toFixed(1) }} 折
+                  <p class="mt-1 text-2xl font-semibold">
+                    {{ (Number(activeLevel.discountRate) * 10).toFixed(1) }} 折
                   </p>
                 </div>
                 <div class="text-right">
                   <p class="text-white/60">积分倍率</p>
-                  <p class="mt-0.5 text-lg font-semibold">{{ Number(lv.pointRate) }}x</p>
+                  <p class="mt-1 text-2xl font-semibold">{{ Number(activeLevel.pointRate) }}x</p>
                 </div>
               </div>
 
-              <div class="mt-4 border-t border-white/15 pt-3">
+              <div class="mt-6 border-t border-white/15 pt-4">
                 <p class="text-[11px] text-white/50">
-                  {{ Number(lv.minConsume) > 0 ? `累计消费满 ¥${Number(lv.minConsume).toFixed(0)} 可享` : '注册即可享有' }}
+                  {{
+                    Number(activeLevel.minConsume) > 0
+                      ? `累计消费满 ¥${Number(activeLevel.minConsume).toFixed(0)} 可享`
+                      : '注册即可享有'
+                  }}
                 </p>
-                <ul class="mt-2 space-y-1 text-xs text-white/85">
-                  <li v-for="perk in levelPerks(lv.levelNo)" :key="perk" class="flex items-center gap-1.5">
-                    <span class="h-1 w-1 rounded-full bg-white/70"></span>
+                <ul class="mt-2 grid grid-cols-2 gap-x-4 gap-y-1.5 text-xs text-white/85">
+                  <li
+                    v-for="perk in levelPerks(activeLevel.levelNo)"
+                    :key="perk"
+                    class="flex items-start gap-1.5"
+                  >
+                    <span class="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-white/70"></span>
                     {{ perk }}
                   </li>
                 </ul>
               </div>
             </div>
+
+            <p class="mt-2 text-center text-[11px] text-slate-400">
+              点击右上角箭头切换查看其他等级
+            </p>
           </div>
 
           <div v-if="levels.length > 1" class="mt-1 flex justify-center gap-1.5">

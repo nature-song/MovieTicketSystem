@@ -26,4 +26,17 @@ public interface CouponMapper {
 
     /** 把已过期但状态仍为未使用的券置为已过期 */
     int expireOverdue(@Param("userId") Long userId);
+    /* ---------------- 领券中心 ---------------- */
+
+    java.util.List<com.cinema.module.coupon.vo.CouponTemplateVO> selectClaimable(
+            @Param("userId") Long userId);
+
+    com.cinema.module.coupon.vo.CouponTemplateVO selectTemplate(@Param("id") Long id);
+
+    /** 原子扣减剩余数量，返回 0 表示已领完 */
+    int decreaseRemain(@Param("id") Long id);
+
+    int insertUserCoupon(@Param("userId") Long userId, @Param("couponId") Long couponId);
+
+    long countUserCoupon(@Param("userId") Long userId, @Param("couponId") Long couponId);
 }

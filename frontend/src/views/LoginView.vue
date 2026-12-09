@@ -4,13 +4,12 @@ import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import { NForm, NFormItem, NInput, type FormInst, type FormRules } from 'naive-ui'
 
-import { setLocale } from '@/i18n'
 import { useUserStore } from '@/stores/user'
 
 const router = useRouter()
 const route = useRoute()
 const store = useUserStore()
-const { t, locale } = useI18n()
+const { t } = useI18n()
 
 const formRef = ref<FormInst | null>(null)
 const loading = ref(false)
@@ -26,10 +25,6 @@ const rules = computed<FormRules>(() => ({
   ],
   password: [{ required: true, message: t('login.passwordRequired'), trigger: ['blur', 'input'] }],
 }))
-
-function toggleLocale() {
-  setLocale(locale.value === 'zh-CN' ? 'en-US' : 'zh-CN')
-}
 
 async function handleLogin() {
   try {
@@ -54,12 +49,6 @@ async function handleLogin() {
 <template>
   <div class="relative flex min-h-screen items-center justify-center bg-ink-900 px-6 py-12">
     <div class="hero-glow pointer-events-none absolute inset-0"></div>
-    <button
-      class="absolute right-6 top-6 z-10 rounded-lg px-2 py-1 text-xs text-white/50 transition hover:bg-white/10 hover:text-white"
-      @click="toggleLocale"
-    >
-      {{ locale === 'zh-CN' ? 'EN' : '中文' }}
-    </button>
     <div class="relative w-full max-w-[400px] rounded-2xl bg-white p-8 shadow-[0_24px_70px_rgba(0,0,0,0.45)]">
       <div class="mb-8 flex items-center gap-3">
         <div

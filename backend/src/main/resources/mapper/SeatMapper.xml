@@ -25,4 +25,32 @@
         DELETE FROM t_seat WHERE hall_id = #{hallId}
     </delete>
 
+    <select id="selectAdminById" resultType="com.cinema.module.cinema.vo.AdminSeatVO">
+        SELECT id, hall_id AS hallId, row_no AS rowNo, col_no AS colNo,
+               seat_type AS seatType, status
+        FROM t_seat
+        WHERE id = #{id}
+    </select>
+
+    <select id="selectAdminByHall" resultType="com.cinema.module.cinema.vo.AdminSeatVO">
+        SELECT id, hall_id AS hallId, row_no AS rowNo, col_no AS colNo,
+               seat_type AS seatType, status
+        FROM t_seat
+        WHERE hall_id = #{hallId}
+        ORDER BY row_no, col_no
+    </select>
+
+    <update id="updateSeat">
+        UPDATE t_seat SET seat_type = #{seatType}, status = #{status} WHERE id = #{id}
+    </update>
+
+    <select id="countActiveHold" resultType="long">
+        SELECT COUNT(*)
+        FROM t_order_item oi
+                 JOIN t_order o ON o.id = oi.order_id
+        WHERE oi.seat_id = #{seatId}
+          AND oi.hold_flag = 1
+          AND o.status IN (0, 1, 4)
+    </select>
+
 </mapper>

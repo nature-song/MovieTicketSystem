@@ -4,12 +4,11 @@ import { useI18n } from 'vue-i18n'
 import { RouterLink, useRouter } from 'vue-router'
 import { NAvatar, NDropdown, type DropdownOption } from 'naive-ui'
 
-import { setLocale } from '@/i18n'
 import { useUserStore } from '@/stores/user'
 
 const router = useRouter()
 const store = useUserStore()
-const { t, locale } = useI18n()
+const { t } = useI18n()
 
 onMounted(() => {
   if (store.isLoggedIn && !store.user) {
@@ -38,10 +37,6 @@ async function handleSelect(key: string) {
     store.logout()
     await router.replace('/')
   }
-}
-
-function toggleLocale() {
-  setLocale(locale.value === 'zh-CN' ? 'en-US' : 'zh-CN')
 }
 </script>
 
@@ -84,14 +79,6 @@ function toggleLocale() {
       <div class="flex-1"></div>
 
       <div class="flex items-center gap-3">
-        <button
-          class="rounded-md px-2 py-1 text-xs text-white/50 transition hover:bg-white/10 hover:text-white"
-          :title="t('nav.language')"
-          @click="toggleLocale"
-        >
-          {{ locale === 'zh-CN' ? 'EN' : '中文' }}
-        </button>
-
         <nav v-if="store.user" class="flex items-center gap-1">
           <n-dropdown trigger="click" :options="menuOptions" @select="handleSelect">
             <button
