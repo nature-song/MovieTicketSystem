@@ -48,4 +48,40 @@
         LIMIT 10
     </select>
 
+    <!-- ================= 上座率（E-10） ================= -->
+
+    <select id="selectAttendanceTop" resultType="com.cinema.module.stats.vo.AttendanceVO">
+        SELECT v.schedule_id     AS scheduleId,
+               v.schedule_no     AS scheduleNo,
+               v.cinema_name     AS cinemaName,
+               v.hall_name       AS hallName,
+               v.movie_title     AS movieTitle,
+               v.show_date       AS showDate,
+               v.start_time      AS startTime,
+               v.seat_total      AS seatTotal,
+               v.seat_sold       AS seatSold,
+               v.attendance_rate AS attendanceRate
+        FROM v_schedule_attendance v
+                 JOIN t_schedule s ON s.id = v.schedule_id
+        WHERE v.show_date &gt;= DATE_SUB(CURDATE(), INTERVAL #{days} DAY)
+          AND v.show_date &lt;= CURDATE()
+        <if test="cinemaId != null">
+            AND s.cinema_id = #{cinemaId}
+        </if>
+        ORDER BY v.attendance_rate DESC
+        LIMIT #{limit}
+    </select>
+
+    <select id="selectAttendanceSummary" resultType="com.cinema.module.stats.vo.AttendanceSummaryVO">
+        SELECT COUNT(*)                       AS sessionCount,
+               IFNULL(ROUND(AVG(v.attendance_rate), 2), 0) AS avgRate
+        FROM v_schedule_attendance v
+                 JOIN t_schedule s ON s.id = v.schedule_id
+        WHERE v.show_date &gt;= DATE_SUB(CURDATE(), INTERVAL #{days} DAY)
+          AND v.show_date &lt;= CURDATE()
+        <if test="cinemaId != null">
+            AND s.cinema_id = #{cinemaId}
+        </if>
+    </select>
+
 </mapper>

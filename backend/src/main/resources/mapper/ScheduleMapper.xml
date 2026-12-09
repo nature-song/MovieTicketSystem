@@ -27,17 +27,23 @@
         sc.seat_sold     AS seatSold
     </sql>
 
-    <select id="selectByMovie" resultType="com.cinema.module.schedule.vo.ScheduleVO">
+    <select id="selectByQuery" resultType="com.cinema.module.schedule.vo.ScheduleVO">
         SELECT <include refid="baseColumns"/>
         FROM t_schedule sc
                  JOIN t_cinema c ON c.id = sc.cinema_id
                  JOIN t_hall h ON h.id = sc.hall_id
                  JOIN t_movie m ON m.id = sc.movie_id
-        WHERE sc.movie_id = #{movieId}
-          AND sc.show_date = #{date}
+        WHERE sc.show_date = #{date}
           AND sc.status = 1
           AND sc.start_time &gt; NOW()
-        ORDER BY c.id ASC, sc.start_time ASC
+        <if test="cinemaId != null">
+            AND sc.cinema_id = #{cinemaId}
+        </if>
+        <if test="movieId != null">
+            AND sc.movie_id = #{movieId}
+        </if>
+        ORDER BY c.id ASC, sc.start_time ASC, sc.id ASC
+        LIMIT 300
     </select>
 
     <select id="selectById" resultType="com.cinema.module.schedule.vo.ScheduleVO">

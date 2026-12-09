@@ -27,3 +27,26 @@ export function getBoxOfficeTrend(days = 30) {
 export function getMovieBoxOffice(days = 30) {
   return adminRequest<MovieBoxOffice[]>({ url: '/stats/movies', method: 'get', params: { days } })
 }
+
+export interface AttendanceItem {
+  scheduleId: number
+  scheduleNo: string
+  cinemaName: string
+  hallName: string
+  movieTitle: string
+  showDate: string
+  startTime: string
+  seatTotal: number
+  seatSold: number
+  attendanceRate: number
+}
+
+export interface AttendanceSummary {
+  sessionCount: number
+  avgRate: number
+  items: AttendanceItem[]
+}
+
+export function getAttendance(days = 7) {
+  return adminRequest<AttendanceSummary>({ url: '/stats/attendance', method: 'get', params: { days } })
+}

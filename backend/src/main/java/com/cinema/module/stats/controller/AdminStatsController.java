@@ -2,6 +2,7 @@ package com.cinema.module.stats.controller;
 
 import com.cinema.common.result.R;
 import com.cinema.module.stats.service.StatsService;
+import com.cinema.module.stats.vo.AttendanceSummaryVO;
 import com.cinema.module.stats.vo.DailyBoxOfficeVO;
 import com.cinema.module.stats.vo.MovieBoxOfficeVO;
 import com.cinema.module.stats.vo.StatsOverviewVO;
@@ -33,6 +34,13 @@ public class AdminStatsController {
     @GetMapping("/box-office")
     public R<List<DailyBoxOfficeVO>> boxOffice(@RequestParam(required = false) Integer days) {
         return R.ok(statsService.dailyBoxOffice(days));
+    }
+
+    @Operation(summary = "上座率统计（E-10）")
+    @GetMapping("/attendance")
+    public R<AttendanceSummaryVO> attendance(@RequestParam(required = false) Integer days,
+                                             @RequestParam(required = false) Integer limit) {
+        return R.ok(statsService.attendance(days, limit));
     }
 
     @Operation(summary = "影片票房排行")

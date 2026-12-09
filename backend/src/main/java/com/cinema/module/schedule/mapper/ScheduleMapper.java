@@ -17,7 +17,9 @@ public interface ScheduleMapper {
 
     /* ---------------- 用户端 ---------------- */
 
-    List<ScheduleVO> selectByMovie(@Param("movieId") Long movieId,
+    /** 按影院 / 影片 / 日期查询可售场次，条件均可选 */
+    List<ScheduleVO> selectByQuery(@Param("cinemaId") Long cinemaId,
+                                   @Param("movieId") Long movieId,
                                    @Param("date") LocalDate date);
 
     ScheduleVO selectById(@Param("id") Long id);

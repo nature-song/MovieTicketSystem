@@ -23,10 +23,10 @@ public class ScheduleController {
 
     private final ScheduleService scheduleService;
 
-    @Operation(summary = "按影片与日期查询场次")
+    @Operation(summary = "场次查询（影院 / 影片 / 日期，条件均可选）")
     @GetMapping
     public R<List<ScheduleVO>> list(ScheduleQueryDTO query) {
-        return R.ok(scheduleService.listByMovie(query));
+        return R.ok(scheduleService.listByQuery(query));
     }
 
     @Operation(summary = "场次详情")

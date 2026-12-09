@@ -22,12 +22,14 @@ public class ScheduleService {
 
     private final ScheduleMapper scheduleMapper;
 
-    public List<ScheduleVO> listByMovie(ScheduleQueryDTO query) {
-        if (query.getMovieId() == null) {
-            throw new BizException(ErrorCode.PARAM_INVALID, "请指定影片");
-        }
+    /**
+     * 场次查询，对应设计报告 B-04。
+     * 影院、影片、日期三个条件均可选，未指定日期时默认查今天。
+     */
+    public List<ScheduleVO> listByQuery(ScheduleQueryDTO query) {
         LocalDate date = query.getDate() == null ? LocalDate.now() : query.getDate();
-        List<ScheduleVO> list = scheduleMapper.selectByMovie(query.getMovieId(), date);
+        List<ScheduleVO> list = scheduleMapper.selectByQuery(
+                query.getCinemaId(), query.getMovieId(), date);
         list.forEach(this::fillAvailable);
         return list;
     }
