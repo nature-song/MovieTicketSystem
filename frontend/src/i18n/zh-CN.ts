@@ -7,6 +7,7 @@ export default {
     movies: '影片',
     myOrders: '我的订单',
     settings: '个人设置',
+    coupons: '优惠券',
     logout: '退出登录',
     login: '登录',
     register: '注册',

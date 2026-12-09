@@ -4,12 +4,17 @@ import { useI18n } from 'vue-i18n'
 import { RouterLink } from 'vue-router'
 import { NInput, NModal, NSelect, NSkeleton, useMessage } from 'naive-ui'
 
-import { getMemberProgress } from '@/api/member'
+import { getMemberLevels, getMemberProgress } from '@/api/member'
 import { getOrderCounts } from '@/api/order'
 import { changePassword, getProfile, updateProfile } from '@/api/user'
 import AppHeader from '@/components/AppHeader.vue'
 import { useUserStore } from '@/stores/user'
-import type { MemberProgressVO, OrderStatusCountVO, UserProfileVO } from '@/types/api'
+import type {
+  MemberLevelVO,
+  MemberProgressVO,
+  OrderStatusCountVO,
+  UserProfileVO,
+} from '@/types/api'
 
 const store = useUserStore()
 const message = useMessage()
@@ -19,6 +24,53 @@ const loading = ref(true)
 const progress = ref<MemberProgressVO | null>(null)
 const counts = ref<OrderStatusCountVO[]>([])
 const profile = ref<UserProfileVO | null>(null)
+const levels = ref<MemberLevelVO[]>([])
+const levelIndex = ref(0)
+
+/** 各等级卡面配色，等级越高越厚重 */
+const LEVEL_SKIN: Record<number, string> = {
+  1: 'from-slate-500 to-slate-700 ring-white/10',
+  2: 'from-slate-300 to-slate-500 ring-white/30',
+  3: 'from-amber-400 to-orange-600 ring-amber-200/40',
+  4: 'from-[#2b3242] via-[#3d4661] to-[#14161a] ring-indigo-300/30',
+  5: 'from-[#1b1f3a] via-[#4c2a86] to-[#0d1020] ring-amber-300/40',
+}
+
+/** 等级权益（演示口径，部分为规划中的权益） */
+const LEVEL_PERKS: Record<number, string[]> = {
+  1: ['在线选座购票', '积分正常累积', '订单随时查询'],
+  2: ['购票折扣', '积分加速累积', '生日当月赠券', '专属客服入口'],
+  3: ['购票折扣', '积分加速累积', '生日双倍积分', '优先参与观影活动'],
+  4: ['更高购票折扣', '积分加速累积', '专属取票通道', '指定场次免费升舱'],
+  5: ['最高购票折扣', '积分双倍累积', '专属观影顾问', '年度观影报告', '线下首映优先邀请'],
+}
+
+const currentLevelNo = computed(() => progress.value?.currentLevel.levelNo ?? 1)
+
+function levelSkin(levelNo: number) {
+  return LEVEL_SKIN[levelNo] ?? LEVEL_SKIN[1]
+}
+
+function levelPerks(levelNo: number) {
+  return LEVEL_PERKS[levelNo] ?? LEVEL_PERKS[1]
+}
+
+function scrollToLevel(i: number) {
+  levelIndex.value = i
+  window.setTimeout(() => {
+    document.getElementById(`level-card-${i}`)?.scrollIntoView({
+      behavior: 'smooth',
+      block: 'nearest',
+      inline: 'center',
+    })
+  }, 0)
+}
+
+function shiftLevel(delta: number) {
+  const len = levels.value.length
+  if (len === 0) return
+  scrollToLevel((levelIndex.value + delta + len) % len)
+}
 
 /** 进度条宽度，挂载后再赋值以触发过渡动画 */
 const barWidth = ref(0)
@@ -59,6 +111,13 @@ onMounted(async () => {
     ])
     progress.value = p
     counts.value = c
+    try {
+      levels.value = await getMemberLevels()
+      const idx = levels.value.findIndex((l) => l.levelNo === p.currentLevel.levelNo)
+      levelIndex.value = idx >= 0 ? idx : 0
+    } catch {
+      levels.value = []
+    }
     await loadProfile()
     await nextTick()
     window.setTimeout(() => {
@@ -169,61 +228,108 @@ async function savePassword() {
       </div>
 
       <template v-else>
-        <!-- 会员卡片 -->
+        <!-- 会员卡：按等级区分卡面，可左右切换预览 -->
+        <section v-if="progress" class="mt-6">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-medium text-slate-500">会员卡</h2>
+            <div v-if="levels.length > 1" class="flex items-center gap-2">
+              <button
+                class="flex h-7 w-7 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-500 transition hover:border-accent-300 hover:text-accent-600"
+                @click="shiftLevel(-1)"
+              >
+                ‹
+              </button>
+              <span class="text-xs text-slate-400">{{ levelIndex + 1 }} / {{ levels.length }}</span>
+              <button
+                class="flex h-7 w-7 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-500 transition hover:border-accent-300 hover:text-accent-600"
+                @click="shiftLevel(1)"
+              >
+                ›
+              </button>
+            </div>
+          </div>
+
+          <div class="no-scrollbar mt-3 flex snap-x snap-mandatory gap-4 overflow-x-auto pb-2">
+            <div
+              v-for="(lv, i) in levels"
+              :id="`level-card-${i}`"
+              :key="lv.id"
+              class="min-w-[290px] snap-center rounded-2xl bg-gradient-to-br p-5 text-white shadow-lg ring-1"
+              :class="levelSkin(lv.levelNo)"
+            >
+              <div class="flex items-start justify-between">
+                <div>
+                  <p class="text-[11px] tracking-widest text-white/60">XIYI CINEMA · 会员</p>
+                  <p class="mt-1 text-2xl font-bold">{{ lv.levelName }}</p>
+                </div>
+                <span
+                  v-if="lv.levelNo === currentLevelNo"
+                  class="rounded-full bg-white/20 px-2.5 py-1 text-[11px] backdrop-blur"
+                >
+                  当前等级
+                </span>
+              </div>
+
+              <div class="mt-4 flex items-end justify-between text-xs">
+                <div>
+                  <p class="text-white/60">购票折扣</p>
+                  <p class="mt-0.5 text-lg font-semibold">
+                    {{ (Number(lv.discountRate) * 10).toFixed(1) }} 折
+                  </p>
+                </div>
+                <div class="text-right">
+                  <p class="text-white/60">积分倍率</p>
+                  <p class="mt-0.5 text-lg font-semibold">{{ Number(lv.pointRate) }}x</p>
+                </div>
+              </div>
+
+              <div class="mt-4 border-t border-white/15 pt-3">
+                <p class="text-[11px] text-white/50">
+                  {{ Number(lv.minConsume) > 0 ? `累计消费满 ¥${Number(lv.minConsume).toFixed(0)} 可享` : '注册即可享有' }}
+                </p>
+                <ul class="mt-2 space-y-1 text-xs text-white/85">
+                  <li v-for="perk in levelPerks(lv.levelNo)" :key="perk" class="flex items-center gap-1.5">
+                    <span class="h-1 w-1 rounded-full bg-white/70"></span>
+                    {{ perk }}
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <div v-if="levels.length > 1" class="mt-1 flex justify-center gap-1.5">
+            <button
+              v-for="(lv, i) in levels"
+              :key="lv.id"
+              class="h-1.5 rounded-full transition-all"
+              :class="i === levelIndex ? 'w-5 bg-accent-500' : 'w-1.5 bg-slate-300 hover:bg-slate-400'"
+              :aria-label="lv.levelName"
+              @click="scrollToLevel(i)"
+            ></button>
+          </div>
+        </section>
+
+        <!-- 升级进度 -->
         <section
           v-if="progress"
-          class="mt-6 rounded-2xl bg-gradient-to-br from-ink-800 to-ink-950 p-6 text-white ring-1 ring-white/10"
+          class="mt-4 rounded-xl border border-slate-200 bg-white px-5 py-4"
         >
-          <div class="flex items-start justify-between">
-            <div>
-              <p class="text-xs text-white/60">{{ t('settings.currentLevel') }}</p>
-              <p class="mt-1 text-xl font-semibold">{{ progress.currentLevel.levelName }}</p>
-            </div>
-            <div class="text-right">
-              <p class="text-xs text-white/60">{{ t('settings.points') }}</p>
-              <p class="mt-1 text-xl font-semibold">{{ store.user?.points ?? 0 }}</p>
-            </div>
-          </div>
-
-          <div class="mt-6">
-            <div class="flex items-baseline justify-between text-xs text-white/70">
-              <span>{{ t('settings.totalConsume', { amount: `¥${progress.totalConsume}` }) }}</span>
-              <span v-if="progress.nextLevel">
-                {{
-                  t('settings.toNext', {
-                    level: progress.nextLevel.levelName,
-                    amount: `¥${progress.remainingAmount}`,
-                  })
-                }}
-              </span>
-              <span v-else>{{ t('settings.maxLevel') }}</span>
-            </div>
-
-            <div class="mt-2 h-2 overflow-hidden rounded-full bg-white/20">
-              <div
-                class="h-full rounded-full bg-accent-500 transition-all duration-1000 ease-out"
-                :style="{ width: barWidth + '%' }"
-              ></div>
-            </div>
-
-            <div class="mt-1.5 flex justify-between text-[11px] text-white/50">
-              <span>¥{{ progress.currentThreshold }}</span>
-              <span v-if="progress.nextThreshold !== null">¥{{ progress.nextThreshold }}</span>
-            </div>
-          </div>
-
-          <div class="mt-5 flex flex-wrap gap-6 border-t border-white/15 pt-4 text-xs text-white/70">
-            <span>
-              {{ t('settings.discount', { rate: (progress.currentLevel.discountRate * 10).toFixed(1) }) }}
+          <div class="flex items-baseline justify-between text-xs text-slate-500">
+            <span>累计消费 ¥{{ progress.totalConsume }}</span>
+            <span v-if="progress.nextLevel">
+              距 {{ progress.nextLevel.levelName }} 还差 ¥{{ progress.remainingAmount }}
             </span>
-            <span>{{ t('settings.pointRate', { rate: progress.currentLevel.pointRate }) }}</span>
-            <span>
-              {{
-                progress.nextLevel
-                  ? t('settings.nextLevel', { level: progress.nextLevel.levelName })
-                  : t('settings.alreadyMax')
-              }}
-            </span>
+            <span v-else>已达最高等级</span>
+          </div>
+          <div class="mt-2 h-2 overflow-hidden rounded-full bg-slate-100">
+            <div
+              class="h-full rounded-full bg-accent-500 transition-all duration-1000 ease-out"
+              :style="{ width: barWidth + '%' }"
+            ></div>
+          </div>
+          <div class="mt-1.5 flex justify-between text-[11px] text-slate-400">
+            <span>¥{{ progress.currentThreshold }}</span>
+            <span v-if="progress.nextThreshold !== null">¥{{ progress.nextThreshold }}</span>
           </div>
         </section>
 

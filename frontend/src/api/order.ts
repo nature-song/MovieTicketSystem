@@ -4,6 +4,8 @@ import { request } from '@/utils/request'
 export interface CreateOrderPayload {
   scheduleId: number
   seatIds: number[]
+  /** 使用的优惠券（t_user_coupon.id），不传表示不使用 */
+  userCouponId?: number
 }
 
 export function createOrder(data: CreateOrderPayload) {

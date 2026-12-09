@@ -3,6 +3,7 @@ package com.cinema.module.order.service;
 import com.cinema.common.constant.ErrorCode;
 import com.cinema.common.exception.BizException;
 import com.cinema.common.result.PageResult;
+import com.cinema.module.coupon.service.CouponService;
 import com.cinema.module.order.dto.CreateOrderDTO;
 import com.cinema.module.order.entity.Order;
 import com.cinema.module.order.mapper.OrderMapper;
@@ -47,6 +48,7 @@ public class OrderService {
 
     private final OrderMapper orderMapper;
     private final ScheduleService scheduleService;
+    private final CouponService couponService;
     private final UserService userService;
 
     @Transactional(rollbackFor = Exception.class)
@@ -87,11 +89,19 @@ public class OrderService {
         BigDecimal total = unitPrice.multiply(count).setScale(2, RoundingMode.HALF_UP);
 
         BigDecimal rate = user.getDiscountRate() == null ? BigDecimal.ONE : user.getDiscountRate();
-        BigDecimal payAmount = total.multiply(rate).setScale(2, RoundingMode.HALF_UP);
-        BigDecimal discount = total.subtract(payAmount);
+        // 会员折扣后的应付金额，优惠券以此为基数计算抵扣（规则 R-06）
+        BigDecimal afterMemberDiscount = total.multiply(rate).setScale(2, RoundingMode.HALF_UP);
+        BigDecimal discount = total.subtract(afterMemberDiscount);
         BigDecimal discountPerSeat = unitPrice
                 .multiply(BigDecimal.ONE.subtract(rate))
                 .setScale(2, RoundingMode.HALF_UP);
+
+        BigDecimal couponAmount = BigDecimal.ZERO;
+        if (dto.getUserCouponId() != null) {
+            couponAmount = couponService.calculate(
+                    userId, dto.getUserCouponId(), schedule, afterMemberDiscount);
+        }
+        BigDecimal payAmount = afterMemberDiscount.subtract(couponAmount).max(BigDecimal.ZERO);
 
         Order order = new Order();
         order.setUserId(userId);
@@ -99,7 +109,7 @@ public class OrderService {
         order.setTicketCount(seats.size());
         order.setTotalAmount(total);
         order.setDiscountAmount(discount);
-        order.setCouponAmount(BigDecimal.ZERO);
+        order.setCouponAmount(couponAmount);
         order.setPointsAmount(BigDecimal.ZERO);
         order.setPayAmount(payAmount);
         order.setStatus(0);
@@ -116,6 +126,10 @@ public class OrderService {
             } catch (DuplicateKeyException e) {
                 throw new BizException(ErrorCode.SEAT_OCCUPIED, "座位已被他人抢占，请重新选择");
             }
+        }
+
+        if (dto.getUserCouponId() != null) {
+            couponService.markUsed(dto.getUserCouponId(), order.getId());
         }
 
         return detail(userId, order.getId());
@@ -161,6 +175,7 @@ public class OrderService {
         if (rows == 0) {
             throw new BizException(ErrorCode.ORDER_STATUS_INVALID, "订单状态已变更，请刷新后重试");
         }
+        couponService.releaseByOrderId(orderId);
         return detail(userId, orderId);
     }
 

@@ -5,6 +5,7 @@ import com.cinema.common.admin.AdminGuard;
 import com.cinema.common.constant.ErrorCode;
 import com.cinema.common.exception.BizException;
 import com.cinema.common.result.PageResult;
+import com.cinema.module.coupon.service.CouponService;
 import com.cinema.module.order.dto.AdminOrderQueryDTO;
 import com.cinema.module.order.mapper.OrderMapper;
 import com.cinema.module.order.vo.AdminOrderVO;
@@ -25,6 +26,7 @@ import java.util.List;
 public class AdminOrderService {
 
     private final OrderMapper orderMapper;
+    private final CouponService couponService;
 
     public PageResult<AdminOrderVO> page(AdminOrderQueryDTO query) {
         Long scope = AdminGuard.scopeCinemaId(query.getCinemaId());
@@ -62,6 +64,7 @@ public class AdminOrderService {
         if (orderMapper.updateToCancelledByAdmin(id) == 0) {
             throw new BizException(ErrorCode.ORDER_STATUS_INVALID, "订单状态已变更，请刷新后重试");
         }
+        couponService.releaseByOrderId(id);
     }
 
     /** 取票码核销：已支付转为已完成 */

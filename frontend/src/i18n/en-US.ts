@@ -7,6 +7,7 @@ export default {
     movies: 'Movies',
     myOrders: 'My Orders',
     settings: 'Settings',
+    coupons: 'Coupons',
     logout: 'Sign out',
     login: 'Sign in',
     register: 'Sign up',

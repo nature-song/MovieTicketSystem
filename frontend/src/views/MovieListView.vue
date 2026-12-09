@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RouterLink } from 'vue-router'
 import { NInput, NSkeleton } from 'naive-ui'
@@ -20,15 +20,44 @@ const keyword = ref('')
 const movies = ref<MovieVO[]>([])
 const loading = ref(true)
 
-/** 主视觉推荐：优先有海报、评分高的影片 */
-const featured = computed<MovieVO | null>(() => {
+/** 主视觉轮播：优先有海报、评分高的前四部 */
+const heroList = computed<MovieVO[]>(() => {
   if (movies.value.length === 0) {
-    return null
+    return []
   }
   const withPoster = movies.value.filter((m) => m.poster)
-  const pool = withPoster.length > 0 ? withPoster : movies.value
-  return [...pool].sort((a, b) => (b.avgScore ?? 0) - (a.avgScore ?? 0))[0]
+  const pool = withPoster.length >= 2 ? withPoster : movies.value
+  return [...pool].sort((a, b) => (b.avgScore ?? 0) - (a.avgScore ?? 0)).slice(0, 4)
 })
+
+const heroIndex = ref(0)
+const featured = computed<MovieVO | null>(() => heroList.value[heroIndex.value] ?? null)
+
+let heroTimer = 0
+
+function restartHeroTimer() {
+  window.clearInterval(heroTimer)
+  if (heroList.value.length <= 1) {
+    return
+  }
+  heroTimer = window.setInterval(() => {
+    heroIndex.value = (heroIndex.value + 1) % heroList.value.length
+  }, 5000)
+}
+
+function goHero(delta: number) {
+  const len = heroList.value.length
+  if (len === 0) {
+    return
+  }
+  heroIndex.value = (heroIndex.value + delta + len) % len
+  restartHeroTimer()
+}
+
+function selectHero(i: number) {
+  heroIndex.value = i
+  restartHeroTimer()
+}
 
 const fallbackClass = (m: MovieVO) => `poster-fallback-${m.id % 6}`
 
@@ -49,8 +78,17 @@ async function load() {
   }
 }
 
-onMounted(load)
-watch(activeTab, load)
+onMounted(async () => {
+  await load()
+  restartHeroTimer()
+})
+
+onBeforeUnmount(() => window.clearInterval(heroTimer))
+watch(activeTab, async () => {
+  await load()
+  heroIndex.value = 0
+  restartHeroTimer()
+})
 
 let timer = 0
 watch(keyword, () => {
@@ -72,7 +110,7 @@ function scoreText(v: number | null) {
       <div class="hero-glow absolute inset-0"></div>
       <div class="relative mx-auto max-w-6xl px-6 py-12">
         <div v-if="featured" class="flex flex-col items-start gap-10 lg:flex-row lg:items-center">
-          <div class="max-w-xl flex-1">
+          <div :key="featured.id" class="max-w-xl flex-1 transition-opacity duration-500">
             <span
               class="inline-flex items-center gap-1.5 rounded-full bg-accent-500/15 px-3 py-1 text-xs font-medium text-accent-400"
             >
@@ -116,7 +154,7 @@ function scoreText(v: number | null) {
             </div>
           </div>
 
-          <div class="relative shrink-0">
+          <div class="relative shrink-0 transition duration-500">
             <img
               v-if="featured.poster"
               :src="featured.poster"
@@ -134,6 +172,36 @@ function scoreText(v: number | null) {
 
         <div v-else class="py-16 text-center text-sm text-white/40">
           {{ t('common.loading') }}
+        </div>
+
+        <!-- 轮播控件 -->
+        <div v-if="heroList.length > 1" class="mt-8 flex items-center gap-3">
+          <button
+            class="flex h-8 w-8 items-center justify-center rounded-full border border-white/20 text-white/60 transition hover:border-white/50 hover:text-white"
+            aria-label="上一部"
+            @click="goHero(-1)"
+          >
+            ‹
+          </button>
+
+          <div class="flex items-center gap-2">
+            <button
+              v-for="(m, i) in heroList"
+              :key="m.id"
+              class="h-1.5 rounded-full transition-all"
+              :class="i === heroIndex ? 'w-6 bg-accent-500' : 'w-1.5 bg-white/30 hover:bg-white/60'"
+              :aria-label="m.title"
+              @click="selectHero(i)"
+            ></button>
+          </div>
+
+          <button
+            class="flex h-8 w-8 items-center justify-center rounded-full border border-white/20 text-white/60 transition hover:border-white/50 hover:text-white"
+            aria-label="下一部"
+            @click="goHero(1)"
+          >
+            ›
+          </button>
         </div>
       </div>
     </section>

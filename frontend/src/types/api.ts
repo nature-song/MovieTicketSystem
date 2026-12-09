@@ -226,3 +226,25 @@ export interface UserProfileVO {
   totalConsume: number
   createdAt: string
 }
+
+/** 用户持有的优惠券 */
+export interface UserCouponVO {
+  id: number
+  couponId: number
+  name: string
+  /** 1 满减 / 2 折扣 / 3 立减 */
+  couponType: number
+  faceValue: number
+  discountRate: number | null
+  minAmount: number
+  validStart: string
+  validEnd: string
+  /** 0 全场通用 / 1 指定影片 */
+  scopeType: number
+  movieId: number | null
+  movieTitle: string | null
+  /** 0 未使用 / 1 已使用 / 2 已过期 */
+  status: number
+  receiveTime: string
+  useTime: string | null
+}

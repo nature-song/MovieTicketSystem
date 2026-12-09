@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.cinema.module.coupon.mapper.CouponMapper">
+
+    <sql id="columns">
+        uc.id,
+        uc.coupon_id     AS couponId,
+        c.name,
+        c.coupon_type    AS couponType,
+        c.face_value     AS faceValue,
+        c.discount_rate  AS discountRate,
+        c.min_amount     AS minAmount,
+        c.valid_start    AS validStart,
+        c.valid_end      AS validEnd,
+        c.scope_type     AS scopeType,
+        c.movie_id       AS movieId,
+        m.title          AS movieTitle,
+        uc.status,
+        uc.receive_time  AS receiveTime,
+        uc.use_time      AS useTime
+    </sql>
+
+    <sql id="fromWhere">
+        FROM t_user_coupon uc
+                 JOIN t_coupon c ON c.id = uc.coupon_id
+                 LEFT JOIN t_movie m ON m.id = c.movie_id
+    </sql>
+
+    <select id="selectUserCoupons" resultType="com.cinema.module.coupon.vo.UserCouponVO">
+        SELECT <include refid="columns"/>
+        <include refid="fromWhere"/>
+        WHERE uc.user_id = #{userId}
+        <if test="status != null">
+            AND uc.status = #{status}
+        </if>
+        ORDER BY uc.status ASC, c.valid_end ASC, uc.id ASC
+    </select>
+
+    <select id="selectUserCoupon" resultType="com.cinema.module.coupon.vo.UserCouponVO">
+        SELECT <include refid="columns"/>
+        <include refid="fromWhere"/>
+        WHERE uc.user_id = #{userId}
+          AND uc.id = #{id}
+    </select>
+
+    <update id="markUsed">
+        UPDATE t_user_coupon
+        SET status = 1, use_time = NOW(), order_id = #{orderId}
+        WHERE id = #{id}
+          AND status = 0
+    </update>
+
+    <update id="releaseByOrderId">
+        UPDATE t_user_coupon
+        SET status = 0, use_time = NULL, order_id = NULL
+        WHERE order_id = #{orderId}
+          AND status = 1
+    </update>
+
+    <update id="releaseCancelled">
+        UPDATE t_user_coupon uc
+            JOIN t_order o ON o.id = uc.order_id
+        SET uc.status = 0, uc.use_time = NULL, uc.order_id = NULL
+        WHERE uc.user_id = #{userId}
+          AND uc.status = 1
+          AND o.status = 3
+    </update>
+
+    <update id="expireOverdue">
+        UPDATE t_user_coupon uc
+            JOIN t_coupon c ON c.id = uc.coupon_id
+        SET uc.status = 2
+        WHERE uc.user_id = #{userId}
+          AND uc.status = 0
+          AND c.valid_end &lt; NOW()
+    </update>
+
+</mapper>

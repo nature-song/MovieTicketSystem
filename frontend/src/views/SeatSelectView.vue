@@ -2,13 +2,14 @@
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
-import { NButton, NSkeleton, useMessage } from 'naive-ui'
+import { NButton, NSelect, NSkeleton, useMessage } from 'naive-ui'
 
+import { listMyCoupons } from '@/api/coupon'
 import { createOrder } from '@/api/order'
 import { getSeatMap } from '@/api/schedule'
 import AppHeader from '@/components/AppHeader.vue'
 import { useUserStore } from '@/stores/user'
-import type { SeatMapVO, SeatVO } from '@/types/api'
+import type { SeatMapVO, SeatVO, UserCouponVO } from '@/types/api'
 
 const MAX_TICKETS = 6
 
@@ -29,6 +30,7 @@ onMounted(async () => {
   try {
     data.value = await getSeatMap(route.params.id as string)
     restoreSelection()
+    await loadCoupons()
   } catch {
     data.value = null
   } finally {
@@ -95,6 +97,66 @@ const totalPrice = computed(() => {
 const discountRate = computed(() => store.user?.discountRate ?? 1)
 
 const payPrice = computed(() => Number((totalPrice.value * discountRate.value).toFixed(2)))
+
+/* ---------------- 优惠券 ---------------- */
+const coupons = ref<UserCouponVO[]>([])
+const selectedCouponId = ref<number | null>(null)
+
+/** 会员折后金额，与后端计算口径一致 */
+const afterMemberPrice = computed(() => payPrice.value)
+
+/** 当前可选优惠券：未使用、在有效期、满足门槛且影片范围匹配 */
+const usableCoupons = computed(() => {
+  if (!data.value) {
+    return []
+  }
+  const now = Date.now()
+  return coupons.value.filter((c) => {
+    if (c.status !== 0) return false
+    if (new Date(c.validStart).getTime() > now || new Date(c.validEnd).getTime() < now) return false
+    if (c.scopeType === 1 && c.movieId && c.movieId !== data.value!.schedule.movieId) return false
+    if (Number(c.minAmount) > afterMemberPrice.value) return false
+    return true
+  })
+})
+
+const couponAmount = computed(() => {
+  const c = usableCoupons.value.find((x) => x.id === selectedCouponId.value)
+  if (!c) return 0
+  const base = afterMemberPrice.value
+  let amount = 0
+  if (c.couponType === 2) {
+    amount = base * (1 - Number(c.discountRate))
+  } else {
+    amount = Number(c.faceValue)
+  }
+  return Number(Math.min(amount, base).toFixed(2))
+})
+
+const finalPrice = computed(() =>
+  Number(Math.max(afterMemberPrice.value - couponAmount.value, 0).toFixed(2)),
+)
+
+const couponOptions = computed(() =>
+  usableCoupons.value.map((c) => ({
+    label:
+      c.couponType === 2
+        ? `${c.name}（${(Number(c.discountRate) * 10).toFixed(1)} 折）`
+        : `${c.name}（减 ¥${Number(c.faceValue).toFixed(0)}）`,
+    value: c.id,
+  })),
+)
+
+async function loadCoupons() {
+  if (!store.isLoggedIn) {
+    return
+  }
+  try {
+    coupons.value = await listMyCoupons(0)
+  } catch {
+    coupons.value = []
+  }
+}
 
 function seatText(seat: SeatVO) {
   return t('seat.seatLabel', { row: seat.rowNo, col: seat.colNo })
@@ -181,6 +243,7 @@ async function handleSubmit() {
     const order = await createOrder({
       scheduleId: data.value.schedule.id,
       seatIds: selectedIds.value,
+      userCouponId: selectedCouponId.value ?? undefined,
     })
     await router.replace(`/orders/${order.id}`)
   } catch {
@@ -333,9 +396,23 @@ async function handleSubmit() {
         </div>
 
         <div class="flex shrink-0 items-center gap-4">
+          <div v-if="usableCoupons.length > 0" class="w-56">
+            <n-select
+              v-model:value="selectedCouponId"
+              :options="couponOptions"
+              clearable
+              size="small"
+              placeholder="选择优惠券"
+            />
+          </div>
+
           <div class="text-right">
-            <p class="text-base font-semibold text-slate-900">¥{{ payPrice }}</p>
-            <p v-if="discountRate < 1 && totalPrice > payPrice" class="text-xs text-slate-400">
+            <p class="text-base font-semibold text-slate-900">¥{{ finalPrice }}</p>
+            <p v-if="couponAmount > 0" class="text-xs text-accent-600">已优惠 ¥{{ couponAmount }}</p>
+            <p
+              v-else-if="discountRate < 1 && totalPrice > payPrice"
+              class="text-xs text-slate-400"
+            >
               {{ t('seat.original', { price: totalPrice }) }}
             </p>
           </div>

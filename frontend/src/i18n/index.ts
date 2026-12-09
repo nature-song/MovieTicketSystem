@@ -12,7 +12,8 @@ function detectLocale(): Locale {
   if (saved === 'zh-CN' || saved === 'en-US') {
     return saved
   }
-  return navigator.language.toLowerCase().startsWith('zh') ? 'zh-CN' : 'en-US'
+  // 主演示场景为中文，未设置过偏好时默认中文，英文可通过顶栏切换
+  return 'zh-CN'
 }
 
 const i18n = createI18n({

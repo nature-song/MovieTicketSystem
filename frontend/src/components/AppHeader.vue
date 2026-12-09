@@ -21,6 +21,7 @@ onMounted(() => {
 
 const menuOptions = computed<DropdownOption[]>(() => [
   { label: t('nav.myOrders'), key: 'orders' },
+  { label: t('nav.coupons'), key: 'coupons' },
   { label: t('nav.settings'), key: 'settings' },
   { type: 'divider', key: 'd1' },
   { label: t('nav.logout'), key: 'logout' },
@@ -29,6 +30,8 @@ const menuOptions = computed<DropdownOption[]>(() => [
 async function handleSelect(key: string) {
   if (key === 'orders') {
     await router.push('/orders')
+  } else if (key === 'coupons') {
+    await router.push('/coupons')
   } else if (key === 'settings') {
     await router.push('/settings')
   } else if (key === 'logout') {
