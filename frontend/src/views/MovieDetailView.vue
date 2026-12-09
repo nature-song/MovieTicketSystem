@@ -2,14 +2,25 @@
 import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RouterLink, useRoute } from 'vue-router'
+import { useMessage } from 'naive-ui'
 
+import {
+  createComment,
+  getCommentEligibility,
+  listMovieComments,
+  type CommentEligibility,
+  type MovieComment,
+} from '@/api/comment'
 import { getMovie } from '@/api/movie'
 import { listSchedules } from '@/api/schedule'
 import AppHeader from '@/components/AppHeader.vue'
+import { useUserStore } from '@/stores/user'
 import type { MovieVO, ScheduleVO } from '@/types/api'
 
 const route = useRoute()
 const { t, locale } = useI18n()
+const message = useMessage()
+const store = useUserStore()
 
 const movie = ref<MovieVO | null>(null)
 const loading = ref(true)
@@ -101,7 +112,8 @@ async function resolveInitialDate() {
 onMounted(async () => {
   try {
     movie.value = await getMovie(route.params.id as string)
-    await resolveInitialDate()
+    await Promise.all([resolveInitialDate(), loadComments()])
+    await loadEligibility()
   } catch {
     movie.value = null
   } finally {
@@ -116,6 +128,61 @@ watch(activeDate, () => {
   }
   loadSchedules()
 })
+
+/* ---------------- 影片评价 ---------------- */
+const comments = ref<MovieComment[]>([])
+const eligibility = ref<CommentEligibility | null>(null)
+const reviewScore = ref(5)
+const reviewContent = ref('')
+const reviewSubmitting = ref(false)
+
+async function loadComments() {
+  if (!movie.value) {
+    return
+  }
+  try {
+    comments.value = await listMovieComments(movie.value.id)
+  } catch {
+    comments.value = []
+  }
+}
+
+async function loadEligibility() {
+  if (!movie.value || !store.isLoggedIn) {
+    eligibility.value = null
+    return
+  }
+  try {
+    eligibility.value = await getCommentEligibility(movie.value.id)
+  } catch {
+    eligibility.value = null
+  }
+}
+
+async function submitReview() {
+  if (!movie.value) {
+    return
+  }
+  if (reviewContent.value.trim().length < 5) {
+    message.warning('评价内容至少 5 个字')
+    return
+  }
+  reviewSubmitting.value = true
+  try {
+    await createComment(movie.value.id, reviewScore.value, reviewContent.value.trim())
+    message.success('评价已提交，审核通过后展示')
+    reviewContent.value = ''
+    await loadEligibility()
+  } catch {
+    // 错误由请求层提示
+  } finally {
+    reviewSubmitting.value = false
+  }
+}
+
+function formatDate(v: string) {
+  return v.slice(0, 10)
+}
 
 function timeText(tm: string) {
   return tm.slice(11, 16)
@@ -264,6 +331,90 @@ function timeText(tm: string) {
             </div>
           </div>
         </div>
+      </section>
+
+      <!-- 影片评价 -->
+      <section class="mt-6 rounded-2xl bg-white p-6 shadow-sm ring-1 ring-black/5">
+        <div class="flex items-baseline justify-between">
+          <h2 class="text-base font-semibold text-slate-900">影片评价</h2>
+          <span class="text-xs text-slate-400">共 {{ comments.length }} 条</span>
+        </div>
+
+        <div v-if="store.isLoggedIn" class="mt-4 rounded-xl bg-slate-50 px-4 py-4">
+          <template v-if="eligibility?.canReview">
+            <p class="text-sm font-medium text-slate-800">说说你的观后感</p>
+            <div class="mt-2 flex items-center gap-1">
+              <button
+                v-for="n in 5"
+                :key="n"
+                type="button"
+                class="text-xl transition"
+                :class="n <= reviewScore ? 'text-accent-500' : 'text-slate-300'"
+                @click="reviewScore = n"
+              >
+                ★
+              </button>
+              <span class="ml-2 text-xs text-slate-400">{{ reviewScore }} 星</span>
+            </div>
+            <textarea
+              v-model="reviewContent"
+              rows="3"
+              maxlength="500"
+              placeholder="至少 5 个字，提交后需审核通过才展示"
+              class="mt-3 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-accent-400"
+            ></textarea>
+            <div class="mt-2 flex items-center justify-between">
+              <span class="text-[11px] text-slate-400">{{ reviewContent.length }} / 500</span>
+              <button
+                class="rounded-full bg-accent-500 px-5 py-1.5 text-xs font-medium text-white transition hover:bg-accent-600 disabled:opacity-60"
+                :disabled="reviewSubmitting"
+                @click="submitReview"
+              >
+                {{ reviewSubmitting ? '提交中…' : '提交评价' }}
+              </button>
+            </div>
+          </template>
+
+          <template v-else>
+            <p class="text-xs text-slate-500">{{ eligibility?.reason || '暂时无法评价' }}</p>
+            <div v-if="eligibility?.myComment" class="mt-2 rounded-lg bg-white px-3 py-2">
+              <div class="flex items-center gap-2 text-xs text-slate-400">
+                <span class="text-accent-500">{{ '★'.repeat(eligibility.myComment.score) }}</span>
+                <span>{{ formatDate(eligibility.myComment.createdAt) }}</span>
+                <span class="rounded bg-amber-50 px-1.5 py-0.5 text-amber-600">
+                  {{ eligibility.myComment.status === 1 ? '已通过' : '待审核' }}
+                </span>
+              </div>
+              <p class="mt-1 text-sm text-slate-600">{{ eligibility.myComment.content }}</p>
+            </div>
+          </template>
+        </div>
+
+        <p v-else class="mt-4 rounded-xl bg-slate-50 px-4 py-3 text-xs text-slate-500">
+          <RouterLink to="/login" class="text-accent-600 hover:underline">登录</RouterLink>
+          并购买该影片影票后即可发表评价
+        </p>
+
+        <div v-if="comments.length === 0" class="mt-6 text-center text-xs text-slate-400">
+          还没有评价
+        </div>
+        <ul v-else class="mt-5 space-y-4">
+          <li v-for="item in comments" :key="item.id" class="flex gap-3">
+            <div
+              class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-slate-100 text-sm text-slate-500"
+            >
+              {{ item.userNickname.slice(0, 1) }}
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-2 text-xs">
+                <span class="font-medium text-slate-700">{{ item.userNickname }}</span>
+                <span class="text-accent-500">{{ '★'.repeat(item.score) }}</span>
+                <span class="text-slate-400">{{ formatDate(item.createdAt) }}</span>
+              </div>
+              <p class="mt-1 text-sm leading-relaxed text-slate-600">{{ item.content }}</p>
+            </div>
+          </li>
+        </ul>
       </section>
 
       <p class="mt-6 text-center text-xs text-slate-400">

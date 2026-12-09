@@ -52,4 +52,60 @@
         UPDATE t_comment SET status = #{status} WHERE id = #{id}
     </update>
 
+    <!-- ================= 用户端 ================= -->
+
+    <select id="selectPublicByMovie" resultType="com.cinema.module.comment.vo.CommentVO">
+        SELECT c.id,
+               c.user_id     AS userId,
+               u.nickname    AS userNickname,
+               u.avatar      AS userAvatar,
+               c.score,
+               c.content,
+               c.like_count  AS likeCount,
+               c.created_at  AS createdAt
+        FROM t_comment c
+                 JOIN t_user u ON u.id = c.user_id
+        WHERE c.movie_id = #{movieId}
+          AND c.status = 1
+        ORDER BY c.like_count DESC, c.created_at DESC
+        LIMIT 50
+    </select>
+
+    <select id="selectByUserAndMovie" resultType="com.cinema.module.comment.vo.CommentVO">
+        SELECT c.id,
+               c.user_id     AS userId,
+               u.nickname    AS userNickname,
+               u.avatar      AS userAvatar,
+               c.score,
+               c.content,
+               c.like_count  AS likeCount,
+               c.created_at  AS createdAt,
+               c.status
+        FROM t_comment c
+                 JOIN t_user u ON u.id = c.user_id
+        WHERE c.user_id = #{userId}
+          AND c.movie_id = #{movieId}
+        LIMIT 1
+    </select>
+
+    <select id="selectReviewableOrder" resultType="long">
+        SELECT o.id
+        FROM t_order o
+                 JOIN t_schedule s ON s.id = o.schedule_id
+        WHERE o.user_id = #{userId}
+          AND s.movie_id = #{movieId}
+          AND o.status IN (1, 2)
+        ORDER BY o.id DESC
+        LIMIT 1
+    </select>
+
+    <select id="selectMovieExists" resultType="long">
+        SELECT COUNT(*) FROM t_movie WHERE id = #{movieId}
+    </select>
+
+    <insert id="insertComment">
+        INSERT INTO t_comment (user_id, movie_id, order_id, score, content, status)
+        VALUES (#{userId}, #{movieId}, #{orderId}, #{score}, #{content}, 0)
+    </insert>
+
 </mapper>

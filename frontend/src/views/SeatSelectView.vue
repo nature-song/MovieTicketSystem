@@ -105,6 +105,20 @@ const selectedCouponId = ref<number | null>(null)
 /** 会员折后金额，与后端计算口径一致 */
 const afterMemberPrice = computed(() => payPrice.value)
 
+/** 有效券：未使用、在有效期内、影片范围匹配（不看金额门槛，未选座时用于提示数量） */
+const validCoupons = computed(() => {
+  if (!data.value) {
+    return []
+  }
+  const now = Date.now()
+  return coupons.value.filter((c) => {
+    if (c.status !== 0) return false
+    if (new Date(c.validStart).getTime() > now || new Date(c.validEnd).getTime() < now) return false
+    if (c.scopeType === 1 && c.movieId && c.movieId !== data.value!.schedule.movieId) return false
+    return true
+  })
+})
+
 /** 当前可选优惠券：未使用、在有效期、满足门槛且影片范围匹配 */
 const usableCoupons = computed(() => {
   if (!data.value) {
@@ -396,14 +410,39 @@ async function handleSubmit() {
         </div>
 
         <div class="flex shrink-0 items-center gap-4">
-          <div v-if="usableCoupons.length > 0" class="w-56">
+          <!-- 优惠券入口：始终占位，避免用户找不到选券位置 -->
+          <div class="w-60">
+            <RouterLink
+              v-if="!store.isLoggedIn"
+              to="/login"
+              class="flex h-8 items-center justify-center rounded-md border border-dashed border-slate-300 text-xs text-slate-400 hover:border-accent-300 hover:text-accent-600"
+            >
+              登录后可使用优惠券
+            </RouterLink>
+
+            <p
+              v-else-if="selectedSeats.length === 0"
+              class="flex h-8 items-center justify-center rounded-md border border-dashed border-slate-200 text-xs text-slate-400"
+            >
+              {{ validCoupons.length > 0 ? `选座后可用优惠券（${validCoupons.length} 张）` : '暂无优惠券' }}
+            </p>
+
             <n-select
+              v-else-if="usableCoupons.length > 0"
               v-model:value="selectedCouponId"
               :options="couponOptions"
               clearable
               size="small"
               placeholder="选择优惠券"
             />
+
+            <RouterLink
+              v-else
+              to="/coupons"
+              class="flex h-8 items-center justify-center rounded-md border border-dashed border-slate-300 text-xs text-slate-400 hover:border-accent-300 hover:text-accent-600"
+            >
+              暂无可用优惠券，去领券
+            </RouterLink>
           </div>
 
           <div class="text-right">
