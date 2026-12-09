@@ -6,6 +6,7 @@ import { NButton, NSkeleton, useMessage } from 'naive-ui'
 
 import { applyRefund, getOrder } from '@/api/order'
 import AppHeader from '@/components/AppHeader.vue'
+import QrCode from '@/components/QrCode.vue'
 import type { OrderVO } from '@/types/api'
 
 const route = useRoute()
@@ -103,7 +104,10 @@ function seatText(rowNo: number, colNo: number) {
             <dd class="text-slate-700">{{ order.orderNo }}</dd>
 
             <dt class="text-slate-400">{{ t('orderDetail.pickupCode') }}</dt>
-            <dd class="tracking-wider text-slate-700">{{ order.pickupCode || '-' }}</dd>
+            <dd class="tracking-wider text-slate-700">{{ order.pickupCode || '-' }}
+        <div v-if="order.pickupCode" class="mt-2">
+          <QrCode :value="order.pickupCode" :size="120" />
+        </div></dd>
 
             <dt class="text-slate-400">{{ t('orderDetail.ticketCount') }}</dt>
             <dd class="text-slate-700">{{ t('orderDetail.tickets', { n: order.ticketCount }) }}</dd>

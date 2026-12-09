@@ -25,6 +25,12 @@ const router = createRouter({
       meta: { public: true, title: '选座' },
     },
     {
+      path: '/snacks',
+      name: 'snacks',
+      component: () => import('@/views/ConcessionView.vue'),
+      meta: { public: true, title: '卖品' },
+    },
+    {
       path: '/coupons',
       name: 'coupons',
       component: () => import('@/views/CouponListView.vue'),
@@ -114,6 +120,12 @@ const router = createRouter({
           name: 'adminOrders',
           component: () => import('@/views/admin/AdminOrderView.vue'),
           meta: { title: '订单管理' },
+        },
+        {
+          path: 'concessions',
+          name: 'adminConcessions',
+          component: () => import('@/views/admin/AdminConcessionView.vue'),
+          meta: { title: '卖品管理' },
         },
         {
           path: 'refunds',

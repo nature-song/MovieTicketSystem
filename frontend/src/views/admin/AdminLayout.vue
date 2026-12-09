@@ -24,6 +24,7 @@ const MENUS = [
   { label: '排片管理', path: '/admin/schedules' },
   { label: '订单管理', path: '/admin/orders' },
   { label: '退票审核', path: '/admin/refunds' },
+  { label: '卖品管理', path: '/admin/concessions' },
   { label: '操作日志', path: '/admin/logs' },
   { label: '数据统计', path: '/admin/stats' },
   { label: '用户管理', path: '/admin/users' },

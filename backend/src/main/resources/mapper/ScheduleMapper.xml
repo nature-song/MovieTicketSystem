@@ -39,6 +39,9 @@
         <if test="cinemaId != null">
             AND sc.cinema_id = #{cinemaId}
         </if>
+        <if test="city != null and city != ''">
+            AND c.city = #{city}
+        </if>
         <if test="movieId != null">
             AND sc.movie_id = #{movieId}
         </if>

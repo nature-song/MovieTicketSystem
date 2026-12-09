@@ -18,6 +18,9 @@ public class ScheduleQueryDTO {
     /** 影院 ID，可选 */
     private Long cinemaId;
 
+    /** 城市，可选（该城市下所有影院） */
+    private String city;
+
     /** 放映日期，不传则默认今天 */
     @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
     private LocalDate date;

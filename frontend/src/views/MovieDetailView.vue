@@ -16,12 +16,14 @@ import { listMovies } from '@/api/movie'
 import { listSchedules } from '@/api/schedule'
 import AppHeader from '@/components/AppHeader.vue'
 import { useUserStore } from '@/stores/user'
+import { useCityStore } from '@/stores/city'
 import type { MovieVO, ScheduleVO } from '@/types/api'
 
 const route = useRoute()
 const { t, locale } = useI18n()
 const message = useMessage()
 const store = useUserStore()
+const cityStore = useCityStore()
 
 const movie = ref<MovieVO | null>(null)
 const loading = ref(true)
@@ -72,7 +74,7 @@ async function fetchSchedules(key: string) {
     return []
   }
   try {
-    return await listSchedules(movie.value.id, key)
+    return await listSchedules(movie.value.id, key, cityStore.city || undefined)
   } catch {
     return []
   }

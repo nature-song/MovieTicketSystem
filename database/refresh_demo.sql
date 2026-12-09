@@ -230,3 +230,16 @@ UNION ALL SELECT '评论', COUNT(*) FROM t_comment;
 
 SELECT '最早场次' AS 项目, MIN(start_time) AS 时间 FROM t_schedule
 UNION ALL SELECT '最晚场次', MAX(start_time) FROM t_schedule;
+-- ---------------------------------------------------------------------
+-- 卖品订单复位（库存回满、清空订单）
+-- ---------------------------------------------------------------------
+DELETE FROM t_concession_item;
+DELETE FROM t_concession_order;
+UPDATE t_product
+SET stock = CASE product_no
+                WHEN 'P0001' THEN 500
+                WHEN 'P0002' THEN 500
+                WHEN 'P0003' THEN 200
+                WHEN 'P0004' THEN 300
+                WHEN 'P0005' THEN 200
+                ELSE stock END;

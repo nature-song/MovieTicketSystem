@@ -73,4 +73,29 @@
         WHERE cinema_id = #{cinemaId} AND end_time > NOW() AND status = 1
     </select>
 
+    <select id="selectOpen" resultType="com.cinema.module.cinema.vo.CinemaVO">
+        SELECT id,
+               name,
+               city,
+               address,
+               phone,
+               open_time  AS openTime,
+               close_time AS closeTime,
+               intro,
+               status
+        FROM t_cinema
+        WHERE status = 1
+        <if test="city != null and city != ''">
+            AND city = #{city}
+        </if>
+        ORDER BY id
+    </select>
+
+    <select id="selectCities" resultType="string">
+        SELECT DISTINCT city
+        FROM t_cinema
+        WHERE status = 1
+        ORDER BY city
+    </select>
+
 </mapper>

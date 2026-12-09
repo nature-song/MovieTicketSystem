@@ -12,6 +12,12 @@ public interface CinemaMapper {
 
     List<CinemaVO> selectList(@Param("cinemaId") Long cinemaId);
 
+    /** 营业中的影院，可按城市过滤 */
+    List<CinemaVO> selectOpen(@Param("city") String city);
+
+    /** 营业中影院覆盖的城市列表 */
+    List<String> selectCities();
+
     Cinema selectById(@Param("id") Long id);
 
     CinemaVO selectVOById(@Param("id") Long id);

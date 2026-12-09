@@ -46,10 +46,15 @@ public class CinemaService {
     /**
      * 观众端可见的影院，仅营业中的。
      */
-    public List<CinemaVO> listOpen() {
-        return cinemaMapper.selectList(null).stream()
-                .filter(c -> c.getStatus() != null && c.getStatus() == 1)
-                .toList();
+    /** 营业中的影院列表，可按城市过滤 */
+    public List<CinemaVO> listOpen(String city) {
+        String filter = city == null || city.isBlank() ? null : city.trim();
+        return cinemaMapper.selectOpen(filter);
+    }
+
+    /** 营业中影院覆盖的城市列表，供城市选择器使用 */
+    public List<String> cities() {
+        return cinemaMapper.selectCities();
     }
 
     @Transactional(rollbackFor = Exception.class)

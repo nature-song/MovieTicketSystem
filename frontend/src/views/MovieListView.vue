@@ -5,11 +5,13 @@ import { RouterLink } from 'vue-router'
 import { NInput, NSkeleton } from 'naive-ui'
 
 import { listPublicCinemas, type PublicCinema } from '@/api/cinema'
+import { useCityStore } from '@/stores/city'
 import { listMovies, type MovieState } from '@/api/movie'
 import AppHeader from '@/components/AppHeader.vue'
 import type { MovieVO } from '@/types/api'
 
 const { t } = useI18n()
+const cityStore = useCityStore()
 
 const tabs = computed<{ key: MovieState; label: string }[]>(() => [
   { key: 'showing', label: t('movies.showing') },
@@ -83,12 +85,16 @@ async function load() {
 onMounted(async () => {
   await load()
   restartHeroTimer()
+  await loadCinemas()
+})
+
+async function loadCinemas() {
   try {
-    cinemas.value = await listPublicCinemas()
+    cinemas.value = await listPublicCinemas(cityStore.city || undefined)
   } catch {
     cinemas.value = []
   }
-})
+}
 
 onBeforeUnmount(() => window.clearInterval(heroTimer))
 watch(activeTab, async () => {
@@ -96,6 +102,8 @@ watch(activeTab, async () => {
   heroIndex.value = 0
   restartHeroTimer()
 })
+
+watch(() => cityStore.city, loadCinemas)
 
 let timer = 0
 watch(keyword, () => {
@@ -335,7 +343,7 @@ function scoreText(v: number | null) {
     <section v-if="cinemas.length > 0" class="mx-auto mt-10 max-w-6xl px-6">
       <div class="flex items-baseline justify-between">
         <h2 class="text-base font-semibold text-slate-900">门店信息</h2>
-        <span class="text-xs text-slate-400">杭州 · {{ cinemas.length }} 家门店</span>
+        <span class="text-xs text-slate-400">{{ cityStore.city || '全部城市' }} · {{ cinemas.length }} 家门店</span>
       </div>
 
       <div class="mt-4 grid gap-3 sm:grid-cols-3">
@@ -360,7 +368,7 @@ function scoreText(v: number | null) {
         <p class="text-slate-500">{{ t('app.name') }} · {{ t('app.tagline') }}</p>
         <div class="flex items-center gap-4">
           <RouterLink to="/orders" class="transition hover:text-slate-600">{{ t('nav.myOrders') }}</RouterLink>
-          <RouterLink to="/admin/login" class="transition hover:text-slate-600">{{ t('nav.admin') }}</RouterLink>
+          <RouterLink to="/snacks" class="transition hover:text-slate-600">卖品</RouterLink>
         </div>
       </div>
     </footer>

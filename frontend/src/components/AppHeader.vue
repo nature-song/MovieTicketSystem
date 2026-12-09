@@ -1,22 +1,37 @@
 <script setup lang="ts">
-import { computed, onMounted } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RouterLink, useRouter } from 'vue-router'
 import { NAvatar, NDropdown, type DropdownOption } from 'naive-ui'
+import { listCinemaCities } from '@/api/cinema'
+import { useCityStore } from '@/stores/city'
 
 import { useUserStore } from '@/stores/user'
 
 const router = useRouter()
 const store = useUserStore()
+const cityStore = useCityStore()
+const cities = ref<string[]>([])
+const showCities = ref(false)
 const { t } = useI18n()
 
-onMounted(() => {
+onMounted(async () => {
   if (store.isLoggedIn && !store.user) {
     store.fetchMe().catch(() => {
       // 令牌失效时由请求层统一处理
     })
   }
+  try {
+    cities.value = await listCinemaCities()
+  } catch {
+    cities.value = []
+  }
 })
+
+function pickCity(name: string) {
+  cityStore.setCity(name === cityStore.city ? '' : name)
+  showCities.value = false
+}
 
 const menuOptions = computed<DropdownOption[]>(() => [
   { label: t('nav.myOrders'), key: 'orders' },
@@ -53,13 +68,43 @@ async function handleSelect(key: string) {
         <span class="text-[15px] font-semibold tracking-wide text-white">{{ t('app.name') }}</span>
       </RouterLink>
 
-      <!-- 城市 -->
-      <div class="hidden items-center gap-1 text-sm text-white/60 sm:flex">
-        <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M12 21s7-5.6 7-11a7 7 0 1 0-14 0c0 5.4 7 11 7 11Z" />
-          <circle cx="12" cy="10" r="2.6" />
-        </svg>
-        <span class="text-white/85">杭州</span>
+      <!-- 城市选择 -->
+      <div class="relative hidden items-center gap-1 text-sm sm:flex">
+        <button
+          class="flex items-center gap-1 rounded-md px-2 py-1 text-white/85 transition hover:bg-white/10 hover:text-white"
+          @click="showCities = !showCities"
+        >
+          <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 21s7-5.6 7-11a7 7 0 1 0-14 0c0 5.4 7 11 7 11Z" />
+            <circle cx="12" cy="10" r="2.6" />
+          </svg>
+          <span>{{ cityStore.city || '全部城市' }}</span>
+          <svg class="h-3 w-3 opacity-70" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="m6 9 6 6 6-6" />
+          </svg>
+        </button>
+
+        <div
+          v-if="showCities"
+          class="absolute left-0 top-10 z-50 w-36 overflow-hidden rounded-xl border border-white/10 bg-ink-800 py-1.5 shadow-2xl"
+        >
+          <button
+            class="block w-full px-4 py-1.5 text-left text-sm transition hover:bg-white/10"
+            :class="cityStore.city === '' ? 'text-accent-400' : 'text-white/80'"
+            @click="pickCity('')"
+          >
+            全部城市
+          </button>
+          <button
+            v-for="name in cities"
+            :key="name"
+            class="block w-full px-4 py-1.5 text-left text-sm transition hover:bg-white/10"
+            :class="cityStore.city === name ? 'text-accent-400' : 'text-white/80'"
+            @click="pickCity(name)"
+          >
+            {{ name }}
+          </button>
+        </div>
       </div>
 
       <!-- 主导航 -->

@@ -22,6 +22,11 @@ USE cinema_booking;
 UPDATE t_coupon SET remain_qty = total_qty;
 DELETE FROM t_user_coupon WHERE id > 8;
 DELETE FROM t_user WHERE phone LIKE '139%';
+DELETE FROM t_cinema WHERE id > 3 AND NOT EXISTS (SELECT 1 FROM t_schedule s WHERE s.cinema_id = t_cinema.id);
+-- 卖品订单与库存复位
+DELETE FROM t_concession_item;
+DELETE FROM t_concession_order;
+UPDATE t_product SET stock = CASE product_no WHEN 'P0001' THEN 500 WHEN 'P0002' THEN 500 WHEN 'P0003' THEN 200 WHEN 'P0004' THEN 300 WHEN 'P0005' THEN 200 ELSE stock END;
 "@
 $sql | & $Mysql -u root -p123456 --default-character-set=utf8mb4 2>$null
 

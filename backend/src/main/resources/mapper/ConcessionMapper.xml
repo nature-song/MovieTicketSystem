@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.cinema.module.concession.mapper.ConcessionMapper">
+
+    <sql id="productColumns">
+        p.id,
+        p.product_no AS productNo,
+        p.cinema_id  AS cinemaId,
+        c.name       AS cinemaName,
+        p.category,
+        p.name,
+        p.price,
+        p.stock,
+        p.image,
+        p.status
+    </sql>
+
+    <select id="selectProducts" resultType="com.cinema.module.concession.vo.ProductVO">
+        SELECT <include refid="productColumns"/>
+        FROM t_product p
+                 JOIN t_cinema c ON c.id = p.cinema_id
+        WHERE p.cinema_id = #{cinemaId}
+        <if test="status != null">
+            AND p.status = #{status}
+        </if>
+        ORDER BY p.category, p.id
+    </select>
+
+    <select id="selectByIds" resultType="com.cinema.module.concession.entity.Product">
+        SELECT id, product_no AS productNo, cinema_id AS cinemaId, category, name,
+               price, stock, image, status
+        FROM t_product
+        WHERE id IN
+        <foreach collection="ids" item="id" open="(" separator="," close=")">#{id}</foreach>
+    </select>
+
+    <update id="decreaseStock">
+        UPDATE t_product SET stock = stock - #{qty}
+        WHERE id = #{id} AND stock &gt;= #{qty} AND status = 1
+    </update>
+
+    <update id="restoreStock">
+        UPDATE t_product SET stock = stock + #{qty} WHERE id = #{id}
+    </update>
+
+    <insert id="insertOrder" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO t_concession_order (order_no, user_id, cinema_id, total_amount, pickup_code, status)
+        VALUES (#{orderNo}, #{userId}, #{cinemaId}, #{totalAmount}, #{pickupCode}, #{status})
+    </insert>
+
+    <insert id="insertItem">
+        INSERT INTO t_concession_item (order_id, product_id, product_name, price, quantity)
+        VALUES (#{orderId}, #{productId}, #{productName}, #{price}, #{quantity})
+    </insert>
+
+    <sql id="orderColumns">
+        o.id,
+        o.order_no     AS orderNo,
+        o.user_id      AS userId,
+        u.phone        AS userPhone,
+        o.cinema_id    AS cinemaId,
+        c.name         AS cinemaName,
+        o.total_amount AS totalAmount,
+        o.pickup_code  AS pickupCode,
+        o.status,
+        o.pay_time     AS payTime,
+        o.created_at   AS createdAt
+    </sql>
+
+    <select id="selectOrder" resultType="com.cinema.module.concession.vo.ConcessionOrderVO">
+        SELECT <include refid="orderColumns"/>
+        FROM t_concession_order o
+                 JOIN t_cinema c ON c.id = o.cinema_id
+                 JOIN t_user u ON u.id = o.user_id
+        WHERE o.id = #{id}
+          AND o.user_id = #{userId}
+    </select>
+
+    <select id="selectItems" resultType="com.cinema.module.concession.vo.ConcessionItemVO">
+        SELECT product_id AS productId, product_name AS productName, price, quantity
+        FROM t_concession_item
+        WHERE order_id = #{orderId}
+        ORDER BY id
+    </select>
+
+    <select id="selectMyOrders" resultType="com.cinema.module.concession.vo.ConcessionOrderVO">
+        SELECT <include refid="orderColumns"/>
+        FROM t_concession_order o
+                 JOIN t_cinema c ON c.id = o.cinema_id
+                 JOIN t_user u ON u.id = o.user_id
+        WHERE o.user_id = #{userId}
+        <if test="status != null">
+            AND o.status = #{status}
+        </if>
+        ORDER BY o.created_at DESC, o.id DESC
+        LIMIT 50
+    </select>
+
+    <update id="updateToPaid">
+        UPDATE t_concession_order
+        SET status = 1, pickup_code = #{pickupCode}, pay_time = NOW()
+        WHERE id = #{id} AND user_id = #{userId} AND status = 0
+    </update>
+
+    <update id="updateToCancelled">
+        UPDATE t_concession_order SET status = 3
+        WHERE id = #{id} AND user_id = #{userId} AND status = 0
+    </update>
+
+    <update id="updateToPickedUp">
+        UPDATE t_concession_order SET status = 2 WHERE id = #{id} AND status = 1
+    </update>
+
+    <select id="selectAdminOrders" resultType="com.cinema.module.concession.vo.ConcessionOrderVO">
+        SELECT <include refid="orderColumns"/>
+        FROM t_concession_order o
+                 JOIN t_cinema c ON c.id = o.cinema_id
+                 JOIN t_user u ON u.id = o.user_id
+        <where>
+            <if test="cinemaId != null">
+                AND o.cinema_id = #{cinemaId}
+            </if>
+            <if test="status != null">
+                AND o.status = #{status}
+            </if>
+        </where>
+        ORDER BY o.created_at DESC, o.id DESC
+        LIMIT 200
+    </select>
+
+    <select id="selectAdminOrder" resultType="com.cinema.module.concession.vo.ConcessionOrderVO">
+        SELECT <include refid="orderColumns"/>
+        FROM t_concession_order o
+                 JOIN t_cinema c ON c.id = o.cinema_id
+                 JOIN t_user u ON u.id = o.user_id
+        WHERE o.id = #{id}
+    </select>
+
+    <insert id="insertProduct" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO t_product (product_no, cinema_id, category, name, price, stock, image, status)
+        VALUES (#{productNo}, #{cinemaId}, #{category}, #{name}, #{price}, #{stock}, #{image}, 1)
+    </insert>
+
+    <update id="updateProduct">
+        UPDATE t_product
+        SET name = #{name}, category = #{category}, price = #{price},
+            stock = #{stock}, status = #{status}
+        WHERE id = #{id}
+    </update>
+
+</mapper>

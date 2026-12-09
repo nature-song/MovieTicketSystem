@@ -29,7 +29,7 @@ public class ScheduleService {
     public List<ScheduleVO> listByQuery(ScheduleQueryDTO query) {
         LocalDate date = query.getDate() == null ? LocalDate.now() : query.getDate();
         List<ScheduleVO> list = scheduleMapper.selectByQuery(
-                query.getCinemaId(), query.getMovieId(), date);
+                query.getCinemaId(), query.getMovieId(), query.getCity(), date);
         list.forEach(this::fillAvailable);
         return list;
     }

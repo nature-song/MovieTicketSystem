@@ -1,11 +1,11 @@
 import type { ScheduleVO, SeatMapVO } from '@/types/api'
 import { request } from '@/utils/request'
 
-export function listSchedules(movieId: number, date: string) {
+export function listSchedules(movieId: number, date: string, city?: string) {
   return request<ScheduleVO[]>({
     url: '/schedules',
     method: 'get',
-    params: { movieId, date },
+    params: city ? { movieId, date, city } : { movieId, date },
   })
 }
 
