@@ -25,6 +25,10 @@ const MENUS = [
   { label: '订单管理', path: '/admin/orders' },
   { label: '退票审核', path: '/admin/refunds' },
   { label: '操作日志', path: '/admin/logs' },
+  { label: '数据统计', path: '/admin/stats' },
+  { label: '用户管理', path: '/admin/users' },
+  { label: '评论管理', path: '/admin/comments' },
+  { label: '管理员账号', path: '/admin/accounts' },
 ]
 
 const pageTitle = computed(() => (route.meta.title as string | undefined) ?? '管理后台')

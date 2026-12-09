@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.cinema.module.comment.mapper.CommentMapper">
+
+    <sql id="columns">
+        c.id,
+        c.user_id      AS userId,
+        u.nickname     AS userNickname,
+        c.movie_id     AS movieId,
+        m.title        AS movieTitle,
+        c.score,
+        c.content,
+        c.like_count   AS likeCount,
+        c.status,
+        c.created_at   AS createdAt
+    </sql>
+
+    <sql id="fromWhere">
+        FROM t_comment c
+                 JOIN t_user u ON u.id = c.user_id
+                 JOIN t_movie m ON m.id = c.movie_id
+        <where>
+            <if test="status != null">AND c.status = #{status}</if>
+        </where>
+    </sql>
+
+    <select id="selectAdminPage" resultType="com.cinema.module.comment.vo.CommentAdminVO">
+        SELECT <include refid="columns"/>
+        <include refid="fromWhere"/>
+        ORDER BY c.status ASC, c.created_at DESC
+        LIMIT #{offset}, #{size}
+    </select>
+
+    <select id="countAdmin" resultType="long">
+        SELECT COUNT(*)
+        FROM t_comment c
+        <where>
+            <if test="status != null">AND c.status = #{status}</if>
+        </where>
+    </select>
+
+    <select id="selectById" resultType="com.cinema.module.comment.vo.CommentAdminVO">
+        SELECT <include refid="columns"/>
+        FROM t_comment c
+                 JOIN t_user u ON u.id = c.user_id
+                 JOIN t_movie m ON m.id = c.movie_id
+        WHERE c.id = #{id}
+    </select>
+
+    <update id="updateStatus">
+        UPDATE t_comment SET status = #{status} WHERE id = #{id}
+    </update>
+
+</mapper>

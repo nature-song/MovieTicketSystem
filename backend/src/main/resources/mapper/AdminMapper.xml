@@ -26,4 +26,33 @@
         UPDATE t_admin SET last_login_at = NOW() WHERE id = #{id}
     </update>
 
+    <select id="selectList" resultType="com.cinema.module.adminauth.vo.AdminVO">
+        SELECT a.id,
+               a.username,
+               a.real_name AS realName,
+               a.cinema_id AS cinemaId,
+               c.name      AS cinemaName,
+               a.role
+        FROM t_admin a
+                 LEFT JOIN t_cinema c ON c.id = a.cinema_id
+        ORDER BY a.role DESC, a.id
+    </select>
+
+    <select id="countByUsername" resultType="long">
+        SELECT COUNT(*) FROM t_admin WHERE username = #{username}
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO t_admin (username, password, real_name, cinema_id, role, status)
+        VALUES (#{username}, #{password}, #{realName}, #{cinemaId}, #{role}, 1)
+    </insert>
+
+    <update id="updateStatus">
+        UPDATE t_admin SET status = #{status} WHERE id = #{id}
+    </update>
+
+    <update id="updatePassword">
+        UPDATE t_admin SET password = #{password} WHERE id = #{id}
+    </update>
+
 </mapper>

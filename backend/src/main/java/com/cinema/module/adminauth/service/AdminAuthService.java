@@ -40,6 +40,51 @@ public class AdminAuthService {
         return new AdminLoginVO(token, vo);
     }
 
+    /* ---------------- 管理员账号管理 ---------------- */
+
+    public java.util.List<AdminVO> list() {
+        return adminMapper.selectList();
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public AdminVO create(com.cinema.module.adminauth.dto.AdminSaveDTO dto) {
+        if (adminMapper.countByUsername(dto.getUsername()) > 0) {
+            throw new BizException(ErrorCode.PARAM_INVALID, "该账号已存在");
+        }
+        if (dto.getRole() == 1 && dto.getCinemaId() == null) {
+            throw new BizException(ErrorCode.PARAM_INVALID, "影院管理员必须指定所属影院");
+        }
+
+        Admin admin = new Admin();
+        admin.setUsername(dto.getUsername());
+        admin.setPassword(passwordUtil.encode(dto.getPassword()));
+        admin.setRealName(dto.getRealName());
+        admin.setRole(dto.getRole());
+        admin.setCinemaId(dto.getRole() == 2 ? null : dto.getCinemaId());
+        admin.setStatus(1);
+        adminMapper.insert(admin);
+        return adminMapper.selectVOById(admin.getId());
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public void updateStatus(Long id, Integer status) {
+        if (status == null || (status != 0 && status != 1)) {
+            throw new BizException(ErrorCode.PARAM_INVALID, "管理员状态不正确");
+        }
+        if (adminMapper.selectVOById(id) == null) {
+            throw new BizException(ErrorCode.ADMIN_LOGIN_FAILED, "管理员不存在");
+        }
+        adminMapper.updateStatus(id, status);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public void resetPassword(Long id, String password) {
+        if (adminMapper.selectVOById(id) == null) {
+            throw new BizException(ErrorCode.ADMIN_LOGIN_FAILED, "管理员不存在");
+        }
+        adminMapper.updatePassword(id, passwordUtil.encode(password));
+    }
+
     public AdminVO currentAdmin(Long adminId) {
         AdminVO vo = adminMapper.selectVOById(adminId);
         if (vo == null) {

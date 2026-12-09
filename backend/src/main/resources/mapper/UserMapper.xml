@@ -60,4 +60,43 @@
         SELECT COUNT(*) FROM t_user WHERE phone = #{phone}
     </select>
 
+    <select id="selectAdminPage" resultType="com.cinema.module.user.vo.AdminUserVO">
+        SELECT u.id,
+               u.user_no       AS userNo,
+               u.phone,
+               u.nickname,
+               l.level_name    AS levelName,
+               u.points,
+               u.total_consume AS totalConsume,
+               u.status,
+               u.created_at    AS createdAt
+        FROM t_user u
+                 LEFT JOIN t_member_level l ON l.id = u.member_level_id
+        <where>
+            <if test="keyword != null and keyword != ''">
+                AND (u.phone LIKE CONCAT('%', #{keyword}, '%')
+                     OR u.nickname LIKE CONCAT('%', #{keyword}, '%')
+                     OR u.user_no LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+        </where>
+        ORDER BY u.id DESC
+        LIMIT #{offset}, #{size}
+    </select>
+
+    <select id="countAdmin" resultType="long">
+        SELECT COUNT(*)
+        FROM t_user u
+        <where>
+            <if test="keyword != null and keyword != ''">
+                AND (u.phone LIKE CONCAT('%', #{keyword}, '%')
+                     OR u.nickname LIKE CONCAT('%', #{keyword}, '%')
+                     OR u.user_no LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+        </where>
+    </select>
+
+    <update id="updateStatus">
+        UPDATE t_user SET status = #{status} WHERE id = #{id}
+    </update>
+
 </mapper>

@@ -2,13 +2,18 @@ package com.cinema.module.stats.controller;
 
 import com.cinema.common.result.R;
 import com.cinema.module.stats.service.StatsService;
+import com.cinema.module.stats.vo.DailyBoxOfficeVO;
+import com.cinema.module.stats.vo.MovieBoxOfficeVO;
 import com.cinema.module.stats.vo.StatsOverviewVO;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+
+import java.util.List;
 
 @Tag(name = "管理端-统计", description = "经营数据")
 @RestController
@@ -22,5 +27,17 @@ public class AdminStatsController {
     @GetMapping("/overview")
     public R<StatsOverviewVO> overview() {
         return R.ok(statsService.overview());
+    }
+
+    @Operation(summary = "每日票房趋势（E-09）")
+    @GetMapping("/box-office")
+    public R<List<DailyBoxOfficeVO>> boxOffice(@RequestParam(required = false) Integer days) {
+        return R.ok(statsService.dailyBoxOffice(days));
+    }
+
+    @Operation(summary = "影片票房排行")
+    @GetMapping("/movies")
+    public R<List<MovieBoxOfficeVO>> movies(@RequestParam(required = false) Integer days) {
+        return R.ok(statsService.movieBoxOffice(days));
     }
 }

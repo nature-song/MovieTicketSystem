@@ -121,6 +121,30 @@ const router = createRouter({
           component: () => import('@/views/admin/AdminLogView.vue'),
           meta: { title: '操作日志' },
         },
+        {
+          path: 'stats',
+          name: 'adminStats',
+          component: () => import('@/views/admin/AdminStatsView.vue'),
+          meta: { title: '数据统计' },
+        },
+        {
+          path: 'users',
+          name: 'adminUsers',
+          component: () => import('@/views/admin/AdminUserView.vue'),
+          meta: { title: '用户管理' },
+        },
+        {
+          path: 'comments',
+          name: 'adminComments',
+          component: () => import('@/views/admin/AdminCommentView.vue'),
+          meta: { title: '评论管理' },
+        },
+        {
+          path: 'accounts',
+          name: 'adminAccounts',
+          component: () => import('@/views/admin/AdminAccountView.vue'),
+          meta: { title: '管理员账号' },
+        },
       ],
     },
 

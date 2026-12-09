@@ -18,4 +18,34 @@
         </where>
     </select>
 
+    <select id="selectDailyBoxOffice" resultType="com.cinema.module.stats.vo.DailyBoxOfficeVO">
+        SELECT show_date     AS showDate,
+               SUM(order_count)  AS orderCount,
+               SUM(ticket_count) AS ticketCount,
+               SUM(box_office)   AS boxOffice
+        FROM v_box_office_daily
+        WHERE show_date &gt;= DATE_SUB(CURDATE(), INTERVAL #{days} DAY)
+        <if test="cinemaId != null">
+            AND cinema_id = #{cinemaId}
+        </if>
+        GROUP BY show_date
+        ORDER BY show_date
+    </select>
+
+    <select id="selectMovieBoxOffice" resultType="com.cinema.module.stats.vo.MovieBoxOfficeVO">
+        SELECT movie_id         AS movieId,
+               movie_title      AS movieTitle,
+               SUM(order_count)  AS orderCount,
+               SUM(ticket_count) AS ticketCount,
+               SUM(box_office)   AS boxOffice
+        FROM v_box_office_daily
+        WHERE show_date &gt;= DATE_SUB(CURDATE(), INTERVAL #{days} DAY)
+        <if test="cinemaId != null">
+            AND cinema_id = #{cinemaId}
+        </if>
+        GROUP BY movie_id, movie_title
+        ORDER BY boxOffice DESC
+        LIMIT 10
+    </select>
+
 </mapper>
