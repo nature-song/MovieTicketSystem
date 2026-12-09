@@ -11,6 +11,7 @@ export default {
     login: '登录',
     register: '注册',
     language: '语言',
+    admin: '管理后台',
   },
   common: {
     back: '返回',
@@ -63,6 +64,7 @@ export default {
     showing: '正在热映',
     upcoming: '即将上映',
     searchPlaceholder: '搜索片名',
+    bookNow: '立即购票',
     empty: '没有找到相关影片',
     releaseOn: '{date} 上映',
   },

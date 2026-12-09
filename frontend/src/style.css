@@ -1,7 +1,7 @@
 @import 'tailwindcss';
 
 @theme {
-  /* 品牌色，与 Naive UI 主题保持一致 */
+  /* 品牌色（管理端与表单控件沿用） */
   --color-brand-50: #eef2ff;
   --color-brand-100: #e0e7ff;
   --color-brand-200: #c7d2fe;
@@ -12,6 +12,21 @@
   --color-brand-700: #4338ca;
   --color-brand-800: #3730a3;
   --color-brand-900: #312e81;
+
+  /* 观众端强调色，取自猫眼电影的橙红 */
+  --color-accent-50: #fff3ed;
+  --color-accent-100: #ffe3d3;
+  --color-accent-200: #ffc4a8;
+  --color-accent-300: #ff9c74;
+  --color-accent-400: #ff7a45;
+  --color-accent-500: #ff5f16;
+  --color-accent-600: #f04e00;
+  --color-accent-700: #c73d00;
+
+  /* 深色主视觉 */
+  --color-ink-800: #202228;
+  --color-ink-900: #17181c;
+  --color-ink-950: #0e0f12;
 
   --font-sans: 'HarmonyOS Sans SC', 'PingFang SC', 'Microsoft YaHei',
     system-ui, -apple-system, 'Segoe UI', sans-serif;
@@ -27,5 +42,41 @@ body {
   margin: 0;
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
-  background-color: #f8fafc;
+  background-color: #f5f6f8;
+}
+
+/* 横向滚动条隐藏，用于日期/影院等横向列表 */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* 海报占位：无海报时用渐变色块 + 片名首字，避免出现空白 */
+.poster-fallback {
+  background-image: linear-gradient(150deg, #2b2f38 0%, #3a4150 45%, #23262c 100%);
+}
+.poster-fallback-1 {
+  background-image: linear-gradient(150deg, #3b2b4a 0%, #57406b 45%, #241a2e 100%);
+}
+.poster-fallback-2 {
+  background-image: linear-gradient(150deg, #12303c 0%, #1d4c5f 45%, #0d222b 100%);
+}
+.poster-fallback-3 {
+  background-image: linear-gradient(150deg, #40301f 0%, #6a4d2c 45%, #2a1f14 100%);
+}
+.poster-fallback-4 {
+  background-image: linear-gradient(150deg, #2f3626 0%, #4c583c 45%, #1d2218 100%);
+}
+.poster-fallback-5 {
+  background-image: linear-gradient(150deg, #3a2530 0%, #5d3a4b 45%, #24161e 100%);
+}
+
+/* 主视觉区域的柔光 */
+.hero-glow {
+  background:
+    radial-gradient(900px 420px at 78% 38%, rgba(255, 95, 22, 0.22), transparent 62%),
+    radial-gradient(700px 360px at 12% 90%, rgba(99, 102, 241, 0.16), transparent 60%);
 }

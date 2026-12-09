@@ -43,20 +43,46 @@ function toggleLocale() {
 </script>
 
 <template>
-  <header class="sticky top-0 z-20 border-b border-slate-200 bg-white/90 backdrop-blur">
-    <div class="mx-auto flex h-14 max-w-5xl items-center justify-between px-6">
-      <RouterLink to="/" class="flex items-center gap-2.5">
+  <header class="sticky top-0 z-30 bg-ink-900/95 backdrop-blur">
+    <div class="mx-auto flex h-16 max-w-6xl items-center gap-6 px-6">
+      <!-- 品牌 -->
+      <RouterLink to="/" class="flex shrink-0 items-center gap-2.5">
         <span
-          class="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-600 text-sm font-semibold text-white"
+          class="flex h-9 w-9 items-center justify-center rounded-lg bg-accent-500 text-base font-bold text-white shadow-[0_2px_10px_rgba(255,95,22,0.45)]"
         >
           影
         </span>
-        <span class="text-sm font-semibold text-slate-900">{{ t('app.name') }}</span>
+        <span class="text-[15px] font-semibold tracking-wide text-white">{{ t('app.name') }}</span>
       </RouterLink>
 
-      <div class="flex items-center gap-2">
+      <!-- 城市 -->
+      <div class="hidden items-center gap-1 text-sm text-white/60 sm:flex">
+        <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 21s7-5.6 7-11a7 7 0 1 0-14 0c0 5.4 7 11 7 11Z" />
+          <circle cx="12" cy="10" r="2.6" />
+        </svg>
+        <span class="text-white/85">杭州</span>
+      </div>
+
+      <!-- 主导航 -->
+      <nav class="hidden items-center gap-5 text-sm md:flex">
+        <RouterLink to="/" class="text-white/90 transition hover:text-accent-400">
+          {{ t('nav.movies') }}
+        </RouterLink>
+        <RouterLink
+          v-if="store.user"
+          to="/orders"
+          class="text-white/60 transition hover:text-accent-400"
+        >
+          {{ t('nav.myOrders') }}
+        </RouterLink>
+      </nav>
+
+      <div class="flex-1"></div>
+
+      <div class="flex items-center gap-3">
         <button
-          class="rounded-lg px-2 py-1 text-xs text-slate-500 transition hover:bg-slate-100 hover:text-slate-900"
+          class="rounded-md px-2 py-1 text-xs text-white/50 transition hover:bg-white/10 hover:text-white"
           :title="t('nav.language')"
           @click="toggleLocale"
         >
@@ -65,27 +91,29 @@ function toggleLocale() {
 
         <nav v-if="store.user" class="flex items-center gap-1">
           <n-dropdown trigger="click" :options="menuOptions" @select="handleSelect">
-            <button class="flex items-center gap-2 rounded-full py-1 pl-1 pr-3 hover:bg-slate-100">
+            <button
+              class="flex items-center gap-2 rounded-full py-1 pl-1 pr-3 transition hover:bg-white/10"
+            >
               <n-avatar
                 round
                 :size="28"
                 :src="store.user.avatar ?? undefined"
-                class="bg-brand-100 text-brand-700"
+                class="bg-accent-500/20 text-accent-400"
               >
                 {{ store.user.nickname.slice(0, 1) }}
               </n-avatar>
-              <span class="text-sm text-slate-700">{{ store.user.nickname }}</span>
+              <span class="text-sm text-white/85">{{ store.user.nickname }}</span>
             </button>
           </n-dropdown>
         </nav>
 
         <nav v-else class="flex items-center gap-3">
-          <RouterLink to="/login" class="text-sm text-slate-600 hover:text-slate-900">
+          <RouterLink to="/login" class="text-sm text-white/70 transition hover:text-white">
             {{ t('nav.login') }}
           </RouterLink>
           <RouterLink
             to="/register"
-            class="rounded-lg bg-brand-600 px-3.5 py-1.5 text-sm text-white transition hover:bg-brand-700"
+            class="rounded-full bg-accent-500 px-4 py-1.5 text-sm font-medium text-white transition hover:bg-accent-600"
           >
             {{ t('nav.register') }}
           </RouterLink>

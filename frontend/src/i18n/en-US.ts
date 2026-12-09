@@ -11,6 +11,7 @@ export default {
     login: 'Sign in',
     register: 'Sign up',
     language: 'Language',
+    admin: 'Admin',
   },
   common: {
     back: 'Back',
@@ -63,6 +64,7 @@ export default {
     showing: 'Now Showing',
     upcoming: 'Coming Soon',
     searchPlaceholder: 'Search by title',
+    bookNow: 'Book now',
     empty: 'No movies found',
     releaseOn: 'Releases {date}',
   },

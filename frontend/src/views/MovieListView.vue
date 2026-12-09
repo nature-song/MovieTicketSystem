@@ -20,6 +20,18 @@ const keyword = ref('')
 const movies = ref<MovieVO[]>([])
 const loading = ref(true)
 
+/** 主视觉推荐：优先有海报、评分高的影片 */
+const featured = computed<MovieVO | null>(() => {
+  if (movies.value.length === 0) {
+    return null
+  }
+  const withPoster = movies.value.filter((m) => m.poster)
+  const pool = withPoster.length > 0 ? withPoster : movies.value
+  return [...pool].sort((a, b) => (b.avgScore ?? 0) - (a.avgScore ?? 0))[0]
+})
+
+const fallbackClass = (m: MovieVO) => `poster-fallback-${m.id % 6}`
+
 async function load() {
   loading.value = true
   try {
@@ -45,23 +57,99 @@ watch(keyword, () => {
   window.clearTimeout(timer)
   timer = window.setTimeout(load, 300)
 })
+
+function scoreText(v: number | null) {
+  return v && v > 0 ? v.toFixed(1) : ''
+}
 </script>
 
 <template>
-  <div class="min-h-screen bg-slate-50">
+  <div class="min-h-screen bg-[#f5f6f8]">
     <AppHeader />
 
-    <main class="mx-auto max-w-5xl px-6 py-8">
+    <!-- 主视觉 -->
+    <section class="relative overflow-hidden bg-ink-900 text-white">
+      <div class="hero-glow absolute inset-0"></div>
+      <div class="relative mx-auto max-w-6xl px-6 py-12">
+        <div v-if="featured" class="flex flex-col items-start gap-10 lg:flex-row lg:items-center">
+          <div class="max-w-xl flex-1">
+            <span
+              class="inline-flex items-center gap-1.5 rounded-full bg-accent-500/15 px-3 py-1 text-xs font-medium text-accent-400"
+            >
+              <span class="h-1.5 w-1.5 rounded-full bg-accent-500"></span>
+              {{ t('movies.showing') }}
+            </span>
+
+            <h1 class="mt-4 text-4xl font-bold tracking-tight lg:text-5xl">
+              {{ featured.title }}
+            </h1>
+
+            <div class="mt-4 flex items-center gap-4 text-sm text-white/70">
+              <span v-if="featured.avgScore > 0" class="flex items-baseline gap-1.5">
+                <span class="text-2xl font-semibold text-accent-400">
+                  {{ scoreText(featured.avgScore) }}
+                </span>
+                <span class="text-white/40">/ 5.0</span>
+              </span>
+              <span v-else class="text-white/40">{{ t('movies.noScore') }}</span>
+              <span class="h-3 w-px bg-white/20"></span>
+              <span>{{ featured.genre }}</span>
+              <span class="h-3 w-px bg-white/20"></span>
+              <span>{{ featured.duration }} {{ t('common.minutes') }}</span>
+            </div>
+
+            <p class="mt-5 line-clamp-2 max-w-lg text-sm leading-relaxed text-white/55">
+              {{ featured.intro }}
+            </p>
+
+            <div class="mt-7 flex items-center gap-3">
+              <RouterLink
+                :to="`/movies/${featured.id}`"
+                class="inline-flex items-center gap-2 rounded-full bg-accent-500 px-7 py-3 text-sm font-semibold text-white shadow-[0_6px_20px_rgba(255,95,22,0.35)] transition hover:bg-accent-600"
+              >
+                {{ t('movies.bookNow') }}
+                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <path d="M5 12h14M13 6l6 6-6 6" />
+                </svg>
+              </RouterLink>
+              <span class="text-xs text-white/40">{{ featured.releaseDate }} 上映</span>
+            </div>
+          </div>
+
+          <div class="relative shrink-0">
+            <img
+              v-if="featured.poster"
+              :src="featured.poster"
+              :alt="featured.title"
+              class="h-[330px] w-[220px] rounded-2xl object-cover shadow-[0_20px_60px_rgba(0,0,0,0.55)] ring-1 ring-white/10"
+            />
+            <div
+              v-else
+              class="poster-fallback flex h-[330px] w-[220px] items-center justify-center rounded-2xl text-6xl font-bold text-white/25 shadow-[0_20px_60px_rgba(0,0,0,0.55)] ring-1 ring-white/10"
+            >
+              {{ featured.title.slice(0, 1) }}
+            </div>
+          </div>
+        </div>
+
+        <div v-else class="py-16 text-center text-sm text-white/40">
+          {{ t('common.loading') }}
+        </div>
+      </div>
+    </section>
+
+    <!-- 影片列表 -->
+    <main class="mx-auto max-w-6xl px-6 py-10">
       <div class="flex flex-wrap items-center justify-between gap-4">
-        <div class="flex items-center gap-1">
+        <div class="flex items-center gap-2">
           <button
             v-for="tab in tabs"
             :key="tab.key"
-            class="rounded-lg px-3 py-1.5 text-sm transition"
+            class="rounded-full px-5 py-2 text-sm transition"
             :class="
               activeTab === tab.key
-                ? 'bg-slate-900 font-medium text-white'
-                : 'text-slate-600 hover:bg-slate-200/70'
+                ? 'bg-ink-900 font-medium text-white'
+                : 'bg-white text-slate-600 hover:bg-slate-100'
             "
             @click="activeTab = tab.key"
           >
@@ -69,66 +157,98 @@ watch(keyword, () => {
           </button>
         </div>
 
-        <n-input
-          v-model:value="keyword"
-          :placeholder="t('movies.searchPlaceholder')"
-          clearable
-          size="medium"
-          class="w-full sm:w-56"
-        />
+        <div class="w-full sm:w-64">
+          <n-input
+            v-model:value="keyword"
+            :placeholder="t('movies.searchPlaceholder')"
+            clearable
+            round
+          />
+        </div>
       </div>
 
-      <div v-if="loading" class="mt-8 grid gap-5 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
-        <div v-for="i in 4" :key="i">
-          <n-skeleton height="240px" :sharp="false" />
+      <div v-if="loading" class="mt-8 grid grid-cols-2 gap-6 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+        <div v-for="i in 5" :key="i">
+          <n-skeleton height="300px" :sharp="false" />
           <n-skeleton text class="mt-3" />
         </div>
       </div>
 
-      <div v-else-if="movies.length === 0" class="mt-20 text-center text-sm text-slate-400">
+      <div v-else-if="movies.length === 0" class="mt-24 text-center text-sm text-slate-400">
         {{ t('movies.empty') }}
       </div>
 
-      <div v-else class="mt-8 grid gap-5 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
-        <RouterLink
-          v-for="m in movies"
-          :key="m.id"
-          :to="`/movies/${m.id}`"
-          class="group overflow-hidden rounded-xl border border-slate-200 bg-white transition hover:-translate-y-0.5 hover:shadow-md"
-        >
-          <div class="relative aspect-[2/3] bg-slate-100">
+      <div v-else class="mt-8 grid grid-cols-2 gap-6 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+        <RouterLink v-for="m in movies" :key="m.id" :to="`/movies/${m.id}`" class="group block">
+          <div
+            class="relative aspect-[2/3] overflow-hidden rounded-xl bg-slate-200 shadow-sm ring-1 ring-black/5 transition duration-300 group-hover:-translate-y-1 group-hover:shadow-xl"
+          >
             <img
               v-if="m.poster"
               :src="m.poster"
               :alt="m.title"
               class="h-full w-full object-cover"
+              loading="lazy"
             />
             <div
               v-else
-              class="flex h-full items-center justify-center text-5xl font-semibold text-slate-300"
+              class="flex h-full w-full items-center justify-center"
+              :class="fallbackClass(m)"
             >
-              {{ m.title.slice(0, 1) }}
+              <span class="px-4 text-center text-lg font-semibold leading-snug text-white/70">
+                {{ m.title }}
+              </span>
             </div>
+
+            <div
+              class="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/75 to-transparent"
+            ></div>
 
             <span
               v-if="m.avgScore > 0"
-              class="absolute right-2 top-2 rounded bg-black/60 px-1.5 py-0.5 text-xs font-medium text-white"
+              class="absolute bottom-2.5 left-2.5 text-lg font-bold text-accent-400"
             >
-              {{ m.avgScore.toFixed(1) }}
+              {{ scoreText(m.avgScore) }}
             </span>
+            <span
+              v-else-if="activeTab === 'upcoming'"
+              class="absolute bottom-2.5 left-2.5 rounded bg-white/15 px-1.5 py-0.5 text-[11px] text-white/85 backdrop-blur"
+            >
+              {{ m.releaseDate }}
+            </span>
+
+            <div
+              class="absolute inset-0 flex items-center justify-center bg-black/45 opacity-0 transition duration-300 group-hover:opacity-100"
+            >
+              <span
+                class="rounded-full bg-accent-500 px-6 py-2 text-sm font-medium text-white shadow-lg"
+              >
+                {{ activeTab === 'showing' ? t('movies.bookNow') : t('movies.upcoming') }}
+              </span>
+            </div>
           </div>
 
-          <div class="px-3 py-2.5">
-            <p class="truncate text-sm font-medium text-slate-900">{{ m.title }}</p>
-            <p class="mt-1 truncate text-xs text-slate-500">
-              {{ m.genre }} · {{ m.duration }} {{ t('common.minutes') }}
-            </p>
-            <p v-if="activeTab === 'upcoming'" class="mt-0.5 text-xs text-brand-600">
-              {{ t('movies.releaseOn', { date: m.releaseDate }) }}
-            </p>
-          </div>
+          <h3
+            class="mt-3 truncate text-[15px] font-medium text-slate-900 transition group-hover:text-accent-600"
+          >
+            {{ m.title }}
+          </h3>
+          <p class="mt-1 truncate text-xs text-slate-500">
+            {{ m.genre }} · {{ m.duration }} {{ t('common.minutes') }}
+          </p>
         </RouterLink>
       </div>
     </main>
+
+    <!-- 页脚 -->
+    <footer class="mt-8 border-t border-slate-200 bg-white">
+      <div class="mx-auto flex max-w-6xl flex-col gap-2 px-6 py-8 text-xs text-slate-400 sm:flex-row sm:items-center sm:justify-between">
+        <p class="text-slate-500">{{ t('app.name') }} · {{ t('app.tagline') }}</p>
+        <div class="flex items-center gap-4">
+          <RouterLink to="/orders" class="transition hover:text-slate-600">{{ t('nav.myOrders') }}</RouterLink>
+          <RouterLink to="/admin/login" class="transition hover:text-slate-600">{{ t('nav.admin') }}</RouterLink>
+        </div>
+      </div>
+    </footer>
   </div>
 </template>

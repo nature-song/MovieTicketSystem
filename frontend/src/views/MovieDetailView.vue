@@ -2,7 +2,6 @@
 import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RouterLink, useRoute } from 'vue-router'
-import { NSkeleton } from 'naive-ui'
 
 import { getMovie } from '@/api/movie'
 import { listSchedules } from '@/api/schedule'
@@ -124,128 +123,152 @@ function timeText(tm: string) {
 </script>
 
 <template>
-  <div class="min-h-screen bg-slate-50">
+  <div class="min-h-screen bg-[#f5f6f8]">
     <AppHeader />
 
-    <main class="mx-auto max-w-4xl px-6 py-8">
-      <RouterLink to="/" class="text-sm text-slate-500 hover:text-slate-900">
-        ← {{ t('common.back') }}
-      </RouterLink>
+    <!-- 影片主视觉 -->
+    <section class="relative overflow-hidden bg-ink-900 text-white">
+      <div class="hero-glow absolute inset-0"></div>
+      <div class="relative mx-auto max-w-5xl px-6 py-8">
+        <RouterLink to="/" class="text-xs text-white/50 transition hover:text-white">
+          ← {{ t('common.back') }}
+        </RouterLink>
 
-      <div v-if="loading" class="mt-8 flex gap-8">
-        <n-skeleton height="300px" width="200px" :sharp="false" />
-        <div class="flex-1 space-y-3">
-          <n-skeleton text width="40%" />
-          <n-skeleton text width="60%" />
-          <n-skeleton text :repeat="3" />
+        <div v-if="loading" class="mt-6 flex gap-8">
+          <div class="h-[300px] w-[200px] shrink-0 animate-pulse rounded-xl bg-white/10"></div>
+          <div class="flex-1 space-y-3 pt-2">
+            <div class="h-8 w-2/5 animate-pulse rounded bg-white/10"></div>
+            <div class="h-4 w-1/3 animate-pulse rounded bg-white/10"></div>
+            <div class="h-4 w-3/5 animate-pulse rounded bg-white/10"></div>
+          </div>
         </div>
-      </div>
 
-      <div v-else-if="!movie" class="mt-20 text-center text-sm text-slate-400">
-        {{ t('movieDetail.notFound') }}
-      </div>
+        <div v-else-if="!movie" class="py-24 text-center text-sm text-white/40">
+          {{ t('movieDetail.notFound') }}
+        </div>
 
-      <template v-else>
-        <div class="mt-6 flex flex-col gap-8 sm:flex-row">
-          <div class="w-full max-w-[180px] shrink-0 overflow-hidden rounded-xl bg-slate-100">
+        <div v-else class="mt-6 flex flex-col gap-8 sm:flex-row">
+          <div
+            class="w-[180px] shrink-0 overflow-hidden rounded-xl bg-white/5 shadow-[0_16px_40px_rgba(0,0,0,0.5)] ring-1 ring-white/10"
+          >
             <img
               v-if="movie.poster"
               :src="movie.poster"
               :alt="movie.title"
-              class="h-full w-full object-cover"
+              class="aspect-[2/3] w-full object-cover"
             />
             <div
               v-else
-              class="flex aspect-[2/3] items-center justify-center text-5xl font-semibold text-slate-300"
+              class="poster-fallback flex aspect-[2/3] items-center justify-center text-5xl font-semibold text-white/25"
             >
               {{ movie.title.slice(0, 1) }}
             </div>
           </div>
 
           <div class="min-w-0 flex-1">
-            <h1 class="text-2xl font-semibold text-slate-900">{{ movie.title }}</h1>
-            <p class="mt-2 text-sm text-slate-500">
-              {{ movie.genre }} · {{ movie.duration }} {{ t('common.minutes') }}
-              <span v-if="movie.releaseDate"> · {{ movie.releaseDate }}</span>
-            </p>
+            <h1 class="text-3xl font-bold tracking-tight">{{ movie.title }}</h1>
 
-            <dl class="mt-5 grid grid-cols-[80px_1fr] gap-x-4 gap-y-1.5 text-sm">
-              <dt class="text-slate-400">{{ t('movieDetail.director') }}</dt>
-              <dd class="text-slate-700">{{ movie.director || '-' }}</dd>
-              <dt class="text-slate-400">{{ t('movieDetail.cast') }}</dt>
-              <dd class="text-slate-700">{{ movie.actors || '-' }}</dd>
-              <dt class="text-slate-400">{{ t('movieDetail.score') }}</dt>
-              <dd class="text-slate-700">
-                {{ movie.avgScore > 0 ? movie.avgScore.toFixed(1) : t('movieDetail.noScore') }}
-              </dd>
+            <div class="mt-3 flex flex-wrap items-center gap-4 text-sm text-white/60">
+              <span v-if="movie.avgScore > 0" class="flex items-baseline gap-1.5">
+                <span class="text-2xl font-semibold text-accent-400">
+                  {{ movie.avgScore.toFixed(1) }}
+                </span>
+                <span class="text-white/35">/ 5.0</span>
+              </span>
+              <span v-else class="text-white/35">{{ t('movieDetail.noScore') }}</span>
+              <span class="h-3 w-px bg-white/20"></span>
+              <span>{{ movie.genre }}</span>
+              <span class="h-3 w-px bg-white/20"></span>
+              <span>{{ movie.duration }} {{ t('common.minutes') }}</span>
+              <span v-if="movie.releaseDate" class="h-3 w-px bg-white/20"></span>
+              <span v-if="movie.releaseDate">{{ movie.releaseDate }}</span>
+            </div>
+
+            <dl class="mt-4 grid grid-cols-[64px_1fr] gap-x-4 gap-y-1.5 text-sm">
+              <dt class="text-white/40">{{ t('movieDetail.director') }}</dt>
+              <dd class="text-white/80">{{ movie.director || '-' }}</dd>
+              <dt class="text-white/40">{{ t('movieDetail.cast') }}</dt>
+              <dd class="text-white/80">{{ movie.actors || '-' }}</dd>
             </dl>
 
-            <p v-if="movie.intro" class="mt-4 text-sm leading-relaxed text-slate-600">
+            <p v-if="movie.intro" class="mt-4 max-w-xl text-sm leading-relaxed text-white/55">
               {{ movie.intro }}
             </p>
           </div>
         </div>
+      </div>
+    </section>
 
-        <section class="mt-10 border-t border-slate-200 pt-8">
-          <h2 class="text-base font-semibold text-slate-900">{{ t('movieDetail.selectSchedule') }}</h2>
+    <main class="mx-auto max-w-5xl px-6 py-8">
+      <section class="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-black/5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <h2 class="text-base font-semibold text-slate-900">
+            {{ t('movieDetail.selectSchedule') }}
+          </h2>
+          <span class="text-xs text-slate-400">选择日期与场次，进入选座</span>
+        </div>
 
-          <div class="mt-4 flex gap-2 overflow-x-auto pb-1">
-            <button
-              v-for="d in dates"
-              :key="d.key"
-              class="flex shrink-0 flex-col items-center rounded-lg border px-3.5 py-2 transition"
-              :class="
-                activeDate === d.key
-                  ? 'border-brand-600 bg-brand-50 text-brand-700'
-                  : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300'
-              "
-              @click="activeDate = d.key"
-            >
-              <span class="text-xs">{{ d.label }}</span>
-              <span class="mt-0.5 text-sm font-medium">{{ d.day }}</span>
-            </button>
-          </div>
+        <!-- 日期 -->
+        <div class="no-scrollbar mt-4 flex gap-2 overflow-x-auto pb-1">
+          <button
+            v-for="d in dates"
+            :key="d.key"
+            class="flex shrink-0 flex-col items-center rounded-xl px-4 py-2 transition"
+            :class="
+              activeDate === d.key
+                ? 'bg-accent-500 text-white shadow-[0_4px_14px_rgba(255,95,22,0.3)]'
+                : 'bg-slate-50 text-slate-600 hover:bg-slate-100'
+            "
+            @click="activeDate = d.key"
+          >
+            <span class="text-xs opacity-80">{{ d.label }}</span>
+            <span class="mt-0.5 text-sm font-semibold">{{ d.day }}</span>
+          </button>
+        </div>
 
-          <div v-if="scheduleLoading" class="mt-6 text-sm text-slate-400">
-            {{ t('common.loading') }}
-          </div>
+        <div v-if="scheduleLoading" class="mt-8 text-sm text-slate-400">
+          {{ t('common.loading') }}
+        </div>
 
-          <div v-else-if="groups.length === 0" class="mt-10 text-center text-sm text-slate-400">
-            {{ t('movieDetail.noSchedule') }}
-          </div>
+        <div v-else-if="groups.length === 0" class="mt-14 text-center text-sm text-slate-400">
+          {{ t('movieDetail.noSchedule') }}
+        </div>
 
-          <div v-else class="mt-6 space-y-6">
-            <div v-for="g in groups" :key="g.name">
-              <div class="flex items-baseline gap-2">
-                <h3 class="text-sm font-medium text-slate-900">{{ g.name }}</h3>
-                <span class="truncate text-xs text-slate-400">{{ g.address }}</span>
-              </div>
+        <div v-else class="mt-6 space-y-7">
+          <div v-for="g in groups" :key="g.name">
+            <div class="flex items-baseline gap-2">
+              <h3 class="text-sm font-semibold text-slate-900">{{ g.name }}</h3>
+              <span class="truncate text-xs text-slate-400">{{ g.address }}</span>
+            </div>
 
-              <div class="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-                <RouterLink
-                  v-for="s in g.items"
-                  :key="s.id"
-                  :to="`/schedules/${s.id}/seats`"
-                  class="flex items-center justify-between rounded-lg border border-slate-200 bg-white px-4 py-3 transition hover:border-brand-300 hover:shadow-sm"
-                >
-                  <div>
-                    <p class="text-base font-medium text-slate-900">{{ timeText(s.startTime) }}</p>
-                    <p class="mt-0.5 text-xs text-slate-500">
-                      {{ s.hallName }} · {{ SHOW_TYPE[s.showType] ?? '2D' }}
-                    </p>
-                  </div>
-                  <div class="text-right">
-                    <p class="text-sm text-slate-900">¥{{ s.basePrice }}</p>
-                    <p class="mt-0.5 text-xs text-slate-400">
-                      {{ t('movieDetail.remain', { n: s.availableSeats }) }}
-                    </p>
-                  </div>
-                </RouterLink>
-              </div>
+            <div class="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              <RouterLink
+                v-for="s in g.items"
+                :key="s.id"
+                :to="`/schedules/${s.id}/seats`"
+                class="group flex items-center justify-between rounded-xl border border-slate-200 bg-white px-4 py-3 transition hover:border-accent-300 hover:bg-accent-50/40 hover:shadow-sm"
+              >
+                <div>
+                  <p class="text-lg font-semibold text-slate-900">{{ timeText(s.startTime) }}</p>
+                  <p class="mt-0.5 text-xs text-slate-500">
+                    {{ s.hallName }} · {{ SHOW_TYPE[s.showType] ?? '2D' }}
+                  </p>
+                </div>
+                <div class="text-right">
+                  <p class="text-base font-semibold text-accent-600">¥{{ s.basePrice }}</p>
+                  <p class="mt-0.5 text-xs text-slate-400">
+                    {{ t('movieDetail.remain', { n: s.availableSeats }) }}
+                  </p>
+                </div>
+              </RouterLink>
             </div>
           </div>
-        </section>
-      </template>
+        </div>
+      </section>
+
+      <p class="mt-6 text-center text-xs text-slate-400">
+        {{ t('app.name') }} · {{ t('app.tagline') }}
+      </p>
     </main>
   </div>
 </template>

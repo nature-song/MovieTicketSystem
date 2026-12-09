@@ -3,7 +3,6 @@ import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import {
-  NButton,
   NForm,
   NFormItem,
   NInput,
@@ -80,17 +79,18 @@ async function handleRegister() {
 </script>
 
 <template>
-  <div class="relative flex min-h-screen items-center justify-center bg-slate-50 px-6 py-12">
+  <div class="relative flex min-h-screen items-center justify-center bg-ink-900 px-6 py-12">
+    <div class="hero-glow pointer-events-none absolute inset-0"></div>
     <button
-      class="absolute right-6 top-6 rounded-lg px-2 py-1 text-xs text-slate-500 transition hover:bg-slate-200/70 hover:text-slate-900"
+      class="absolute right-6 top-6 z-10 rounded-lg px-2 py-1 text-xs text-white/50 transition hover:bg-white/10 hover:text-white"
       @click="toggleLocale"
     >
       {{ locale === 'zh-CN' ? 'EN' : '中文' }}
     </button>
-    <div class="w-full max-w-[400px] rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
+    <div class="relative w-full max-w-[400px] rounded-2xl bg-white p-8 shadow-[0_24px_70px_rgba(0,0,0,0.45)]">
       <div class="mb-8 flex items-center gap-3">
         <div
-          class="flex h-10 w-10 items-center justify-center rounded-lg bg-brand-600 text-base font-semibold text-white"
+          class="flex h-10 w-10 items-center justify-center rounded-lg bg-accent-500 text-base font-semibold text-white"
         >
           影
         </div>
@@ -149,20 +149,18 @@ async function handleRegister() {
         </n-form-item>
       </n-form>
 
-      <n-button
-        type="primary"
-        size="large"
-        block
-        :loading="loading"
-        class="mt-1"
+      <button
+        type="button"
+        class="mt-1 flex h-11 w-full items-center justify-center rounded-lg bg-accent-500 text-sm font-semibold text-white transition hover:bg-accent-600 disabled:cursor-not-allowed disabled:opacity-60"
+        :disabled="loading"
         @click="handleRegister"
       >
-        {{ t('register.submit') }}
-      </n-button>
+        {{ loading ? t('common.loading') : t('register.submit') }}
+      </button>
 
       <p class="mt-6 text-center text-sm text-slate-500">
         {{ t('register.hasAccount') }}
-        <router-link to="/login" class="ml-1 text-brand-600 hover:underline">
+        <router-link to="/login" class="ml-1 text-accent-600 hover:underline">
           {{ t('register.goLogin') }}
         </router-link>
       </p>
