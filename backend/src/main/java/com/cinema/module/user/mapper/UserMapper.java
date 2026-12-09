@@ -30,4 +30,19 @@ public interface UserMapper {
 
     /** 统计手机号是否已存在 */
     int countByPhone(@Param("phone") String phone);
+
+    /* ---------------- 个人资料 ---------------- */
+
+    com.cinema.module.user.vo.UserProfileVO selectProfile(@Param("id") Long id);
+
+    int updateProfile(@Param("id") Long id,
+                      @Param("nickname") String nickname,
+                      @Param("avatar") String avatar,
+                      @Param("gender") Integer gender,
+                      @Param("birthday") java.time.LocalDate birthday,
+                      @Param("email") String email);
+
+    String selectPasswordById(@Param("id") Long id);
+
+    int updatePassword(@Param("id") Long id, @Param("password") String password);
 }

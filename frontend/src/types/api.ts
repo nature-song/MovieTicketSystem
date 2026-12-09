@@ -209,3 +209,20 @@ export const ORDER_STATUS: Record<number, string> = {
   4: '退款中',
   5: '已退款',
 }
+
+/** 个人资料，比 UserVO 多出性别、生日、邮箱与注册时间 */
+export interface UserProfileVO {
+  id: number
+  userNo: string
+  phone: string
+  nickname: string
+  avatar: string | null
+  gender: number
+  birthday: string | null
+  email: string | null
+  levelName: string | null
+  discountRate: number | null
+  points: number
+  totalConsume: number
+  createdAt: string
+}

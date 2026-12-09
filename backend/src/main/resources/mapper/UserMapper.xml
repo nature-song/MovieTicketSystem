@@ -99,4 +99,43 @@
         UPDATE t_user SET status = #{status} WHERE id = #{id}
     </update>
 
+    <!-- ================= 个人资料 ================= -->
+
+    <select id="selectProfile" resultType="com.cinema.module.user.vo.UserProfileVO">
+        SELECT u.id,
+               u.user_no       AS userNo,
+               u.phone,
+               u.nickname,
+               u.avatar,
+               u.gender,
+               u.birthday,
+               u.email,
+               l.level_name    AS levelName,
+               l.discount_rate AS discountRate,
+               u.points,
+               u.total_consume AS totalConsume,
+               u.created_at    AS createdAt
+        FROM t_user u
+                 LEFT JOIN t_member_level l ON l.id = u.member_level_id
+        WHERE u.id = #{id}
+    </select>
+
+    <update id="updateProfile">
+        UPDATE t_user
+        SET nickname = #{nickname},
+            avatar   = #{avatar},
+            gender   = #{gender},
+            birthday = #{birthday},
+            email    = #{email}
+        WHERE id = #{id}
+    </update>
+
+    <select id="selectPasswordById" resultType="string">
+        SELECT password FROM t_user WHERE id = #{id}
+    </select>
+
+    <update id="updatePassword">
+        UPDATE t_user SET password = #{password} WHERE id = #{id}
+    </update>
+
 </mapper>
