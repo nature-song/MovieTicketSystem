@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n'
 import { RouterLink } from 'vue-router'
 import { NInput, NSkeleton } from 'naive-ui'
 
+import { listPublicCinemas, type PublicCinema } from '@/api/cinema'
 import { listMovies, type MovieState } from '@/api/movie'
 import AppHeader from '@/components/AppHeader.vue'
 import type { MovieVO } from '@/types/api'
@@ -18,6 +19,7 @@ const tabs = computed<{ key: MovieState; label: string }[]>(() => [
 const activeTab = ref<MovieState>('showing')
 const keyword = ref('')
 const movies = ref<MovieVO[]>([])
+const cinemas = ref<PublicCinema[]>([])
 const loading = ref(true)
 
 /** 主视觉轮播：优先有海报、评分高的前四部 */
@@ -81,6 +83,11 @@ async function load() {
 onMounted(async () => {
   await load()
   restartHeroTimer()
+  try {
+    cinemas.value = await listPublicCinemas()
+  } catch {
+    cinemas.value = []
+  }
 })
 
 onBeforeUnmount(() => window.clearInterval(heroTimer))
@@ -307,6 +314,45 @@ function scoreText(v: number | null) {
         </RouterLink>
       </div>
     </main>
+
+    <!-- 领券横幅 -->
+    <section class="mx-auto max-w-6xl px-6">
+      <RouterLink
+        to="/coupons"
+        class="flex items-center justify-between rounded-2xl bg-gradient-to-r from-accent-500 to-accent-600 px-7 py-5 text-white shadow-[0_10px_30px_rgba(255,95,22,0.25)] transition hover:from-accent-600 hover:to-accent-700"
+      >
+        <div>
+          <p class="text-base font-semibold">领券中心 · 购票更划算</p>
+          <p class="mt-1 text-xs text-white/80">满减券、折扣券限量发放，下单时可直接抵扣</p>
+        </div>
+        <span class="rounded-full bg-white/20 px-5 py-2 text-sm font-medium backdrop-blur">
+          立即领取 →
+        </span>
+      </RouterLink>
+    </section>
+
+    <!-- 影院信息 -->
+    <section v-if="cinemas.length > 0" class="mx-auto mt-10 max-w-6xl px-6">
+      <div class="flex items-baseline justify-between">
+        <h2 class="text-base font-semibold text-slate-900">门店信息</h2>
+        <span class="text-xs text-slate-400">杭州 · {{ cinemas.length }} 家门店</span>
+      </div>
+
+      <div class="mt-4 grid gap-3 sm:grid-cols-3">
+        <div
+          v-for="cin in cinemas"
+          :key="cin.id"
+          class="rounded-xl border border-slate-200 bg-white px-5 py-4 transition hover:border-accent-200 hover:shadow-sm"
+        >
+          <p class="text-sm font-semibold text-slate-900">{{ cin.name }}</p>
+          <p class="mt-1.5 line-clamp-1 text-xs text-slate-500">{{ cin.address || '—' }}</p>
+          <div class="mt-3 flex items-center justify-between text-[11px] text-slate-400">
+            <span>营业 {{ (cin.openTime || '09:00').slice(0, 5) }} - {{ (cin.closeTime || '23:00').slice(0, 5) }}</span>
+            <span v-if="cin.phone">{{ cin.phone }}</span>
+          </div>
+        </div>
+      </div>
+    </section>
 
     <!-- 页脚 -->
     <footer class="mt-8 border-t border-slate-200 bg-white">

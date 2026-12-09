@@ -78,11 +78,7 @@ async function handleRegister() {
     <div class="hero-glow pointer-events-none absolute inset-0"></div>
     <div class="relative w-full max-w-[400px] rounded-2xl bg-white p-8 shadow-[0_24px_70px_rgba(0,0,0,0.45)]">
       <div class="mb-8 flex items-center gap-3">
-        <div
-          class="flex h-10 w-10 items-center justify-center rounded-lg bg-accent-500 text-base font-semibold text-white"
-        >
-          影
-        </div>
+        <img src="/logo.jpg" alt="欣欣影院" class="h-10 w-10 rounded-lg object-cover" />
         <div>
           <p class="text-sm font-semibold text-slate-900">{{ t('app.name') }}</p>
           <p class="text-xs text-slate-400">{{ t('app.tagline') }}</p>

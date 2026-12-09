@@ -134,6 +134,10 @@
         SELECT password FROM t_user WHERE id = #{id}
     </select>
 
+    <update id="updateAvatar">
+        UPDATE t_user SET avatar = #{avatar} WHERE id = #{id}
+    </update>
+
     <update id="updatePassword">
         UPDATE t_user SET password = #{password} WHERE id = #{id}
     </update>

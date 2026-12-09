@@ -45,11 +45,11 @@ async function handleSelect(key: string) {
     <div class="mx-auto flex h-16 max-w-6xl items-center gap-6 px-6">
       <!-- 品牌 -->
       <RouterLink to="/" class="flex shrink-0 items-center gap-2.5">
-        <span
-          class="flex h-9 w-9 items-center justify-center rounded-lg bg-accent-500 text-base font-bold text-white shadow-[0_2px_10px_rgba(255,95,22,0.45)]"
-        >
-          影
-        </span>
+        <img
+          src="/logo.jpg"
+          alt="欣欣影院"
+          class="h-9 w-9 rounded-lg object-cover shadow-[0_2px_10px_rgba(255,95,22,0.35)]"
+        />
         <span class="text-[15px] font-semibold tracking-wide text-white">{{ t('app.name') }}</span>
       </RouterLink>
 

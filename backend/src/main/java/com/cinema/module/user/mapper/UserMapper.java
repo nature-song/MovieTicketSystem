@@ -45,4 +45,6 @@ public interface UserMapper {
     String selectPasswordById(@Param("id") Long id);
 
     int updatePassword(@Param("id") Long id, @Param("password") String password);
+
+    int updateAvatar(@Param("id") Long id, @Param("avatar") String avatar);
 }

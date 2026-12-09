@@ -51,11 +51,7 @@ function handleLogout() {
     <!-- 侧边栏 -->
     <aside class="flex w-56 shrink-0 flex-col bg-slate-900">
       <div class="flex h-14 items-center gap-2.5 border-b border-white/10 px-5">
-        <span
-          class="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-600 text-sm font-semibold text-white"
-        >
-          影
-        </span>
+        <img src="/logo.jpg" alt="欣欣影院" class="h-8 w-8 rounded-lg object-cover" />
         <span class="text-sm font-semibold text-white">管理后台</span>
       </div>
 

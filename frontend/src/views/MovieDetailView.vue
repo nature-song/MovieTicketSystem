@@ -12,6 +12,7 @@ import {
   type MovieComment,
 } from '@/api/comment'
 import { getMovie } from '@/api/movie'
+import { listMovies } from '@/api/movie'
 import { listSchedules } from '@/api/schedule'
 import AppHeader from '@/components/AppHeader.vue'
 import { useUserStore } from '@/stores/user'
@@ -26,6 +27,7 @@ const movie = ref<MovieVO | null>(null)
 const loading = ref(true)
 
 const schedules = ref<ScheduleVO[]>([])
+const recommendations = ref<MovieVO[]>([])
 const scheduleLoading = ref(false)
 
 function toKey(d: Date) {
@@ -112,7 +114,7 @@ async function resolveInitialDate() {
 onMounted(async () => {
   try {
     movie.value = await getMovie(route.params.id as string)
-    await Promise.all([resolveInitialDate(), loadComments()])
+    await Promise.all([resolveInitialDate(), loadComments(), loadRecommendations()])
     await loadEligibility()
   } catch {
     movie.value = null
@@ -182,6 +184,15 @@ async function submitReview() {
 
 function formatDate(v: string) {
   return v.slice(0, 10)
+}
+
+async function loadRecommendations() {
+  try {
+    const data = await listMovies({ state: 'showing', page: 1, size: 8 })
+    recommendations.value = (data.records || []).filter((m) => m.id !== movie.value?.id).slice(0, 4)
+  } catch {
+    recommendations.value = []
+  }
 }
 
 function timeText(tm: string) {
@@ -330,6 +341,40 @@ function timeText(tm: string) {
               </RouterLink>
             </div>
           </div>
+        </div>
+      </section>
+
+      <!-- 同类型推荐 -->
+      <section v-if="recommendations.length > 0" class="mt-6 rounded-2xl bg-white p-6 shadow-sm ring-1 ring-black/5">
+        <h2 class="text-base font-semibold text-slate-900">正在热映</h2>
+        <div class="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-4">
+          <RouterLink
+            v-for="m in recommendations"
+            :key="m.id"
+            :to="`/movies/${m.id}`"
+            class="group block"
+          >
+            <div class="relative aspect-[2/3] overflow-hidden rounded-lg bg-slate-100 ring-1 ring-black/5">
+              <img
+                v-if="m.poster"
+                :src="m.poster"
+                :alt="m.title"
+                class="h-full w-full object-cover transition group-hover:scale-105"
+              />
+              <div v-else class="poster-fallback flex h-full w-full items-center justify-center text-white/60">
+                {{ m.title }}
+              </div>
+              <span
+                v-if="m.avgScore > 0"
+                class="absolute bottom-2 left-2 text-base font-bold text-accent-400"
+              >
+                {{ m.avgScore.toFixed(1) }}
+              </span>
+            </div>
+            <p class="mt-2 truncate text-sm font-medium text-slate-900 group-hover:text-accent-600">
+              {{ m.title }}
+            </p>
+          </RouterLink>
         </div>
       </section>
 

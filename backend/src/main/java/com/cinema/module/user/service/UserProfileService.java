@@ -2,6 +2,7 @@ package com.cinema.module.user.service;
 
 import com.cinema.common.constant.ErrorCode;
 import com.cinema.common.exception.BizException;
+import com.cinema.common.storage.FileStorageService;
 import com.cinema.common.util.PasswordUtil;
 import com.cinema.module.user.dto.PasswordChangeDTO;
 import com.cinema.module.user.dto.ProfileUpdateDTO;
@@ -27,6 +28,7 @@ public class UserProfileService {
 
     private final UserMapper userMapper;
     private final PasswordUtil passwordUtil;
+    private final FileStorageService fileStorageService;
 
     public UserProfileVO get(Long userId) {
         UserProfileVO vo = userMapper.selectProfile(userId);
@@ -54,6 +56,17 @@ public class UserProfileService {
         String nickname = dto.getNickname().trim();
 
         userMapper.updateProfile(userId, nickname, avatar, dto.getGender(), birthday, email);
+        return userMapper.selectProfile(userId);
+    }
+
+    /**
+     * 上传并更新头像。旧头像文件不删除，避免误删仍被缓存引用的图片。
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public UserProfileVO updateAvatar(Long userId, org.springframework.web.multipart.MultipartFile file) {
+        get(userId);
+        String url = fileStorageService.saveAvatar(file);
+        userMapper.updateAvatar(userId, url);
         return userMapper.selectProfile(userId);
     }
 

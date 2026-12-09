@@ -1,6 +1,6 @@
 export default {
   app: {
-    name: '星轶影城',
+    name: '欣欣影院',
     tagline: '在线选座购票',
   },
   nav: {

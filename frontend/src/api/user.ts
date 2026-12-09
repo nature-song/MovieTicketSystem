@@ -25,3 +25,14 @@ export function updateProfile(data: ProfileUpdatePayload) {
 export function changePassword(data: PasswordChangePayload) {
   return request<void>({ url: '/user/password', method: 'put', data })
 }
+
+export function uploadAvatar(file: File) {
+  const form = new FormData()
+  form.append('file', file)
+  return request<UserProfileVO>({
+    url: '/user/avatar',
+    method: 'post',
+    data: form,
+    headers: { 'Content-Type': 'multipart/form-data' },
+  })
+}

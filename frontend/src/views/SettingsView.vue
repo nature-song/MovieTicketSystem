@@ -6,7 +6,7 @@ import { NInput, NModal, NSelect, NSkeleton, useMessage } from 'naive-ui'
 
 import { getMemberLevels, getMemberProgress } from '@/api/member'
 import { getOrderCounts } from '@/api/order'
-import { changePassword, getProfile, updateProfile } from '@/api/user'
+import { changePassword, getProfile, updateProfile, uploadAvatar } from '@/api/user'
 import AppHeader from '@/components/AppHeader.vue'
 import { useUserStore } from '@/stores/user'
 import type {
@@ -146,6 +146,41 @@ const editShow = ref(false)
 const saving = ref(false)
 const form = reactive({ nickname: '', gender: 0, birthday: '', email: '' })
 
+/* ---------------- 头像 ---------------- */
+const avatarInput = ref<HTMLInputElement | null>(null)
+const avatarUploading = ref(false)
+
+function pickAvatar() {
+  avatarInput.value?.click()
+}
+
+async function onAvatarChange(event: Event) {
+  const input = event.target as HTMLInputElement
+  const file = input.files?.[0]
+  if (!file) {
+    return
+  }
+  if (!file.type.startsWith('image/')) {
+    message.warning('请选择图片文件')
+    return
+  }
+  if (file.size > 2 * 1024 * 1024) {
+    message.warning('头像不能超过 2MB')
+    return
+  }
+  avatarUploading.value = true
+  try {
+    profile.value = await uploadAvatar(file)
+    await store.fetchMe()
+    message.success('头像已更新')
+  } catch {
+    // 错误由请求层提示
+  } finally {
+    avatarUploading.value = false
+    input.value = ''
+  }
+}
+
 function openEdit() {
   const p = profile.value
   Object.assign(form, {
@@ -230,6 +265,49 @@ async function savePassword() {
       </div>
 
       <template v-else>
+        <!-- 头像与账号 -->
+        <section
+          class="mt-6 flex items-center gap-4 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-black/5"
+        >
+          <img
+            v-if="profile?.avatar"
+            :src="profile.avatar"
+            alt="头像"
+            class="h-16 w-16 rounded-full object-cover ring-2 ring-slate-100"
+          />
+          <div
+            v-else
+            class="flex h-16 w-16 items-center justify-center rounded-full bg-slate-100 text-xl font-medium text-slate-400"
+          >
+            {{ profile?.nickname?.slice(0, 1) || '用' }}
+          </div>
+
+          <div class="min-w-0 flex-1">
+            <p class="truncate text-base font-semibold text-slate-900">
+              {{ profile?.nickname || '-' }}
+            </p>
+            <p class="mt-0.5 text-xs text-slate-400">
+              {{ profile?.userNo }} · {{ profile?.levelName || '普通会员' }} · 积分
+              {{ profile?.points ?? 0 }}
+            </p>
+          </div>
+
+          <button
+            class="shrink-0 rounded-full border border-slate-200 px-4 py-1.5 text-xs text-slate-600 transition hover:border-accent-300 hover:text-accent-600 disabled:opacity-60"
+            :disabled="avatarUploading"
+            @click="pickAvatar"
+          >
+            {{ avatarUploading ? '上传中…' : '更换头像' }}
+          </button>
+          <input
+            ref="avatarInput"
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            class="hidden"
+            @change="onAvatarChange"
+          />
+        </section>
+
         <!-- 会员卡：按等级区分卡面，可左右切换预览 -->
         <section v-if="progress" class="mt-6">
           <div class="flex items-center justify-between">

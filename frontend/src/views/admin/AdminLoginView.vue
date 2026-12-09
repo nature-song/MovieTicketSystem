@@ -48,7 +48,7 @@ async function handleLogin() {
           影
         </div>
         <div>
-          <p class="text-sm font-semibold text-white">星轶影城 管理后台</p>
+          <p class="text-sm font-semibold text-white">欣欣影院 管理后台</p>
           <p class="text-xs text-slate-400">仅限影院工作人员使用</p>
         </div>
       </div>

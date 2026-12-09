@@ -187,7 +187,7 @@ router.beforeEach((to) => {
 
 router.afterEach((to) => {
   const title = to.meta.title as string | undefined
-  document.title = title ? `${title} · 星轶影城` : '星轶影城'
+  document.title = title ? `${title} · 欣欣影院` : '欣欣影院'
 })
 
 export default router

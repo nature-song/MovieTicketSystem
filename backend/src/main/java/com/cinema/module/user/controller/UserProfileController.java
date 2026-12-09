@@ -11,6 +11,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.RequestParam;
 
 /**
  * 个人资料接口，对应接口清单 A-05、A-06、A-07。
@@ -33,6 +34,12 @@ public class UserProfileController {
     @PutMapping("/profile")
     public R<UserProfileVO> updateProfile(@RequestBody @Valid ProfileUpdateDTO dto) {
         return R.ok(userProfileService.update(UserContext.getUserId(), dto));
+    }
+
+    @Operation(summary = "上传头像")
+    @PostMapping("/avatar")
+    public R<UserProfileVO> uploadAvatar(@RequestParam("file") org.springframework.web.multipart.MultipartFile file) {
+        return R.ok(userProfileService.updateAvatar(UserContext.getUserId(), file));
     }
 
     @Operation(summary = "修改登录密码（A-07）")
