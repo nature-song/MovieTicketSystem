@@ -341,7 +341,8 @@ async function handleSubmit() {
                   :class="seatClass(seat)"
                   @click="toggleSeat(seat)"
                 >
-                  <span v-if="seat.state === 1 || seat.state === 2">×</span>
+                  <span v-if="seat.state === 1">×</span>
+                  <span v-else-if="seat.state === 2" class="text-[9px] leading-none">锁</span>
                 </button>
               </div>
               <span class="w-5"></span>

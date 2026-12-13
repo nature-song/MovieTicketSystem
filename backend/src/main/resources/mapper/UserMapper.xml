@@ -39,7 +39,8 @@
                l.level_name   AS levelName,
                l.discount_rate AS discountRate,
                u.points,
-               u.total_consume AS totalConsume
+               u.total_consume AS totalConsume,
+               u.status
         FROM t_user u
                  LEFT JOIN t_member_level l ON l.id = u.member_level_id
         WHERE u.id = #{id}

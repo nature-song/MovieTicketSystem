@@ -40,6 +40,7 @@ public class ConcessionService {
     private static final DateTimeFormatter NO_TIME = DateTimeFormatter.ofPattern("yyyyMMddHHmmss");
 
     private final ConcessionMapper concessionMapper;
+    private final com.cinema.module.user.service.UserService userService;
 
     /* ================= 用户端 ================= */
 
@@ -49,6 +50,7 @@ public class ConcessionService {
 
     @Transactional(rollbackFor = Exception.class)
     public ConcessionOrderVO create(Long userId, CreateConcessionDTO dto) {
+        userService.assertActive(userId);
         List<CreateConcessionDTO.Item> items = dto.getItems();
         List<Long> ids = items.stream().map(CreateConcessionDTO.Item::getProductId)
                 .distinct().toList();
@@ -101,6 +103,7 @@ public class ConcessionService {
 
     @Transactional(rollbackFor = Exception.class)
     public ConcessionOrderVO pay(Long userId, Long orderId) {
+        userService.assertActive(userId);
         ConcessionOrderVO vo = detail(userId, orderId);
         if (vo.getStatus() != 0) {
             throw new BizException(ErrorCode.ORDER_STATUS_INVALID, "订单当前状态不可支付");

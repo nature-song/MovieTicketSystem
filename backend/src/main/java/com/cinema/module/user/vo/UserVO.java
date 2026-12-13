@@ -20,4 +20,7 @@ public class UserVO {
     private BigDecimal discountRate;
     private Integer points;
     private BigDecimal totalConsume;
+
+    /** 1 正常 / 0 冻结 */
+    private Integer status;
 }

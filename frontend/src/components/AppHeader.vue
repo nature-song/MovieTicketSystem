@@ -112,6 +112,9 @@ async function handleSelect(key: string) {
         <RouterLink to="/" class="text-white/90 transition hover:text-accent-400">
           {{ t('nav.movies') }}
         </RouterLink>
+        <RouterLink to="/snacks" class="text-white/90 transition hover:text-accent-400">
+          卖品
+        </RouterLink>
         <RouterLink
           v-if="store.user"
           to="/orders"

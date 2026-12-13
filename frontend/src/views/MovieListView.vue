@@ -326,6 +326,19 @@ function scoreText(v: number | null) {
     <!-- 领券横幅 -->
     <section class="mx-auto max-w-6xl px-6">
       <RouterLink
+        to="/snacks"
+        class="flex items-center justify-between rounded-2xl bg-ink-900 px-7 py-5 text-white shadow-[0_10px_30px_rgba(17,24,39,0.25)] transition hover:bg-ink-800"
+      >
+        <div>
+          <p class="text-base font-semibold">买点小食</p>
+          <p class="mt-1 text-xs text-white/70">爆米花、可乐、双人套餐，支付后凭取货码到店领取</p>
+        </div>
+        <span class="rounded-full bg-white/15 px-5 py-2 text-sm font-medium backdrop-blur">
+          去点单 →
+        </span>
+      </RouterLink>
+
+      <RouterLink
         to="/coupons"
         class="flex items-center justify-between rounded-2xl bg-gradient-to-r from-accent-500 to-accent-600 px-7 py-5 text-white shadow-[0_10px_30px_rgba(255,95,22,0.25)] transition hover:from-accent-600 hover:to-accent-700"
       >

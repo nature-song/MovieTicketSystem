@@ -22,7 +22,7 @@
 | 持久层 | MyBatis 3（XML Mapper） | SQL 与代码分离，便于审查 |
 | 认证 | JWT + BCrypt | 无状态令牌，密码加盐哈希 |
 | 接口文档 | springdoc-openapi | Swagger UI 自动生成 |
-| 数据库 | MySQL 8.0（InnoDB / utf8mb4_0900_ai_ci） | 16 表 + 3 视图 + 4 触发器 + 2 存储过程 |
+| 数据库 | MySQL 8.0（InnoDB / utf8mb4_0900_ai_ci） | 19 表（核心 16 + 卖品 3）+ 3 视图 + 4 触发器 + 2 存储过程 |
 
 ---
 

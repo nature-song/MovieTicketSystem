@@ -32,9 +32,11 @@ public class PaymentService {
 
     private final PaymentMapper paymentMapper;
     private final OrderService orderService;
+    private final com.cinema.module.user.service.UserService userService;
 
     @Transactional(rollbackFor = Exception.class)
     public OrderVO pay(Long userId, PayDTO dto) {
+        userService.assertActive(userId);
         OrderVO order = orderService.detail(userId, dto.getOrderId());
 
         if (order.getStatus() != 0) {

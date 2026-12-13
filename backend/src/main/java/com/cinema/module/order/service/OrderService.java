@@ -53,6 +53,7 @@ public class OrderService {
 
     @Transactional(rollbackFor = Exception.class)
     public OrderVO create(Long userId, CreateOrderDTO dto) {
+        userService.assertActive(userId);
         ScheduleVO schedule = scheduleService.detail(dto.getScheduleId());
         if (schedule.getStartTime().isBefore(LocalDateTime.now())) {
             throw new BizException(ErrorCode.SCHEDULE_ENDED, "该场次已开场，无法购票");
