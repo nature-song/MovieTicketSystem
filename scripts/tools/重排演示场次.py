@@ -8,8 +8,10 @@
 注意：会删除所有订单与场次（演示数据可重建），不会动用户、影片、影厅。
 """
 import io
+import os
 import subprocess
 import sys
+import tempfile
 from datetime import date, timedelta
 
 sys.stdout.reconfigure(encoding="utf-8")

@@ -163,4 +163,4 @@ frontend/src/
 - 前端有独立的页面入口
 - 预计后续会持续迭代
 
-按当前设计，模块划分为：`auth`、`user`、`movie`、`cinema`、`schedule`、`order`、`stats`。如果以后加「会员活动」或「礼品卡」，直接新增 `promotion`、`giftcard` 模块即可，不需要动 `order` 的内部实现。
+当前模块共 15 个：`auth`（用户认证）、`adminauth`（管理员认证）、`user`、`movie`、`cinema`、`schedule`、`order`、`payment`、`refund`、`coupon`、`member`、`comment`、`concession`（卖品）、`stats`、`adminlog`。如果以后加「会员活动」或「礼品卡」，直接新增 `promotion`、`giftcard` 模块即可，不需要动 `order` 的内部实现。
