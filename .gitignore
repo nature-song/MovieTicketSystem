@@ -44,3 +44,7 @@ application-local.properties
 
 # ---- 上传文件（海报等），不入库 ----
 uploads/
+
+# Python
+__pycache__/
+*.pyc
