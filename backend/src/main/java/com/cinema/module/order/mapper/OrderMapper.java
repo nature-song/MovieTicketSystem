@@ -26,6 +26,9 @@ public interface OrderMapper {
 
     OrderVO selectDetail(@Param("id") Long id, @Param("userId") Long userId);
 
+    /** 锁定订单行（SELECT ... FOR UPDATE），支付时串行化同一订单的并发请求 */
+    Long lockById(@Param("id") Long id, @Param("userId") Long userId);
+
     List<OrderSeatVO> selectSeats(@Param("orderId") Long orderId);
 
     /** 我的订单分页，status 为空表示全部 */

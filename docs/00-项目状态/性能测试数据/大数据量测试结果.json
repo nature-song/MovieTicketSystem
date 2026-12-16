@@ -1,0 +1,1353 @@
+{
+ "time": "2026-12-17 00:20:06",
+ "environment": {
+  "cpu": "i7-13650HX (14C/20T)",
+  "memory": "16GB",
+  "note": "服务端、MySQL、压测脚本同机运行；响应时间包含网络往返与 JSON 序列化"
+ },
+ "scale": {
+  "orders": 100000,
+  "schedules": 20000,
+  "operationLogs": 200000,
+  "perfSeats": 600
+ },
+ "importSeconds": {
+  "schedules": 1.8,
+  "orders+items+payments": 43.3,
+  "operationLogs": 9.5
+ },
+ "stages": [
+  {
+   "name": "stage0 基线",
+   "note": "现有演示数据",
+   "counts": {
+    "orders": 0,
+    "orderItems": 0,
+    "payments": 0,
+    "schedules": 35,
+    "operationLogs": 156,
+    "perfUserOrders": 0
+   },
+   "dbSizeMB": 1.31,
+   "topTables": [
+    {
+     "table": "t_seat",
+     "sizeMB": 0.19
+    },
+    {
+     "table": "t_order",
+     "sizeMB": 0.11
+    },
+    {
+     "table": "t_schedule",
+     "sizeMB": 0.09
+    },
+    {
+     "table": "t_concession_order",
+     "sizeMB": 0.08
+    },
+    {
+     "table": "t_operation_log",
+     "sizeMB": 0.08
+    },
+    {
+     "table": "t_refund",
+     "sizeMB": 0.08
+    },
+    {
+     "table": "t_user_coupon",
+     "sizeMB": 0.08
+    },
+    {
+     "table": "t_comment",
+     "sizeMB": 0.06
+    }
+   ],
+   "latency": [
+    {
+     "name": "用户-影片列表",
+     "path": "/movies?state=showing&size=50",
+     "avg": 22.1,
+     "p50": 17.8,
+     "p95": 31.0,
+     "max": 31.0,
+     "iterations": 10,
+     "avgBytes": 7770,
+     "errors": 0
+    },
+    {
+     "name": "用户-场次列表(明天)",
+     "path": "/schedules?date=2026-12-18",
+     "avg": 16.9,
+     "p50": 15.7,
+     "p95": 29.1,
+     "max": 29.1,
+     "iterations": 10,
+     "avgBytes": 2482,
+     "errors": 0
+    },
+    {
+     "name": "用户-座位图(真实场次)",
+     "path": "/schedules/7154/seats",
+     "avg": 20.3,
+     "p50": 21.1,
+     "p95": 31.4,
+     "max": 31.4,
+     "iterations": 10,
+     "avgBytes": 10932,
+     "errors": 0
+    },
+    {
+     "name": "用户-我的订单",
+     "path": "/orders?page=1&size=20",
+     "avg": 15.3,
+     "p50": 16.0,
+     "p95": 16.8,
+     "max": 16.8,
+     "iterations": 10,
+     "avgBytes": 78,
+     "errors": 0
+    },
+    {
+     "name": "用户-订单状态数",
+     "path": "/orders/counts",
+     "avg": 10.8,
+     "p50": 15.1,
+     "p95": 25.2,
+     "max": 25.2,
+     "iterations": 10,
+     "avgBytes": 37,
+     "errors": 0
+    },
+    {
+     "name": "管理端-订单第1页",
+     "path": "/admin/orders?page=1&size=10",
+     "avg": 14.6,
+     "p50": 15.9,
+     "p95": 29.4,
+     "max": 29.4,
+     "iterations": 10,
+     "avgBytes": 78,
+     "errors": 0
+    },
+    {
+     "name": "管理端-订单第50页",
+     "path": "/admin/orders?page=50&size=10",
+     "avg": 16.4,
+     "p50": 16.0,
+     "p95": 25.6,
+     "max": 25.6,
+     "iterations": 10,
+     "avgBytes": 79,
+     "errors": 0
+    },
+    {
+     "name": "管理端-订单按状态",
+     "path": "/admin/orders?status=1&page=1&size=10",
+     "avg": 15.7,
+     "p50": 16.2,
+     "p95": 16.7,
+     "max": 16.7,
+     "iterations": 10,
+     "avgBytes": 78,
+     "errors": 0
+    },
+    {
+     "name": "管理端-订单按手机号",
+     "path": "/admin/orders?phone=13900000201&page=1&size=10",
+     "avg": 15.4,
+     "p50": 15.5,
+     "p95": 25.9,
+     "max": 25.9,
+     "iterations": 10,
+     "avgBytes": 78,
+     "errors": 0
+    },
+    {
+     "name": "管理端-订单按日期",
+     "path": "/admin/orders?startDate=2026-12-10&page=1&size=10",
+     "avg": 15.6,
+     "p50": 16.2,
+     "p95": 27.4,
+     "max": 27.4,
+     "iterations": 10,
+     "avgBytes": 78,
+     "errors": 0
+    },
+    {
+     "name": "管理端-排片(按日期)",
+     "path": "/admin/schedules?date=2026-12-18",
+     "avg": 15.5,
+     "p50": 15.7,
+     "p95": 16.9,
+     "max": 16.9,
+     "iterations": 10,
+     "avgBytes": 2467,
+     "errors": 0
+    },
+    {
+     "name": "管理端-排片(全部)",
+     "path": "/admin/schedules?cinemaId=1",
+     "avg": 15.3,
+     "p50": 15.3,
+     "p95": 28.4,
+     "max": 28.4,
+     "iterations": 10,
+     "avgBytes": 17053,
+     "errors": 0
+    },
+    {
+     "name": "管理端-日志第1页",
+     "path": "/admin/logs?page=1&size=20",
+     "avg": 15.5,
+     "p50": 15.8,
+     "p95": 28.3,
+     "max": 28.3,
+     "iterations": 10,
+     "avgBytes": 6453,
+     "errors": 0
+    },
+    {
+     "name": "管理端-日志第1000页",
+     "path": "/admin/logs?page=1000&size=20",
+     "avg": 15.6,
+     "p50": 16.1,
+     "p95": 27.2,
+     "max": 27.2,
+     "iterations": 10,
+     "avgBytes": 83,
+     "errors": 0
+    },
+    {
+     "name": "管理端-票房趋势30天",
+     "path": "/admin/stats/box-office?days=30",
+     "avg": 13.8,
+     "p50": 14.9,
+     "p95": 29.0,
+     "max": 29.0,
+     "iterations": 10,
+     "avgBytes": 37,
+     "errors": 0
+    },
+    {
+     "name": "管理端-影片排行30天",
+     "path": "/admin/stats/movies?days=30",
+     "avg": 14.5,
+     "p50": 15.1,
+     "p95": 29.2,
+     "max": 29.2,
+     "iterations": 10,
+     "avgBytes": 37,
+     "errors": 0
+    },
+    {
+     "name": "管理端-上座率30天",
+     "path": "/admin/stats/attendance?days=30&limit=20",
+     "avg": 20.1,
+     "p50": 16.6,
+     "p95": 30.0,
+     "max": 30.0,
+     "iterations": 10,
+     "avgBytes": 2727,
+     "errors": 0
+    },
+    {
+     "name": "管理端-概览",
+     "path": "/admin/stats/overview",
+     "avg": 15.3,
+     "p50": 15.6,
+     "p95": 28.7,
+     "max": 28.7,
+     "iterations": 10,
+     "avgBytes": 113,
+     "errors": 0
+    },
+    {
+     "name": "管理端-券列表",
+     "path": "/admin/coupons?page=1&size=10",
+     "avg": 16.2,
+     "p50": 17.1,
+     "p95": 28.7,
+     "max": 28.7,
+     "iterations": 10,
+     "avgBytes": 2275,
+     "errors": 0
+    }
+   ],
+   "slowQueries": [
+    {
+     "sql": "SELECT           c.id,         c.coupon_no      AS couponNo,         c.name,         c.coupon_type    AS couponType,         c.face_value     AS faceValue,         c.discount_rate  AS discountRate,         c.min_amount     AS minAmount,         c.valid_start    AS validStart,         c.valid_end    ",
+     "rowsExamined": 198,
+     "rowsSent": 5,
+     "queryTimeMs": 2.027
+    },
+    {
+     "sql": "SELECT           sc.id,         sc.schedule_no   AS scheduleNo,         sc.cinema_id     AS cinemaId,         c.name           AS cinemaName,         c.city,         c.address,         sc.hall_id       AS hallId,         h.name           AS hallName,         h.hall_type      AS hallType,         h.r",
+     "rowsExamined": 25,
+     "rowsSent": 5,
+     "queryTimeMs": 1.39
+    },
+    {
+     "sql": "SELECT COUNT(*)                       AS sessionCount,                IFNULL(ROUND(AVG(v.attendance_rate), 2), 0) AS avgRate         FROM v_schedule_attendance v                  JOIN t_schedule s ON s.id = v.schedule_id         WHERE v.show_date >= DATE_SUB(CURDATE(), INTERVAL 30 DAY)           AND",
+     "rowsExamined": 50,
+     "rowsSent": 1,
+     "queryTimeMs": 1.356
+    },
+    {
+     "sql": "SELECT s.id,                s.row_no    AS rowNo,                s.col_no    AS colNo,                s.seat_type AS seatType,                          CASE             WHEN s.status = 0 THEN 3             WHEN oi.order_id IS NULL THEN 0             WHEN o.status = 0 THEN 2             ELSE 1       ",
+     "rowsExamined": 192,
+     "rowsSent": 192,
+     "queryTimeMs": 1.235
+    },
+    {
+     "sql": "SELECT COUNT(*)                   FROM t_order o                  JOIN t_user u ON u.id = o.user_id                  JOIN t_schedule sc ON sc.id = o.schedule_id                  JOIN t_movie m ON m.id = sc.movie_id                  JOIN t_cinema c ON c.id = sc.cinema_id                  JOIN t_hall ",
+     "rowsExamined": 7,
+     "rowsSent": 1,
+     "queryTimeMs": 1.228
+    },
+    {
+     "sql": "SELECT s.id,                s.row_no    AS rowNo,                s.col_no    AS colNo,                s.seat_type AS seatType,                          CASE             WHEN s.status = 0 THEN 3             WHEN oi.order_id IS NULL THEN 0             WHEN o.status = 0 THEN 2             ELSE 1       ",
+     "rowsExamined": 192,
+     "rowsSent": 192,
+     "queryTimeMs": 1.219
+    },
+    {
+     "sql": "SELECT s.id,                s.row_no    AS rowNo,                s.col_no    AS colNo,                s.seat_type AS seatType,                          CASE             WHEN s.status = 0 THEN 3             WHEN oi.order_id IS NULL THEN 0             WHEN o.status = 0 THEN 2             ELSE 1       ",
+     "rowsExamined": 192,
+     "rowsSent": 192,
+     "queryTimeMs": 1.215
+    },
+    {
+     "sql": "SELECT s.id,                s.row_no    AS rowNo,                s.col_no    AS colNo,                s.seat_type AS seatType,                          CASE             WHEN s.status = 0 THEN 3             WHEN oi.order_id IS NULL THEN 0             WHEN o.status = 0 THEN 2             ELSE 1       ",
+     "rowsExamined": 192,
+     "rowsSent": 192,
+     "queryTimeMs": 1.18
+    },
+    {
+     "sql": "SELECT           c.id,         c.coupon_no      AS couponNo,         c.name,         c.coupon_type    AS couponType,         c.face_value     AS faceValue,         c.discount_rate  AS discountRate,         c.min_amount     AS minAmount,         c.valid_start    AS validStart,         c.valid_end    ",
+     "rowsExamined": 78,
+     "rowsSent": 5,
+     "queryTimeMs": 1.16
+    },
+    {
+     "sql": "SELECT show_date     AS showDate,                SUM(order_count)  AS orderCount,                SUM(ticket_count) AS ticketCount,                SUM(box_office)   AS boxOffice         FROM v_box_office_daily         WHERE show_date >= DATE_SUB(CURDATE(), INTERVAL 30 DAY)                   GROUP BY ",
+     "rowsExamined": 0,
+     "rowsSent": 0,
+     "queryTimeMs": 1.136
+    }
+   ]
+  },
+  {
+   "name": "stage1 写入场次后",
+   "note": "20000 场",
+   "counts": {
+    "orders": 0,
+    "orderItems": 0,
+    "payments": 0,
+    "schedules": 20035,
+    "operationLogs": 156,
+    "perfUserOrders": 0
+   },
+   "dbSizeMB": 10.23,
+   "topTables": [
+    {
+     "table": "t_schedule",
+     "sizeMB": 9.02
+    },
+    {
+     "table": "t_seat",
+     "sizeMB": 0.19
+    },
+    {
+     "table": "t_order",
+     "sizeMB": 0.11
+    },
+    {
+     "table": "t_concession_order",
+     "sizeMB": 0.08
+    },
+    {
+     "table": "t_operation_log",
+     "sizeMB": 0.08
+    },
+    {
+     "table": "t_refund",
+     "sizeMB": 0.08
+    },
+    {
+     "table": "t_user_coupon",
+     "sizeMB": 0.08
+    },
+    {
+     "table": "t_comment",
+     "sizeMB": 0.06
+    }
+   ],
+   "latency": [
+    {
+     "name": "用户-影片列表",
+     "path": "/movies?state=showing&size=50",
+     "avg": 14.8,
+     "p50": 16.4,
+     "p95": 27.1,
+     "max": 27.1,
+     "iterations": 10,
+     "avgBytes": 7770,
+     "errors": 0
+    },
+    {
+     "name": "用户-场次列表(明天)",
+     "path": "/schedules?date=2026-12-18",
+     "avg": 19.4,
+     "p50": 20.7,
+     "p95": 31.5,
+     "max": 31.5,
+     "iterations": 10,
+     "avgBytes": 134279,
+     "errors": 0
+    },
+    {
+     "name": "用户-座位图(真实场次)",
+     "path": "/schedules/7154/seats",
+     "avg": 24.3,
+     "p50": 29.5,
+     "p95": 31.2,
+     "max": 31.2,
+     "iterations": 10,
+     "avgBytes": 10932,
+     "errors": 0
+    },
+    {
+     "name": "用户-我的订单",
+     "path": "/orders?page=1&size=20",
+     "avg": 16.9,
+     "p50": 15.6,
+     "p95": 28.4,
+     "max": 28.4,
+     "iterations": 10,
+     "avgBytes": 78,
+     "errors": 0
+    },
+    {
+     "name": "用户-订单状态数",
+     "path": "/orders/counts",
+     "avg": 13.8,
+     "p50": 15.4,
+     "p95": 16.5,
+     "max": 16.5,
+     "iterations": 10,
+     "avgBytes": 37,
+     "errors": 0
+    },
+    {
+     "name": "管理端-订单第1页",
+     "path": "/admin/orders?page=1&size=10",
+     "avg": 14.0,
+     "p50": 15.6,
+     "p95": 27.5,
+     "max": 27.5,
+     "iterations": 10,
+     "avgBytes": 78,
+     "errors": 0
+    },
+    {
+     "name": "管理端-订单第50页",
+     "path": "/admin/orders?page=50&size=10",
+     "avg": 15.6,
+     "p50": 15.9,
+     "p95": 29.0,
+     "max": 29.0,
+     "iterations": 10,
+     "avgBytes": 79,
+     "errors": 0
+    },
+    {
+     "name": "管理端-订单按状态",
+     "path": "/admin/orders?status=1&page=1&size=10",
+     "avg": 10.7,
+     "p50": 14.5,
+     "p95": 27.3,
+     "max": 27.3,
+     "iterations": 10,
+     "avgBytes": 78,
+     "errors": 0
+    },
+    {
+     "name": "管理端-订单按手机号",
+     "path": "/admin/orders?phone=13900000201&page=1&size=10",
+     "avg": 17.2,
+     "p50": 16.3,
+     "p95": 28.2,
+     "max": 28.2,
+     "iterations": 10,
+     "avgBytes": 78,
+     "errors": 0
+    },
+    {
+     "name": "管理端-订单按日期",
+     "path": "/admin/orders?startDate=2026-12-10&page=1&size=10",
+     "avg": 15.5,
+     "p50": 15.5,
+     "p95": 28.7,
+     "max": 28.7,
+     "iterations": 10,
+     "avgBytes": 78,
+     "errors": 0
+    },
+    {
+     "name": "管理端-排片(按日期)",
+     "path": "/admin/schedules?date=2026-12-18",
+     "avg": 25.6,
+     "p50": 29.8,
+     "p95": 30.8,
+     "max": 30.8,
+     "iterations": 10,
+     "avgBytes": 133463,
+     "errors": 0
+    },
+    {
+     "name": "管理端-排片(全部)",
+     "path": "/admin/schedules?cinemaId=1",
+     "avg": 46.9,
+     "p50": 49.3,
+     "p95": 56.4,
+     "max": 56.4,
+     "iterations": 10,
+     "avgBytes": 147210,
+     "errors": 0
+    },
+    {
+     "name": "管理端-日志第1页",
+     "path": "/admin/logs?page=1&size=20",
+     "avg": 17.4,
+     "p50": 16.1,
+     "p95": 31.6,
+     "max": 31.6,
+     "iterations": 10,
+     "avgBytes": 6453,
+     "errors": 0
+    },
+    {
+     "name": "管理端-日志第1000页",
+     "path": "/admin/logs?page=1000&size=20",
+     "avg": 15.5,
+     "p50": 15.7,
+     "p95": 16.7,
+     "max": 16.7,
+     "iterations": 10,
+     "avgBytes": 83,
+     "errors": 0
+    },
+    {
+     "name": "管理端-票房趋势30天",
+     "path": "/admin/stats/box-office?days=30",
+     "avg": 14.5,
+     "p50": 15.4,
+     "p95": 29.1,
+     "max": 29.1,
+     "iterations": 10,
+     "avgBytes": 37,
+     "errors": 0
+    },
+    {
+     "name": "管理端-影片排行30天",
+     "path": "/admin/stats/movies?days=30",
+     "avg": 16.7,
+     "p50": 15.6,
+     "p95": 28.2,
+     "max": 28.2,
+     "iterations": 10,
+     "avgBytes": 37,
+     "errors": 0
+    },
+    {
+     "name": "管理端-上座率30天",
+     "path": "/admin/stats/attendance?days=30&limit=20",
+     "avg": 43.0,
+     "p50": 47.3,
+     "p95": 49.0,
+     "max": 49.0,
+     "iterations": 10,
+     "avgBytes": 5462,
+     "errors": 0
+    },
+    {
+     "name": "管理端-概览",
+     "path": "/admin/stats/overview",
+     "avg": 16.3,
+     "p50": 16.6,
+     "p95": 28.9,
+     "max": 28.9,
+     "iterations": 10,
+     "avgBytes": 113,
+     "errors": 0
+    },
+    {
+     "name": "管理端-券列表",
+     "path": "/admin/coupons?page=1&size=10",
+     "avg": 15.9,
+     "p50": 15.8,
+     "p95": 30.3,
+     "max": 30.3,
+     "iterations": 10,
+     "avgBytes": 2275,
+     "errors": 0
+    }
+   ],
+   "slowQueries": [
+    {
+     "sql": "SELECT           sc.id,         sc.schedule_no   AS scheduleNo,         sc.cinema_id     AS cinemaId,         c.name           AS cinemaName,         c.city,         c.address,         sc.hall_id       AS hallId,         h.name           AS hallName,         h.hall_type      AS hallType,         h.r",
+     "rowsExamined": 20935,
+     "rowsSent": 300,
+     "queryTimeMs": 33.205
+    },
+    {
+     "sql": "SELECT           sc.id,         sc.schedule_no   AS scheduleNo,         sc.cinema_id     AS cinemaId,         c.name           AS cinemaName,         c.city,         c.address,         sc.hall_id       AS hallId,         h.name           AS hallName,         h.hall_type      AS hallType,         h.r",
+     "rowsExamined": 20935,
+     "rowsSent": 300,
+     "queryTimeMs": 28.54
+    },
+    {
+     "sql": "SELECT           sc.id,         sc.schedule_no   AS scheduleNo,         sc.cinema_id     AS cinemaId,         c.name           AS cinemaName,         c.city,         c.address,         sc.hall_id       AS hallId,         h.name           AS hallName,         h.hall_type      AS hallType,         h.r",
+     "rowsExamined": 20935,
+     "rowsSent": 300,
+     "queryTimeMs": 28.472
+    },
+    {
+     "sql": "SELECT           sc.id,         sc.schedule_no   AS scheduleNo,         sc.cinema_id     AS cinemaId,         c.name           AS cinemaName,         c.city,         c.address,         sc.hall_id       AS hallId,         h.name           AS hallName,         h.hall_type      AS hallType,         h.r",
+     "rowsExamined": 20935,
+     "rowsSent": 300,
+     "queryTimeMs": 28.391
+    },
+    {
+     "sql": "SELECT           sc.id,         sc.schedule_no   AS scheduleNo,         sc.cinema_id     AS cinemaId,         c.name           AS cinemaName,         c.city,         c.address,         sc.hall_id       AS hallId,         h.name           AS hallName,         h.hall_type      AS hallType,         h.r",
+     "rowsExamined": 20935,
+     "rowsSent": 300,
+     "queryTimeMs": 27.764
+    },
+    {
+     "sql": "SELECT           sc.id,         sc.schedule_no   AS scheduleNo,         sc.cinema_id     AS cinemaId,         c.name           AS cinemaName,         c.city,         c.address,         sc.hall_id       AS hallId,         h.name           AS hallName,         h.hall_type      AS hallType,         h.r",
+     "rowsExamined": 20935,
+     "rowsSent": 300,
+     "queryTimeMs": 27.747
+    },
+    {
+     "sql": "SELECT           sc.id,         sc.schedule_no   AS scheduleNo,         sc.cinema_id     AS cinemaId,         c.name           AS cinemaName,         c.city,         c.address,         sc.hall_id       AS hallId,         h.name           AS hallName,         h.hall_type      AS hallType,         h.r",
+     "rowsExamined": 20935,
+     "rowsSent": 300,
+     "queryTimeMs": 27.696
+    },
+    {
+     "sql": "SELECT           sc.id,         sc.schedule_no   AS scheduleNo,         sc.cinema_id     AS cinemaId,         c.name           AS cinemaName,         c.city,         c.address,         sc.hall_id       AS hallId,         h.name           AS hallName,         h.hall_type      AS hallType,         h.r",
+     "rowsExamined": 20935,
+     "rowsSent": 300,
+     "queryTimeMs": 27.638
+    },
+    {
+     "sql": "SELECT           sc.id,         sc.schedule_no   AS scheduleNo,         sc.cinema_id     AS cinemaId,         c.name           AS cinemaName,         c.city,         c.address,         sc.hall_id       AS hallId,         h.name           AS hallName,         h.hall_type      AS hallType,         h.r",
+     "rowsExamined": 20935,
+     "rowsSent": 300,
+     "queryTimeMs": 26.687
+    },
+    {
+     "sql": "SELECT           sc.id,         sc.schedule_no   AS scheduleNo,         sc.cinema_id     AS cinemaId,         c.name           AS cinemaName,         c.city,         c.address,         sc.hall_id       AS hallId,         h.name           AS hallName,         h.hall_type      AS hallType,         h.r",
+     "rowsExamined": 20935,
+     "rowsSent": 300,
+     "queryTimeMs": 25.905
+    }
+   ]
+  },
+  {
+   "name": "stage2 写入订单后",
+   "note": "100000 单",
+   "counts": {
+    "orders": 100000,
+    "orderItems": 100000,
+    "payments": 100000,
+    "schedules": 20035,
+    "operationLogs": 156,
+    "perfUserOrders": 100000
+   },
+   "dbSizeMB": 83.23,
+   "topTables": [
+    {
+     "table": "t_order",
+     "sizeMB": 34.61
+    },
+    {
+     "table": "t_order_item",
+     "sizeMB": 20.06
+    },
+    {
+     "table": "t_payment",
+     "sizeMB": 18.55
+    },
+    {
+     "table": "t_schedule",
+     "sizeMB": 9.02
+    },
+    {
+     "table": "t_seat",
+     "sizeMB": 0.19
+    },
+    {
+     "table": "t_concession_order",
+     "sizeMB": 0.08
+    },
+    {
+     "table": "t_operation_log",
+     "sizeMB": 0.08
+    },
+    {
+     "table": "t_refund",
+     "sizeMB": 0.08
+    }
+   ],
+   "latency": [
+    {
+     "name": "用户-影片列表",
+     "path": "/movies?state=showing&size=50",
+     "avg": 24.2,
+     "p50": 28.8,
+     "p95": 32.4,
+     "max": 32.4,
+     "iterations": 10,
+     "avgBytes": 7770,
+     "errors": 0
+    },
+    {
+     "name": "用户-场次列表(明天)",
+     "path": "/schedules?date=2026-12-18",
+     "avg": 26.0,
+     "p50": 30.4,
+     "p95": 31.9,
+     "max": 31.9,
+     "iterations": 10,
+     "avgBytes": 134286,
+     "errors": 0
+    },
+    {
+     "name": "用户-座位图(真实场次)",
+     "path": "/schedules/7154/seats",
+     "avg": 18.4,
+     "p50": 23.0,
+     "p95": 30.8,
+     "max": 30.8,
+     "iterations": 10,
+     "avgBytes": 10932,
+     "errors": 0
+    },
+    {
+     "name": "用户-我的订单",
+     "path": "/orders?page=1&size=20",
+     "avg": 474.1,
+     "p50": 466.9,
+     "p95": 552.7,
+     "max": 552.7,
+     "iterations": 10,
+     "avgBytes": 7182,
+     "errors": 0
+    },
+    {
+     "name": "用户-订单状态数",
+     "path": "/orders/counts",
+     "avg": 371.5,
+     "p50": 371.5,
+     "p95": 389.8,
+     "max": 389.8,
+     "iterations": 10,
+     "avgBytes": 89,
+     "errors": 0
+    },
+    {
+     "name": "管理端-订单第1页",
+     "path": "/admin/orders?page=1&size=10",
+     "avg": 880.4,
+     "p50": 881.3,
+     "p95": 937.3,
+     "max": 937.3,
+     "iterations": 10,
+     "avgBytes": 4842,
+     "errors": 0
+    },
+    {
+     "name": "管理端-订单第50页",
+     "path": "/admin/orders?page=50&size=10",
+     "avg": 876.6,
+     "p50": 885.4,
+     "p95": 965.0,
+     "max": 965.0,
+     "iterations": 10,
+     "avgBytes": 4843,
+     "errors": 0
+    },
+    {
+     "name": "管理端-订单按状态",
+     "path": "/admin/orders?status=1&page=1&size=10",
+     "avg": 1024.3,
+     "p50": 991.8,
+     "p95": 1189.8,
+     "max": 1189.8,
+     "iterations": 10,
+     "avgBytes": 4841,
+     "errors": 0
+    },
+    {
+     "name": "管理端-订单按手机号",
+     "path": "/admin/orders?phone=13900000201&page=1&size=10",
+     "avg": 1774.4,
+     "p50": 1753.3,
+     "p95": 1838.9,
+     "max": 1838.9,
+     "iterations": 3,
+     "avgBytes": 4842,
+     "errors": 0
+    },
+    {
+     "name": "管理端-订单按日期",
+     "path": "/admin/orders?startDate=2026-12-10&page=1&size=10",
+     "avg": 814.6,
+     "p50": 811.6,
+     "p95": 851.1,
+     "max": 851.1,
+     "iterations": 10,
+     "avgBytes": 4841,
+     "errors": 0
+    },
+    {
+     "name": "管理端-排片(按日期)",
+     "path": "/admin/schedules?date=2026-12-18",
+     "avg": 29.6,
+     "p50": 30.3,
+     "p95": 31.0,
+     "max": 31.0,
+     "iterations": 10,
+     "avgBytes": 133470,
+     "errors": 0
+    },
+    {
+     "name": "管理端-排片(全部)",
+     "path": "/admin/schedules?cinemaId=1",
+     "avg": 46.7,
+     "p50": 46.0,
+     "p95": 56.9,
+     "max": 56.9,
+     "iterations": 10,
+     "avgBytes": 147221,
+     "errors": 0
+    },
+    {
+     "name": "管理端-日志第1页",
+     "path": "/admin/logs?page=1&size=20",
+     "avg": 17.2,
+     "p50": 16.0,
+     "p95": 28.6,
+     "max": 28.6,
+     "iterations": 10,
+     "avgBytes": 6453,
+     "errors": 0
+    },
+    {
+     "name": "管理端-日志第1000页",
+     "path": "/admin/logs?page=1000&size=20",
+     "avg": 18.5,
+     "p50": 16.8,
+     "p95": 30.0,
+     "max": 30.0,
+     "iterations": 10,
+     "avgBytes": 83,
+     "errors": 0
+    },
+    {
+     "name": "管理端-票房趋势30天",
+     "path": "/admin/stats/box-office?days=30",
+     "avg": 924.8,
+     "p50": 952.8,
+     "p95": 978.5,
+     "max": 978.5,
+     "iterations": 10,
+     "avgBytes": 5076,
+     "errors": 0
+    },
+    {
+     "name": "管理端-影片排行30天",
+     "path": "/admin/stats/movies?days=30",
+     "avg": 902.8,
+     "p50": 929.3,
+     "p95": 958.6,
+     "max": 958.6,
+     "iterations": 10,
+     "avgBytes": 141,
+     "errors": 0
+    },
+    {
+     "name": "管理端-上座率30天",
+     "path": "/admin/stats/attendance?days=30&limit=20",
+     "avg": 47.4,
+     "p50": 47.6,
+     "p95": 51.9,
+     "max": 51.9,
+     "iterations": 10,
+     "avgBytes": 5462,
+     "errors": 0
+    },
+    {
+     "name": "管理端-概览",
+     "path": "/admin/stats/overview",
+     "avg": 1373.3,
+     "p50": 1392.1,
+     "p95": 1462.4,
+     "max": 1462.4,
+     "iterations": 10,
+     "avgBytes": 119,
+     "errors": 0
+    },
+    {
+     "name": "管理端-券列表",
+     "path": "/admin/coupons?page=1&size=10",
+     "avg": 20.7,
+     "p50": 26.0,
+     "p95": 31.2,
+     "max": 31.2,
+     "iterations": 10,
+     "avgBytes": 2275,
+     "errors": 0
+    }
+   ],
+   "slowQueries": [
+    {
+     "sql": "SELECT IFNULL(SUM(CASE WHEN show_date = CURDATE() THEN box_office END), 0)   AS todayBoxOffice,                IFNULL(SUM(CASE WHEN show_date = CURDATE() THEN order_count END), 0)  AS todayOrders,                IFNULL(SUM(CASE WHEN show_date = CURDATE() THEN ticket_count END), 0) AS todayTickets,  ",
+     "rowsExamined": 90,
+     "rowsSent": 1,
+     "queryTimeMs": 1447.027
+    },
+    {
+     "sql": "SELECT IFNULL(SUM(CASE WHEN show_date = CURDATE() THEN box_office END), 0)   AS todayBoxOffice,                IFNULL(SUM(CASE WHEN show_date = CURDATE() THEN order_count END), 0)  AS todayOrders,                IFNULL(SUM(CASE WHEN show_date = CURDATE() THEN ticket_count END), 0) AS todayTickets,  ",
+     "rowsExamined": 90,
+     "rowsSent": 1,
+     "queryTimeMs": 1435.822
+    },
+    {
+     "sql": "SELECT IFNULL(SUM(CASE WHEN show_date = CURDATE() THEN box_office END), 0)   AS todayBoxOffice,                IFNULL(SUM(CASE WHEN show_date = CURDATE() THEN order_count END), 0)  AS todayOrders,                IFNULL(SUM(CASE WHEN show_date = CURDATE() THEN ticket_count END), 0) AS todayTickets,  ",
+     "rowsExamined": 90,
+     "rowsSent": 1,
+     "queryTimeMs": 1391.301
+    },
+    {
+     "sql": "SELECT IFNULL(SUM(CASE WHEN show_date = CURDATE() THEN box_office END), 0)   AS todayBoxOffice,                IFNULL(SUM(CASE WHEN show_date = CURDATE() THEN order_count END), 0)  AS todayOrders,                IFNULL(SUM(CASE WHEN show_date = CURDATE() THEN ticket_count END), 0) AS todayTickets,  ",
+     "rowsExamined": 90,
+     "rowsSent": 1,
+     "queryTimeMs": 1386.509
+    },
+    {
+     "sql": "SELECT IFNULL(SUM(CASE WHEN show_date = CURDATE() THEN box_office END), 0)   AS todayBoxOffice,                IFNULL(SUM(CASE WHEN show_date = CURDATE() THEN order_count END), 0)  AS todayOrders,                IFNULL(SUM(CASE WHEN show_date = CURDATE() THEN ticket_count END), 0) AS todayTickets,  ",
+     "rowsExamined": 90,
+     "rowsSent": 1,
+     "queryTimeMs": 1366.011
+    },
+    {
+     "sql": "SELECT IFNULL(SUM(CASE WHEN show_date = CURDATE() THEN box_office END), 0)   AS todayBoxOffice,                IFNULL(SUM(CASE WHEN show_date = CURDATE() THEN order_count END), 0)  AS todayOrders,                IFNULL(SUM(CASE WHEN show_date = CURDATE() THEN ticket_count END), 0) AS todayTickets,  ",
+     "rowsExamined": 90,
+     "rowsSent": 1,
+     "queryTimeMs": 1365.071
+    },
+    {
+     "sql": "SELECT IFNULL(SUM(CASE WHEN show_date = CURDATE() THEN box_office END), 0)   AS todayBoxOffice,                IFNULL(SUM(CASE WHEN show_date = CURDATE() THEN order_count END), 0)  AS todayOrders,                IFNULL(SUM(CASE WHEN show_date = CURDATE() THEN ticket_count END), 0) AS todayTickets,  ",
+     "rowsExamined": 90,
+     "rowsSent": 1,
+     "queryTimeMs": 1358.981
+    },
+    {
+     "sql": "SELECT IFNULL(SUM(CASE WHEN show_date = CURDATE() THEN box_office END), 0)   AS todayBoxOffice,                IFNULL(SUM(CASE WHEN show_date = CURDATE() THEN order_count END), 0)  AS todayOrders,                IFNULL(SUM(CASE WHEN show_date = CURDATE() THEN ticket_count END), 0) AS todayTickets,  ",
+     "rowsExamined": 90,
+     "rowsSent": 1,
+     "queryTimeMs": 1354.421
+    },
+    {
+     "sql": "SELECT o.id,                o.order_no     AS orderNo,                o.user_id      AS userId,                u.phone        AS userPhone,                u.nickname     AS userNickname,                c.id           AS cinemaId,                c.name         AS cinemaName,                m.title   ",
+     "rowsExamined": 180157,
+     "rowsSent": 10,
+     "queryTimeMs": 1310.14
+    },
+    {
+     "sql": "SELECT o.id,                o.order_no     AS orderNo,                o.user_id      AS userId,                u.phone        AS userPhone,                u.nickname     AS userNickname,                c.id           AS cinemaId,                c.name         AS cinemaName,                m.title   ",
+     "rowsExamined": 180157,
+     "rowsSent": 10,
+     "queryTimeMs": 1293.665
+    }
+   ]
+  },
+  {
+   "name": "stage3 写入日志后",
+   "note": "200000 条日志",
+   "counts": {
+    "orders": 100000,
+    "orderItems": 100000,
+    "payments": 100000,
+    "schedules": 20035,
+    "operationLogs": 200156,
+    "perfUserOrders": 100000
+   },
+   "dbSizeMB": 124.23,
+   "topTables": [
+    {
+     "table": "t_operation_log",
+     "sizeMB": 41.08
+    },
+    {
+     "table": "t_order",
+     "sizeMB": 34.61
+    },
+    {
+     "table": "t_order_item",
+     "sizeMB": 20.06
+    },
+    {
+     "table": "t_payment",
+     "sizeMB": 18.55
+    },
+    {
+     "table": "t_schedule",
+     "sizeMB": 9.02
+    },
+    {
+     "table": "t_seat",
+     "sizeMB": 0.19
+    },
+    {
+     "table": "t_concession_order",
+     "sizeMB": 0.08
+    },
+    {
+     "table": "t_refund",
+     "sizeMB": 0.08
+    }
+   ],
+   "latency": [
+    {
+     "name": "用户-影片列表",
+     "path": "/movies?state=showing&size=50",
+     "avg": 17.2,
+     "p50": 17.0,
+     "p95": 29.1,
+     "max": 29.1,
+     "iterations": 10,
+     "avgBytes": 7770,
+     "errors": 0
+    },
+    {
+     "name": "用户-场次列表(明天)",
+     "path": "/schedules?date=2026-12-18",
+     "avg": 28.9,
+     "p50": 30.2,
+     "p95": 31.3,
+     "max": 31.3,
+     "iterations": 10,
+     "avgBytes": 134286,
+     "errors": 0
+    },
+    {
+     "name": "用户-座位图(真实场次)",
+     "path": "/schedules/7154/seats",
+     "avg": 18.0,
+     "p50": 15.6,
+     "p95": 30.5,
+     "max": 30.5,
+     "iterations": 10,
+     "avgBytes": 10932,
+     "errors": 0
+    },
+    {
+     "name": "用户-我的订单",
+     "path": "/orders?page=1&size=20",
+     "avg": 470.0,
+     "p50": 472.9,
+     "p95": 493.5,
+     "max": 493.5,
+     "iterations": 10,
+     "avgBytes": 7182,
+     "errors": 0
+    },
+    {
+     "name": "用户-订单状态数",
+     "path": "/orders/counts",
+     "avg": 372.0,
+     "p50": 371.2,
+     "p95": 404.2,
+     "max": 404.2,
+     "iterations": 10,
+     "avgBytes": 89,
+     "errors": 0
+    },
+    {
+     "name": "管理端-订单第1页",
+     "path": "/admin/orders?page=1&size=10",
+     "avg": 866.6,
+     "p50": 876.7,
+     "p95": 927.8,
+     "max": 927.8,
+     "iterations": 10,
+     "avgBytes": 4842,
+     "errors": 0
+    },
+    {
+     "name": "管理端-订单第50页",
+     "path": "/admin/orders?page=50&size=10",
+     "avg": 844.8,
+     "p50": 858.3,
+     "p95": 883.4,
+     "max": 883.4,
+     "iterations": 10,
+     "avgBytes": 4843,
+     "errors": 0
+    },
+    {
+     "name": "管理端-订单按状态",
+     "path": "/admin/orders?status=1&page=1&size=10",
+     "avg": 1095.5,
+     "p50": 1129.1,
+     "p95": 1165.4,
+     "max": 1165.4,
+     "iterations": 10,
+     "avgBytes": 4841,
+     "errors": 0
+    },
+    {
+     "name": "管理端-订单按手机号",
+     "path": "/admin/orders?phone=13900000201&page=1&size=10",
+     "avg": 2250.8,
+     "p50": 2331.9,
+     "p95": 2393.5,
+     "max": 2393.5,
+     "iterations": 3,
+     "avgBytes": 4842,
+     "errors": 0
+    },
+    {
+     "name": "管理端-订单按日期",
+     "path": "/admin/orders?startDate=2026-12-10&page=1&size=10",
+     "avg": 747.7,
+     "p50": 753.4,
+     "p95": 816.9,
+     "max": 816.9,
+     "iterations": 10,
+     "avgBytes": 4841,
+     "errors": 0
+    },
+    {
+     "name": "管理端-排片(按日期)",
+     "path": "/admin/schedules?date=2026-12-18",
+     "avg": 23.6,
+     "p50": 29.4,
+     "p95": 32.0,
+     "max": 32.0,
+     "iterations": 10,
+     "avgBytes": 133470,
+     "errors": 0
+    },
+    {
+     "name": "管理端-排片(全部)",
+     "path": "/admin/schedules?cinemaId=1",
+     "avg": 48.0,
+     "p50": 49.4,
+     "p95": 60.2,
+     "max": 60.2,
+     "iterations": 10,
+     "avgBytes": 147221,
+     "errors": 0
+    },
+    {
+     "name": "管理端-日志第1页",
+     "path": "/admin/logs?page=1&size=20",
+     "avg": 34.6,
+     "p50": 36.0,
+     "p95": 49.7,
+     "max": 49.7,
+     "iterations": 10,
+     "avgBytes": 4902,
+     "errors": 0
+    },
+    {
+     "name": "管理端-日志第1000页",
+     "path": "/admin/logs?page=1000&size=20",
+     "avg": 43.9,
+     "p50": 46.3,
+     "p95": 50.1,
+     "max": 50.1,
+     "iterations": 10,
+     "avgBytes": 4905,
+     "errors": 0
+    },
+    {
+     "name": "管理端-票房趋势30天",
+     "path": "/admin/stats/box-office?days=30",
+     "avg": 779.8,
+     "p50": 799.5,
+     "p95": 853.5,
+     "max": 853.5,
+     "iterations": 10,
+     "avgBytes": 5076,
+     "errors": 0
+    },
+    {
+     "name": "管理端-影片排行30天",
+     "path": "/admin/stats/movies?days=30",
+     "avg": 851.3,
+     "p50": 839.4,
+     "p95": 1036.1,
+     "max": 1036.1,
+     "iterations": 10,
+     "avgBytes": 141,
+     "errors": 0
+    },
+    {
+     "name": "管理端-上座率30天",
+     "path": "/admin/stats/attendance?days=30&limit=20",
+     "avg": 41.0,
+     "p50": 45.9,
+     "p95": 54.1,
+     "max": 54.1,
+     "iterations": 10,
+     "avgBytes": 5462,
+     "errors": 0
+    },
+    {
+     "name": "管理端-概览",
+     "path": "/admin/stats/overview",
+     "avg": 1199.4,
+     "p50": 1194.0,
+     "p95": 1274.0,
+     "max": 1274.0,
+     "iterations": 10,
+     "avgBytes": 119,
+     "errors": 0
+    },
+    {
+     "name": "管理端-券列表",
+     "path": "/admin/coupons?page=1&size=10",
+     "avg": 20.6,
+     "p50": 25.1,
+     "p95": 32.1,
+     "max": 32.1,
+     "iterations": 10,
+     "avgBytes": 2275,
+     "errors": 0
+    }
+   ],
+   "slowQueries": [
+    {
+     "sql": "SELECT o.id,                o.order_no     AS orderNo,                o.user_id      AS userId,                u.phone        AS userPhone,                u.nickname     AS userNickname,                c.id           AS cinemaId,                c.name         AS cinemaName,                m.title   ",
+     "rowsExamined": 500017,
+     "rowsSent": 10,
+     "queryTimeMs": 1930.554
+    },
+    {
+     "sql": "SELECT o.id,                o.order_no     AS orderNo,                o.user_id      AS userId,                u.phone        AS userPhone,                u.nickname     AS userNickname,                c.id           AS cinemaId,                c.name         AS cinemaName,                m.title   ",
+     "rowsExamined": 500017,
+     "rowsSent": 10,
+     "queryTimeMs": 1862.682
+    },
+    {
+     "sql": "SELECT o.id,                o.order_no     AS orderNo,                o.user_id      AS userId,                u.phone        AS userPhone,                u.nickname     AS userNickname,                c.id           AS cinemaId,                c.name         AS cinemaName,                m.title   ",
+     "rowsExamined": 500017,
+     "rowsSent": 10,
+     "queryTimeMs": 1589.64
+    },
+    {
+     "sql": "SELECT IFNULL(SUM(CASE WHEN show_date = CURDATE() THEN box_office END), 0)   AS todayBoxOffice,                IFNULL(SUM(CASE WHEN show_date = CURDATE() THEN order_count END), 0)  AS todayOrders,                IFNULL(SUM(CASE WHEN show_date = CURDATE() THEN ticket_count END), 0) AS todayTickets,  ",
+     "rowsExamined": 90,
+     "rowsSent": 1,
+     "queryTimeMs": 1269.783
+    },
+    {
+     "sql": "SELECT IFNULL(SUM(CASE WHEN show_date = CURDATE() THEN box_office END), 0)   AS todayBoxOffice,                IFNULL(SUM(CASE WHEN show_date = CURDATE() THEN order_count END), 0)  AS todayOrders,                IFNULL(SUM(CASE WHEN show_date = CURDATE() THEN ticket_count END), 0) AS todayTickets,  ",
+     "rowsExamined": 90,
+     "rowsSent": 1,
+     "queryTimeMs": 1243.871
+    },
+    {
+     "sql": "SELECT IFNULL(SUM(CASE WHEN show_date = CURDATE() THEN box_office END), 0)   AS todayBoxOffice,                IFNULL(SUM(CASE WHEN show_date = CURDATE() THEN order_count END), 0)  AS todayOrders,                IFNULL(SUM(CASE WHEN show_date = CURDATE() THEN ticket_count END), 0) AS todayTickets,  ",
+     "rowsExamined": 90,
+     "rowsSent": 1,
+     "queryTimeMs": 1179.061
+    },
+    {
+     "sql": "SELECT IFNULL(SUM(CASE WHEN show_date = CURDATE() THEN box_office END), 0)   AS todayBoxOffice,                IFNULL(SUM(CASE WHEN show_date = CURDATE() THEN order_count END), 0)  AS todayOrders,                IFNULL(SUM(CASE WHEN show_date = CURDATE() THEN ticket_count END), 0) AS todayTickets,  ",
+     "rowsExamined": 90,
+     "rowsSent": 1,
+     "queryTimeMs": 1178.428
+    },
+    {
+     "sql": "SELECT IFNULL(SUM(CASE WHEN show_date = CURDATE() THEN box_office END), 0)   AS todayBoxOffice,                IFNULL(SUM(CASE WHEN show_date = CURDATE() THEN order_count END), 0)  AS todayOrders,                IFNULL(SUM(CASE WHEN show_date = CURDATE() THEN ticket_count END), 0) AS todayTickets,  ",
+     "rowsExamined": 90,
+     "rowsSent": 1,
+     "queryTimeMs": 1175.947
+    },
+    {
+     "sql": "SELECT IFNULL(SUM(CASE WHEN show_date = CURDATE() THEN box_office END), 0)   AS todayBoxOffice,                IFNULL(SUM(CASE WHEN show_date = CURDATE() THEN order_count END), 0)  AS todayOrders,                IFNULL(SUM(CASE WHEN show_date = CURDATE() THEN ticket_count END), 0) AS todayTickets,  ",
+     "rowsExamined": 90,
+     "rowsSent": 1,
+     "queryTimeMs": 1165.974
+    },
+    {
+     "sql": "SELECT IFNULL(SUM(CASE WHEN show_date = CURDATE() THEN box_office END), 0)   AS todayBoxOffice,                IFNULL(SUM(CASE WHEN show_date = CURDATE() THEN order_count END), 0)  AS todayOrders,                IFNULL(SUM(CASE WHEN show_date = CURDATE() THEN ticket_count END), 0) AS todayTickets,  ",
+     "rowsExamined": 90,
+     "rowsSent": 1,
+     "queryTimeMs": 1161.75
+    }
+   ]
+  }
+ ],
+ "explains": [
+  {
+   "name": "管理端订单列表（无筛选）",
+   "sql": "SELECT o.id FROM t_order o JOIN t_user u ON u.id=o.user_id JOIN t_schedule sc ON sc.id=o.schedule_id JOIN t_movie m ON m.id=sc.movie_id JOIN t_cinema c ON c.id=sc.cinema_id JOIN t_hall h ON h.id=sc.hall_id ORDER BY o.created_at DESC, o.id DESC LIMIT 10;",
+   "plan": [
+    "1\tSIMPLE\tu\tNULL\teq_ref\tPRIMARY\tPRIMARY\t8\tcinema_booking.o.user_id\t1\t100.00\tUsing index",
+    "1\tSIMPLE\tsc\tNULL\teq_ref\tPRIMARY,idx_hall_start,idx_movie_date,idx_cinema_date\tPRIMARY\t8\tcinema_booking.o.schedule_id\t1\t100.00\tNULL"
+   ]
+  },
+  {
+   "name": "管理端订单按手机号",
+   "sql": "SELECT o.id FROM t_order o JOIN t_user u ON u.id=o.user_id WHERE u.phone LIKE '%13900000201%' AND o.status=1 ORDER BY o.created_at DESC, o.id DESC LIMIT 10;",
+   "plan": [
+    "1\tSIMPLE\tu\tNULL\teq_ref\tPRIMARY\tPRIMARY\t8\tcinema_booking.o.user_id\t1\t14.29\tUsing where"
+   ]
+  },
+  {
+   "name": "票房视图聚合",
+   "sql": "SELECT s.show_date,c.id,c.name,m.id,m.title,COUNT(DISTINCT o.id),SUM(o.ticket_count),SUM(o.pay_amount) FROM t_order o JOIN t_schedule s ON s.id=o.schedule_id JOIN t_cinema c ON c.id=s.cinema_id JOIN t_movie m ON m.id=s.movie_id WHERE o.status IN (1,2) GROUP BY s.show_date,c.id,c.name,m.id,m.title;",
+   "plan": [
+    "1\tSIMPLE\tc\tNULL\teq_ref\tPRIMARY\tPRIMARY\t8\tcinema_booking.s.cinema_id\t1\t100.00\tNULL",
+    "1\tSIMPLE\tm\tNULL\teq_ref\tPRIMARY\tPRIMARY\t8\tcinema_booking.s.movie_id\t1\t100.00\tNULL"
+   ]
+  },
+  {
+   "name": "我的订单",
+   "sql": "SELECT * FROM t_order WHERE user_id=1 ORDER BY created_at DESC LIMIT 20;",
+   "plan": [
+    "1\tSIMPLE\tt_order\tNULL\tref\tidx_user_time\tidx_user_time\t8\tconst\t1\t100.00\tBackward index scan"
+   ]
+  },
+  {
+   "name": "日志分页",
+   "sql": "SELECT l.id FROM t_operation_log l LEFT JOIN t_admin a ON a.id=l.admin_id ORDER BY l.id DESC LIMIT 20;",
+   "plan": [
+    "1\tSIMPLE\ta\tNULL\teq_ref\tPRIMARY\tPRIMARY\t8\tcinema_booking.l.admin_id\t1\t100.00\tUsing index"
+   ]
+  }
+ ],
+ "cleanup": {
+  "orders": 0,
+  "operationLogs": 156,
+  "schedules": 35,
+  "movies": 24,
+  "perfUser": 0,
+  "baseline": {
+   "orders": 0,
+   "operationLogs": 156,
+   "schedules": 35,
+   "movies": 24
+  }
+ }
+}

@@ -54,6 +54,8 @@ public class OrderService {
     @Transactional(rollbackFor = Exception.class)
     public OrderVO create(Long userId, CreateOrderDTO dto) {
         userService.assertActive(userId);
+        // 先锁场次行：同场次并发下单串行化，避免 FK 的 S 锁与触发器 X 锁升级死锁
+        scheduleService.lockForOrder(dto.getScheduleId());
         ScheduleVO schedule = scheduleService.detail(dto.getScheduleId());
         if (schedule.getStartTime().isBefore(LocalDateTime.now())) {
             throw new BizException(ErrorCode.SCHEDULE_ENDED, "该场次已开场，无法购票");
@@ -134,6 +136,14 @@ public class OrderService {
         }
 
         return detail(userId, order.getId());
+    }
+
+    /**
+     * 支付前锁定订单行，同一订单的并发支付请求在此排队：
+     * 第一个事务提交后，其余事务读到已支付状态并返回 3005，不会重复写支付流水。
+     */
+    public void lockForPay(Long orderId, Long userId) {
+        orderMapper.lockById(orderId, userId);
     }
 
     public OrderVO detail(Long userId, Long orderId) {

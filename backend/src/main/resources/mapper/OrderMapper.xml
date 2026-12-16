@@ -222,4 +222,9 @@
         WHERE o.id = #{id}
     </select>
 
+
+    <select id="lockById" resultType="long">
+        SELECT id FROM t_order WHERE id = #{id} AND user_id = #{userId} FOR UPDATE
+    </select>
+
 </mapper>

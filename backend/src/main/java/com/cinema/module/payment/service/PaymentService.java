@@ -37,6 +37,8 @@ public class PaymentService {
     @Transactional(rollbackFor = Exception.class)
     public OrderVO pay(Long userId, PayDTO dto) {
         userService.assertActive(userId);
+        // 先锁订单行：同一订单的并发支付排队执行，避免重复支付与 FK/更新死锁
+        orderService.lockForPay(dto.getOrderId(), userId);
         OrderVO order = orderService.detail(userId, dto.getOrderId());
 
         if (order.getStatus() != 0) {

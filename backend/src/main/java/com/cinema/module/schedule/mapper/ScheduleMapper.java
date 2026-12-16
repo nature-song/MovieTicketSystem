@@ -25,6 +25,9 @@ public interface ScheduleMapper {
 
     ScheduleVO selectById(@Param("id") Long id);
 
+    /** 锁定场次行（SELECT ... FOR UPDATE），用于下单时串行化同场次的库存更新 */
+    Long lockById(@Param("id") Long id);
+
     List<SeatVO> selectSeatMap(@Param("scheduleId") Long scheduleId);
 
     List<SeatVO> selectSeatsByIds(@Param("scheduleId") Long scheduleId,

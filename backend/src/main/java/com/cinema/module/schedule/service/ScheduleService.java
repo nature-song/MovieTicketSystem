@@ -34,6 +34,14 @@ public class ScheduleService {
         return list;
     }
 
+    /**
+     * 下单前锁定场次行。同一场次的并发下单在这里排队，
+     * 避免 t_order 外键的 S 锁与 seat_sold 触发器的 X 锁互相升级造成死锁。
+     */
+    public void lockForOrder(Long scheduleId) {
+        scheduleMapper.lockById(scheduleId);
+    }
+
     public ScheduleVO detail(Long id) {
         ScheduleVO vo = scheduleMapper.selectById(id);
         if (vo == null) {
