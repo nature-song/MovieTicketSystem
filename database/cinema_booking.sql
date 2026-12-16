@@ -834,6 +834,10 @@ INSERT INTO t_user_coupon (user_id, coupon_id, status) VALUES
     (3, 4, 0),
     (4, 1, 0), (5, 1, 0);
 
+-- 按实际领取数量重算剩余可领：remain_qty = total_qty − 已领取数量
+UPDATE t_coupon c
+SET c.remain_qty = GREATEST(c.total_qty - (SELECT COUNT(*) FROM t_user_coupon uc WHERE uc.coupon_id = c.id), 0);
+
 -- 7.10 场次：按执行当天为基准，生成未来 7 天、每个影厅每天 3 个时段
 --      这样无论哪天执行脚本，都有可售场次；若隔一段时间数据过期，运行 refresh_demo.sql 即可刷新
 INSERT INTO t_schedule (schedule_no, cinema_id, hall_id, movie_id, show_date, start_time, end_time,

@@ -19,8 +19,10 @@ cmd /c "type `"$Refresh`" | `"$Mysql`" -u root -p123456 --default-character-set=
 
 $sql = @"
 USE cinema_booking;
-UPDATE t_coupon SET remain_qty = total_qty;
 DELETE FROM t_user_coupon WHERE id > 8;
+-- 删除测试期间在管理端新建的券模板（种子券为 1~4），并按已领取数量重算剩余可领
+DELETE FROM t_coupon WHERE id > 4;
+UPDATE t_coupon c SET remain_qty = GREATEST(c.total_qty - (SELECT COUNT(*) FROM t_user_coupon uc WHERE uc.coupon_id = c.id), 0);
 DELETE FROM t_user WHERE phone LIKE '139%';
 DELETE FROM t_cinema WHERE id > 3 AND NOT EXISTS (SELECT 1 FROM t_schedule s WHERE s.cinema_id = t_cinema.id);
 -- 卖品订单与库存复位

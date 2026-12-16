@@ -128,6 +128,12 @@ const router = createRouter({
           meta: { title: '卖品管理' },
         },
         {
+          path: 'coupons',
+          name: 'adminCoupons',
+          component: () => import('@/views/admin/AdminCouponView.vue'),
+          meta: { title: '优惠券管理' },
+        },
+        {
           path: 'refunds',
           name: 'adminRefunds',
           component: () => import('@/views/admin/AdminRefundView.vue'),

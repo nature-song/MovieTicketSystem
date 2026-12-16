@@ -29,6 +29,14 @@ const OP_TEXT: Record<string, string> = {
   ORDER_CANCEL: '代客取消订单',
   ORDER_VERIFY: '核销取票码',
   REFUND_AUDIT: '退票审核',
+  CONCESSION_PRODUCT: '编辑卖品',
+  CONCESSION_VERIFY: '核销卖品订单',
+  COUPON_CREATE: '新建优惠券',
+  COUPON_UPDATE: '编辑优惠券',
+  COUPON_STATUS: '优惠券上下架',
+  ADMIN_CREATE: '新增管理员',
+  ADMIN_STATUS: '管理员启停',
+  ADMIN_PASSWORD: '重置管理员密码',
 }
 
 async function load() {

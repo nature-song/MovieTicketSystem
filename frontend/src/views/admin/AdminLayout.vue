@@ -16,7 +16,7 @@ onMounted(() => {
   }
 })
 
-const MENUS = [
+const MENUS: { label: string; path: string; superOnly?: boolean }[] = [
   { label: '概览', path: '/admin' },
   { label: '影片管理', path: '/admin/movies' },
   { label: '影院管理', path: '/admin/cinemas' },
@@ -25,12 +25,15 @@ const MENUS = [
   { label: '订单管理', path: '/admin/orders' },
   { label: '退票审核', path: '/admin/refunds' },
   { label: '卖品管理', path: '/admin/concessions' },
+  { label: '优惠券管理', path: '/admin/coupons', superOnly: true },
   { label: '操作日志', path: '/admin/logs' },
   { label: '数据统计', path: '/admin/stats' },
   { label: '用户管理', path: '/admin/users' },
   { label: '评论管理', path: '/admin/comments' },
-  { label: '管理员账号', path: '/admin/accounts' },
+  { label: '管理员账号', path: '/admin/accounts', superOnly: true },
 ]
+
+const menus = computed(() => MENUS.filter((m) => !m.superOnly || store.admin?.role === 2))
 
 const pageTitle = computed(() => (route.meta.title as string | undefined) ?? '管理后台')
 
@@ -58,7 +61,7 @@ function handleLogout() {
 
       <nav class="flex-1 space-y-0.5 p-3">
         <RouterLink
-          v-for="m in MENUS"
+          v-for="m in menus"
           :key="m.path"
           :to="m.path"
           class="block rounded-lg px-3 py-2 text-sm text-slate-300 transition hover:bg-white/10 hover:text-white"
