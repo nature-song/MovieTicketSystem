@@ -23,7 +23,7 @@ for p in reader.pages:
 print("PDF 页数:", len(pages))
 
 # 正文起始页：包含前言第一段特征句
-marker = "这份实践报告是《数据库系统实践》课程设计"
+marker = "我在三个选题里选了任务一"
 body_start = None
 for i, t in enumerate(pages):
     if marker in t:
