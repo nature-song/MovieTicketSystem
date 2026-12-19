@@ -1,6 +1,9 @@
 # -*- coding: utf-8 -*-
 """
-生成《数据库系统实践》答辩 PPT（约 4 分钟，9 页主讲 + 3 页备查）。
+生成《数据库系统实践》答辩 PPT（约 4 分钟，9 页主讲 + 4 页备查）。
+
+叙事主线：主要工作 → 数据库设计 → 规则下沉 → 扩展不改核心 → 死锁修复 → 实测 → 质量与边界。
+亮点顺序（与答辩人口径一致）：实测驱动 → 死锁定位与修复 → 扩展不改核心代码。
 
 运行：python scripts/tools/生成答辩PPT.py
 输出：docs/10-答辩PPT/8208240230-宋子谦-答辩PPT.pptx
@@ -246,13 +249,13 @@ def slide_cover(prs):
     text(s, 0.62, 0.86, 7.2, 0.3, "数据库系统实践 · 课程设计答辩", size=11, color="F3B574", bold=True, after=0)
     text(s, 0.62, 1.62, 8.2, 0.95, "影院订票管理系统", size=46, color="FFFFFF", bold=True, line=1.0, after=0)
     text(s, 0.62, 2.66, 8.1, 0.85,
-         ["从 19 张表到 10 万订单：", "一套影院票务系统的数据库设计、并发控制与性能实测"],
+         ["主要工作与三个亮点：实测驱动、死锁修复、扩展不改核心", "——一套影院票务系统的数据库设计与并发控制实践"],
          size=17, color="C7D2E3", line=1.35, after=0)
     rect(s, 0.62, 3.82, 1.35, 0.035, fill=AMBER)
     text(s, 0.62, 4.18, 8.0, 0.34,
          "学号 8208240230　　宋子谦　　计科 2406　　指导教师 盛津芳",
          size=12.5, color="AEBBD0", after=0)
-    text(s, 0.62, 4.66, 7.0, 0.3, "2026 年 12 月 · 第 16 周答辩", size=11, color="7C8CA6", after=0)
+    text(s, 0.62, 4.66, 7.0, 0.3, "2026 年 12 月", size=11, color="7C8CA6", after=0)
     # 底部技术标签
     tags = ["MySQL 8.0", "Spring Boot 3.5", "MyBatis", "Vue 3 + TS", "JWT + BCrypt"]
     x = 0.62
@@ -264,7 +267,7 @@ def slide_cover(prs):
 
     # 右侧数字面板
     rect(s, 8.42, 1.42, 4.12, 4.72, fill=DARK_CARD, line=DARK_LINE, radius=0.055)
-    text(s, 8.72, 1.68, 3.6, 0.26, "数据库设计的关键数字", size=10, color="F3B574", bold=True, after=0)
+    text(s, 8.72, 1.68, 3.6, 0.26, "本次实践的关键数字", size=10, color="F3B574", bold=True, after=0)
     rect(s, 8.72, 2.02, 3.52, 0.008, fill=DARK_LINE)
     stats = [
         ("19", "张基表 · 71 个索引", "3 视图 · 4 触发器 · 2 存储过程 · 1 事件"),
@@ -277,9 +280,9 @@ def slide_cover(prs):
         text(s, 8.72, yy, 1.28, 0.44, num, size=25, color="FFFFFF", bold=True, after=0)
         text(s, 10.02, yy + 0.02, 2.4, 0.26, lab, size=10.5, color="E2E8F0", bold=True, after=0)
         text(s, 10.02, yy + 0.29, 2.45, 0.24, sub, size=8.2, color="8194AE", after=0)
-    text(s, 8.72, 6.28, 3.6, 0.26, "真实系统 · 2026-12-18 运行截图见第 2 页", size=8.5, color="7C8CA6", after=0)
+    text(s, 8.72, 6.28, 3.6, 0.26, "真实可运行系统：观众端 + 管理端", size=8.5, color="7C8CA6", after=0)
 
-    add_notes(s, '[0:00–0:10] 各位老师好，我是计科 2406 的宋子谦，题目是影院订票管理系统。下面用四分钟汇报主要工作、数据库设计、并发与性能实测。')
+    add_notes(s, '[0:00–0:10] 各位老师好，我是计科 2406 的宋子谦，题目是影院订票管理系统。四分钟里我主要讲做了什么、数据库怎么设计，以及三个亮点：实测、死锁修复和扩展不改核心。')
     return s
 
 
@@ -288,7 +291,7 @@ def slide_cover(prs):
 # =====================================================================
 def slide_overview(prs):
     s = new_slide(prs)
-    header(s, "01 / 项目概览", "项目概览：两条业务线，共用一套数据库", "02 / 09")
+    header(s, "01 / 主要工作", "主要工作：观众购票 + 影院经营，共用一套数据库", "02 / 09")
 
     # 左：业务线
     text(s, ML, 1.58, 5.8, 0.3, "两个角色 · 两条主线", size=11, color=AMBER_DARK, bold=True, after=0)
@@ -324,9 +327,12 @@ def slide_overview(prs):
           {"runs": [("头像 · 领券中心 · 智能排片 · 操作日志", {"size": 9, "color": "6B4A25"})], "after": 0}],
          size=9, line=1.22, after=0)
 
-    text(s, ML, 5.98, 5.8, 0.28,
+    text(s, ML, 5.86, 5.8, 0.26,
+         "前后端分离 · 15 个业务模块 · 88 个接口 · 27 个页面",
+         size=8.8, color=INK2, bold=True, after=0)
+    text(s, ML, 6.14, 5.8, 0.28,
          "演示库：3 影院 · 18 影厅 · 1880 座 · 24 部影片 · 35 场 · 6 笔票务订单 · 1 笔卖品订单",
-         size=8.5, color=MUTED, after=0)
+         size=8.2, color=MUTED, after=0)
 
     # 右：四张真实截图
     shots = [
@@ -342,114 +348,67 @@ def slide_overview(prs):
         rect(s, cx - 0.05, cy - 0.05, w + 0.1, h + 0.1, fill=CARD, line=LINE, radius=0.04)
         pic(s, path, cx, cy, w, h, border=False, crop_bottom=crop)
         pill(s, cx + 0.08, cy + 0.08, 0.44 + len(label) * 0.135, 0.27, label, fill=INK, color="FFFFFF", size=7.8)
-    text(s, 6.72, 5.82, 5.8, 0.26, "真实运行界面 · 2026-12-18 无头 Chrome 截图（未修图，控制台 0 报错）",
+    text(s, 6.72, 5.82, 5.8, 0.26, "系统真实运行界面：首页 · 选座用券 · 管理端排片 · 数据统计",
          size=8.5, color=MUTED, after=0)
 
     footer(s)
-    add_notes(s, '[0:10–0:35] 系统有观众购票和影院经营两条线。需求清单 42 项：完成 30 项、部分 5 项、未做 7 项；高优先级 22 项里 20 项完整。另外补了卖品、多城市、券模板管理等 8 个扩展。右侧是真实界面，这一页不展开演示。')
+    add_notes(s, '[0:10–0:40] 系统分观众购票和影院经营两条线，右边是真实运行界面。需求清单 42 项完成 30 项、部分 5 项，高优先级 22 项里 20 项完整；另外做了卖品、多城市、券模板管理等扩展。技术上是前后端分离，15 个业务模块、88 个接口。')
     return s
 
 
 # =====================================================================
 #  Slide 3  架构
 # =====================================================================
-def slide_arch(prs):
+def slide_extension(prs):
     s = new_slide(prs)
-    header(s, "02 / 系统架构", "架构：前后端分离，业务按 15 个模块拆开", "03 / 09")
+    header(s, "04 / 扩展与维护", "亮点：加功能不改核心——卖品、多城市、券模板", "05 / 09")
 
-    layers = [
-        (1.60, 0.86, "展示层", [
-            ("观众端", "Vue 3 + TS + Tailwind + Naive UI（11 页）"),
-            ("管理端", "后台布局 + 15 个页面（14 个菜单，按角色过滤）"),
-        ]),
-        (2.58, 0.86, "接入层", [
-            ("请求入口", "Axios 双令牌 · Vite 代理 /api → 8080"),
-            ("安全与规范", "JWT 拦截 · AdminGuard 影院范围 · 统一响应"),
-        ]),
-        (3.56, 1.12, "应用层", [
-            ("Controller → Service → Mapper", "15 个业务模块：auth · movie · cinema · schedule · order · payment · refund · coupon · member · comment · concession · stats · adminlog 等"),
-            ("", "事务、校验、状态机集中在 Service；跨模块只调 Service，SQL 只写在 Mapper XML"),
-        ]),
-        (4.80, 0.96, "数据层", [
-            ("MySQL 8.0 InnoDB", "19 表 · 3 视图 · 4 触发器 · 2 存储过程 · 1 事件 · 71 索引 · 24 外键"),
-            ("MyBatis XML", "16 个 Mapper XML；SQL 全部 #{} 参数化"),
-        ]),
+    cards = [
+        ("卖品系统 · 方案 B", "3 张新表，独立成单",
+         "商品 / 卖品订单 / 卖品明细独立状态机与取货码；不塞进 t_order，避免把“没有座位、没有锁座、没有开场前退票”的流程硬塞进票务状态机。", AMBER_DARK, AMBER_SOFT),
+        ("多城市", "只加字段与查询条件",
+         "t_cinema 增加 city 字段，顶栏城市切换并持久化；影院、场次按城市过滤，接口与页面同步支持。", TEAL, TEAL_SOFT),
+        ("券模板管理（F-37）", "复用 t_coupon，新增管理端",
+         "新增管理端接口与页面，支持新建、编辑、停发；“已领取锁定”规则防止模板被改后历史券口径变化。", BLUE, BLUE_SOFT),
     ]
-    for y, h, label, cards in layers:
-        rect(s, ML, y, 0.78, h, fill=INK, line=None, radius=0.1)
-        text(s, ML, y, 0.78, h, label, size=9.5, color="FFFFFF", bold=True, align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE, after=0)
-        if len(cards) == 2:
-            for j, (t1, t2) in enumerate(cards):
-                cx = ML + 0.9 + j * 3.08
-                rect(s, cx, y, 2.98, h, fill=CARD, line=LINE, radius=0.07)
-                text(s, cx + 0.16, y + 0.1, 2.68, h - 0.16,
-                     [{"runs": [(t1, {"size": 9.8, "bold": True, "color": INK})], "after": 2},
-                      {"runs": [(t2, {"size": 8.2, "color": MUTED})], "after": 0}],
-                     size=9, line=1.22, after=0)
-        else:
-            rect(s, ML + 0.9, y, 6.06, h, fill=CARD, line=LINE, radius=0.07)
-            text(s, ML + 1.06, y + 0.11, 5.78, h - 0.16,
-                 [{"runs": [(cards[0][0], {"size": 9.8, "bold": True, "color": INK})], "after": 2},
-                  {"runs": [(cards[0][1], {"size": 8.2, "color": MUTED})], "after": 2},
-                  {"runs": [(cards[1][1], {"size": 8.2, "color": MUTED})], "after": 0}],
-                 size=9, line=1.22, after=0)
+    yy = 1.62
+    for title, sub, desc, col, soft in cards:
+        rect(s, ML, yy, 6.5, 1.5, fill=CARD, line=LINE, radius=0.07)
+        rect(s, ML, yy, 0.07, 1.5, fill=col, line=None, radius=0.5)
+        text(s, ML + 0.22, yy + 0.14, 6.1, 0.28, title, size=11.5, color=INK, bold=True, after=0)
+        text(s, ML + 0.22, yy + 0.46, 6.1, 0.26, sub, size=9.2, color=col, bold=True, after=0)
+        text(s, ML + 0.22, yy + 0.78, 6.06, 0.62, desc, size=8.6, color=MUTED, line=1.25, after=0)
+        yy += 1.66
 
-    # 请求链路
-    rect(s, ML, 5.92, 6.96, 0.78, fill=BLUE_SOFT, line=None, radius=0.07)
-    text(s, ML + 0.16, 6.0, 6.66, 0.66,
-         [{"runs": [("一次请求：", {"size": 8.8, "bold": True, "color": BLUE}),
-                    ("页面 → api/ → Axios → Vite 代理 → JWT 拦截", {"size": 8.8, "color": "2F4E6B"})], "after": 1},
-          {"runs": [("Controller → Service → Mapper → MySQL → 统一响应 R", {"size": 8.8, "color": "2F4E6B"})], "after": 0}],
-         size=8.8, line=1.28, after=0)
-
-    # 右侧三块
-    # 卡片 1：为什么这么分
-    rect(s, 7.78, 1.58, 4.93, 1.95, fill=CARD, line=LINE, radius=0.07)
-    text(s, 7.96, 1.70, 4.6, 0.28, "为什么这么分", size=10, color=AMBER_DARK, bold=True, after=0)
+    # 右：为什么能做到不改核心
+    rx, rw = 7.42, 5.29
+    rect(s, rx, 1.62, rw, 3.06, fill=CARD, line=LINE, radius=0.07)
+    text(s, rx + 0.2, 1.76, rw - 0.4, 0.28, "为什么能做到“不改核心”", size=11, color=AMBER_DARK, bold=True, after=0)
     why = [
-        ("依赖只向下", "Controller 不碰 Mapper，金额与状态只在 Service 算"),
-        ("跨模块只调 Service", "加卖品、多城市、券模板管理，没有改票务核心代码"),
-        ("目的", "88 个接口、15 个模块，改一处不牵动别处"),
+        ("只加不改", "新功能优先新表、新字段、新模块，不改变既有表的语义与约束。"),
+        ("分层收益", "Controller → Service → Mapper，跨模块只调 Service；卖品接入时票务核心代码未改。"),
+        ("数据库同一原则", "卖品 3 表只挂在影院、用户上，不动 t_order / t_order_item 的唯一索引与触发器。"),
     ]
-    yy = 2.06
+    yy = 2.16
     for t1, t2 in why:
-        text(s, 7.96, yy, 4.58, 0.46,
-             [{"runs": [("· " + t1, {"size": 9.2, "bold": True, "color": INK2})], "after": 0},
-              {"runs": [(t2, {"size": 8.2, "color": MUTED})], "after": 0}],
-             size=9, line=1.2, after=0)
-        yy += 0.48
+        text(s, rx + 0.2, yy, rw - 0.4, 0.78,
+             [{"runs": [("· " + t1, {"size": 9.8, "bold": True, "color": INK})], "after": 2},
+              {"runs": [(t2, {"size": 8.8, "color": MUTED})], "after": 0}],
+             size=9, line=1.25, after=0)
+        yy += 0.82
 
-    # 卡片 2：技术栈
-    rect(s, 7.78, 3.65, 4.93, 1.22, fill=CARD, line=LINE, radius=0.07)
-    text(s, 7.96, 3.77, 4.6, 0.28, "技术栈", size=10, color=AMBER_DARK, bold=True, after=0)
-    chips = ["MySQL 8.0", "Spring Boot 3.5", "Java 17", "MyBatis XML", "Vue 3 + TS", "JWT + BCrypt", "ECharts"]
-    cx, cy = 7.96, 4.14
-    for chip in chips:
-        w = 0.22 + len(chip) * 0.078
-        if cx + w > 12.62:
-            cx = 7.96
-            cy += 0.36
-        rect(s, cx, cy, w, 0.3, fill="F1F5F9", line=None, radius=0.5)
-        text(s, cx, cy, w, 0.3, chip, size=7.6, color=INK2, align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE, after=0)
-        cx += w + 0.08
+    rect(s, rx, 4.86, rw, 1.32, fill=INK, line=None, radius=0.07)
+    text(s, rx + 0.22, 5.0, rw - 0.44, 0.3, "改动量", size=9.5, color="F3B574", bold=True, after=0)
+    text(s, rx + 0.22, 5.32, rw - 0.44, 0.72,
+         [{"runs": [("新增 3 表 + 独立接口与页面；", {"size": 10.5, "color": "FFFFFF", "bold": True})], "after": 2},
+          {"runs": [("票务核心代码 0 行修改，回归测试保持全绿。", {"size": 10.5, "color": "F3B574", "bold": True})], "after": 0}],
+         size=10.5, line=1.3, after=0)
 
-    # 卡片 3：工程规模
-    rect(s, 7.78, 4.99, 4.93, 1.74, fill=CARD, line=LINE, radius=0.07)
-    text(s, 7.96, 5.11, 4.6, 0.28, "工程规模（2026-12 统计）", size=10, color=AMBER_DARK, bold=True, after=0)
-    scale = [
-        ("162 个 Java 文件", "约 6200 行，15 个业务模块"),
-        ("68 个前端文件", "约 8700 行，27 个页面、28 条路由"),
-        ("88 个接口", "设计报告 42 个实现 41 个 + 扩展 47 个"),
-    ]
-    yy = 5.46
-    for t1, t2 in scale:
-        text(s, 7.96, yy, 4.58, 0.42,
-             [{"runs": [("· " + t1, {"size": 9.2, "bold": True, "color": INK2})], "after": 0},
-              {"runs": [(t2, {"size": 8.2, "color": MUTED})], "after": 0}],
-             size=9, line=1.2, after=0)
-        yy += 0.42
+    text(s, ML, 6.5, 12.0, 0.3,
+         "架构依据：前后端分离、15 个业务模块、88 个接口；扩展遵循同一套分层与“只加不改”约定（见 ARCHITECTURE.md）。",
+         size=8.4, color=MUTED, after=0)
     footer(s)
-    add_notes(s, '[0:35–0:55] 架构前后端分离：后端 Controller、Service、Mapper 五层，15 个业务模块；跨模块只调 Service，SQL 都写在 MyBatis XML 里，方便看执行计划。所以后来加卖品、多城市、券模板，票务代码一行没改。')
+    add_notes(s, '[1:40–2:10] 第三个亮点是扩展不改核心。卖品按方案 B 用三张新表独立成单，不塞进票务订单；多城市只加字段和查询条件；券模板管理复用原表、只加管理端。因为分层和“只加不改”的约定，票务核心代码零修改，回归测试依然全绿。')
     return s
 
 
@@ -458,7 +417,7 @@ def slide_arch(prs):
 # =====================================================================
 def slide_db_design(prs):
     s = new_slide(prs)
-    header(s, "03 / 数据库设计", "数据库设计：19 张表，5 个业务域", "04 / 09")
+    header(s, "02 / 数据库设计", "数据库设计：19 张表，5 个业务域", "03 / 09")
 
     def panel(x, y, w, h, title, tables, sub, color=TEAL, soft=TEAL_SOFT, dashed=False):
         rect(s, x, y, w, h, fill=CARD, line=(color if not dashed else AMBER), radius=0.07,
@@ -535,7 +494,7 @@ def slide_db_design(prs):
          size=8.2, color=MUTED, after=0)
 
     footer(s)
-    add_notes(s, '[0:55–1:25] 数据库 19 张表，分 5 个业务域；卖品 3 张表按方案 B 独立成单，不塞进票务订单状态机。主键用自增，订单号、取票码用唯一索引；整体 3NF，有两处有意的快照冗余：订单明细存单价和优惠分摊、卖品明细存名称和价格，改价不影响历史订单。')
+    add_notes(s, '[0:40–1:05] 数据库 19 张表按业务域分五块，交易是核心。主键用自增，订单号、取票码等业务编号另建唯一索引；整体 3NF，只有两处有意的快照冗余——订单明细存下单时单价与优惠分摊、卖品明细存名称价格，改价不影响历史订单。')
     return s
 
 
@@ -544,7 +503,7 @@ def slide_db_design(prs):
 # =====================================================================
 def slide_constraints(prs):
     s = new_slide(prs)
-    header(s, "04 / 关键设计", "把规则写进数据库：唯一索引、触发器、存储过程", "05 / 09")
+    header(s, "03 / 关键设计", "把规则写进数据库：唯一索引、触发器、存储过程", "04 / 09")
 
     chips = [("19", "基表"), ("71", "索引"), ("24", "外键"), ("14", "CHECK"), ("4", "触发器"), ("2", "存储过程"), ("1", "定时事件"), ("3", "视图")]
     cw = (CW - 0.7) / 8
@@ -603,7 +562,7 @@ def slide_constraints(prs):
          size=8.8, line=1.25, after=0)
 
     footer(s)
-    add_notes(s, '[1:25–2:05] 关键规则我尽量落到数据库：防超卖用 (schedule_id, seat_id, hold_flag) 唯一索引，占用时 hold_flag 为 1，取消或退款置 NULL，历史明细保留；锁座靠过期时间加每分钟事件；积分、会员升级、评论评分、座位释放交给触发器；退票审核和批量排片是存储过程。代价是触发器不好调试。')
+    add_notes(s, '[1:05–1:40] 设计上最关键的一点是把规则尽量落到数据库：防超卖靠 (schedule_id, seat_id, hold_flag) 唯一索引，占用为 1、取消或退款置 NULL，既防重又保留历史；锁座 15 分钟由每分钟事件清理；积分、会员升级、评分、座位释放交给触发器；退票审核和批量排片用存储过程保证事务。这样换个入口改数据也不会漏。')
     return s
 
 
@@ -612,7 +571,7 @@ def slide_constraints(prs):
 # =====================================================================
 def slide_concurrency(prs):
     s = new_slide(prs)
-    header(s, "05 / 并发与正确性", "并发：先被死锁绊住，再把它修掉", "06 / 09")
+    header(s, "05 / 并发与正确性", "亮点：死锁根因定位与修复——先锁父行，消除锁升级", "06 / 09")
 
     # 左：正确性
     text(s, ML, 1.58, 4.6, 0.28, "并发正确性 5 项（全部通过）", size=10.5, color=TEAL, bold=True, after=0)
@@ -694,7 +653,7 @@ def slide_concurrency(prs):
         yy += 0.35
 
     footer(s)
-    add_notes(s, '[2:05–2:45] 并发测试先踩了死锁：下单时外键给场次行加 S 锁，触发器又要 X 锁更新 seat_sold，两边互相等；支付同理。修复是下单先锁场次行、支付先锁订单行。修复后：10 人抢 1 座成功 1、冲突 9；10 并发支付只有 1 条流水；10 人不同座 10/10、139 毫秒。代价是同场次下单串行化。')
+    add_notes(s, '[2:10–2:55] 第二个亮点是死锁的定位与修复。下单时外键先给场次行加 S 锁，触发器又要 X 锁更新 seat_sold，两个事务各持 S 锁再等 X 锁就互相等待，支付同理。修复是事务第一步先 SELECT FOR UPDATE 锁住父行，后续复用同一把 X 锁。同一套脚本复跑：修复前 10 人不同座只有 2 单成功、8 起死锁；修复后 10 单全成、139 毫秒，抢座仍由唯一索引兜底。')
     return s
 
 
@@ -703,7 +662,7 @@ def slide_concurrency(prs):
 # =====================================================================
 def slide_perf(prs):
     s = new_slide(prs)
-    header(s, "06 / 性能实测与优化", "性能：100 并发稳，10 万单暴露慢查询", "07 / 09")
+    header(s, "06 / 性能实测", "亮点：实测驱动——100 并发稳定，10 万单暴露优化点", "07 / 09")
 
     # 左图
     rect(s, ML, 1.58, 5.82, 2.86, fill=CARD, line=LINE, radius=0.06)
@@ -725,31 +684,22 @@ def slide_perf(prs):
     text(s, 6.73, 4.08, 5.8, 0.26, "用户端浏览 15~30 ms；管理端订单 0.87~2.25 s；统计 0.8~1.4 s",
          size=8.5, color=MUTED, after=0)
 
-    # 底部优化卡片
-    cards = [
-        ("P0 · 订单列表", "870 ms → 10~30 ms",
-         "加 (created_at, id) 与 (status, created_at)；日期由 DATE(created_at) 改范围条件。"
-         "原因：无 created_at 索引，t_order 全表 9.9 万行 + filesort，单条慢 SQL 1.93 s、扫描 50 万行。"),
-        ("P0 · 统计接口", "1.4 s → <50 ms",
-         "按天汇总表，或对视图结果缓存 5 分钟。原因：概览/票房/排行每次实时 JOIN 10 万订单，"
-         "2 万场次全表 + 临时表 + filesort。"),
-        ("P1 · 我的订单 / 手机号", "474 ms → 30~50 ms",
-         "countByQuery 去掉 4 表 JOIN 并加 (user_id, status) 覆盖索引；手机号改精确/前缀匹配，"
-         "避免 LIKE '%…%'（2.25 s → 约 20 ms）。"),
-    ]
-    for i, (badge, big, desc) in enumerate(cards):
-        cx = ML + i * 4.08
-        rect(s, cx, 4.58, 3.94, 1.86, fill=CARD, line=LINE, radius=0.06)
-        pill(s, cx + 0.14, 4.68, 0.34 + len(badge) * 0.13, 0.28, badge, fill=AMBER_SOFT, color=AMBER_DARK, size=8.2)
-        text(s, cx + 0.14, 5.02, 3.66, 0.34, big, size=14, color=INK, bold=True, after=0)
-        text(s, cx + 0.14, 5.42, 3.66, 0.92, desc, size=8.2, color=MUTED, line=1.24, after=0)
+    # 底部：实测结论与优化去向（弱化未落地的优化细节，完整清单见备查 B）
+    rect(s, ML, 4.58, 12.09, 1.32, fill=CARD, line=LINE, radius=0.06)
+    text(s, ML + 0.2, 4.7, 11.7, 0.28, "实测说明了什么", size=10.5, color=AMBER_DARK, bold=True, after=0)
+    text(s, ML + 0.2, 5.04, 11.66, 0.74,
+         [{"runs": [("· 读链路在 100 并发下零错误；10 万订单下观众端浏览仍是 15~30 ms，慢的主要集中在管理端订单与统计。", {"size": 9.2, "color": BODY})], "after": 3},
+          {"runs": [("· 慢查询已用执行计划定位到具体原因（缺索引、DATE() 失效、前导 % LIKE、统计实时聚合），优化清单与预期见备查 B。", {"size": 9.2, "color": BODY})], "after": 0}],
+         size=9.2, line=1.3, after=0)
 
-    text(s, ML, 6.58, 12.05, 0.32,
-         "本轮已落地：死锁修复（正确性问题）。索引、汇总表等优化已给出方案与预期，未在答辩前改表，列为后续第一批。",
-         size=8.6, color=AMBER_DARK, after=0)
+    rect(s, ML, 6.06, 12.09, 0.56, fill=TEAL_SOFT, line=None, radius=0.06)
+    text(s, ML + 0.2, 6.16, 11.66, 0.36,
+         [{"runs": [("本轮优先修正确性（死锁）；", {"size": 9, "bold": True, "color": TEAL}),
+                    ("性能优化按清单后续落地并复跑 10 万单验证，不在答辩前临时改表。", {"size": 9, "color": "285E59"})], "after": 0}],
+         size=9, line=1.2, after=0)
 
     footer(s)
-    add_notes(s, "[2:45–3:35] 性能上，100 并发读零错误，混合 1150 QPS、P95 161 毫秒。造了 2 万场、10 万订单、20 万日志后，用户端仍 15 到 30 毫秒，但管理端订单 0.87 到 2.25 秒、统计 0.8 到 1.4 秒。慢 SQL 定位到：订单列表无 created_at 索引、全表加 filesort；日期用 DATE() 失效；手机号 LIKE '%'；统计视图实时聚合；count 带了无用 JOIN。方案是 P0 加索引和汇总表、P1 count 去 JOIN、手机号前缀匹配；本轮只落地死锁修复。")
+    add_notes(s, '[2:55–3:30] 第一个亮点是实测驱动。100 并发读全部零错误，混合场景约 1150 QPS、P95 161 毫秒。我又造了 2 万场、10 万订单和 20 万日志：观众端浏览仍是十几到三十毫秒，但管理端订单和统计慢到秒级。慢查询已经用执行计划定位到缺索引、DATE 函数失效、前导百分号 LIKE 等原因，优化清单放在备查页，本轮优先保证正确性。')
     return s
 
 
@@ -758,7 +708,7 @@ def slide_perf(prs):
 # =====================================================================
 def slide_quality(prs):
     s = new_slide(prs)
-    header(s, "07 / 质量保障与不足", "测试与边界：哪些有证据，哪些还没做", "08 / 09")
+    header(s, "07 / 质量与边界", "质量与边界：证据可复现，边界说清楚", "08 / 09")
 
     text(s, ML, 1.58, 5.9, 0.28, "已经有的证据", size=10.5, color=TEAL, bold=True, after=0)
     ev = [
@@ -781,31 +731,32 @@ def slide_quality(prs):
                     ("测试脚本、原始结果 JSON、测试报告、性能测试报告、53 页实践报告都在仓库；数据带标记，结束自动清理。", {"size": 8.5, "color": "285E59"})], "after": 0}],
          size=8.5, line=1.25, after=0)
 
-    # 右：不足
+    # 右：边界与下一步（详细清单放备查 D，正文只保留结论）
     rx = 6.95
-    text(s, rx, 1.58, 5.76, 0.28, "还没做好 / 还没验证", size=10.5, color=RED, bold=True, after=0)
-    blocks = [
-        ("未实现 7 项", "F-03 找回密码（中优先级）；F-12 连座推荐、F-21 点赞举报、F-22 我的评论、F-23 站内消息、F-35 订单导出、F-41 时段热度（均为低优先级）。"),
-        ("部分实现 5 项", "注册/登录缺验证码与失败锁定；积分只累计不能抵扣；会员等级/积分不能手工调整；会员消费分析只有视图没有页面。"),
-        ("未验证", "200 并发、200 场批量排片计时、Firefox / Edge / 手机端、真实网络延迟；并发压测与服务端同机。"),
-        ("安全与优化待补", "数据库仍用 root 账号；令牌无版本号/撤销；登录无限流；P0/P1 索引与汇总表未落地。"),
-    ]
-    yy = 1.98
-    for tag, desc in blocks:
-        pw = 0.44 + len(tag) * 0.13
-        rect(s, rx, yy, 5.76, 0.88, fill=CARD, line=LINE, radius=0.07)
-        pill(s, rx + 0.14, yy + 0.14, pw, 0.28, tag, fill=RED_SOFT, color=RED, size=8.2)
-        text(s, rx + 0.14 + pw + 0.12, yy + 0.14, 5.76 - 0.14 - pw - 0.2, 0.64, desc, size=8.5, color=BODY, line=1.25, after=0)
-        yy += 0.98
+    text(s, rx, 1.58, 5.76, 0.28, "边界与下一步", size=10.5, color=AMBER_DARK, bold=True, after=0)
+    rect(s, rx, 1.98, 5.76, 1.62, fill=CARD, line=LINE, radius=0.07)
+    text(s, rx + 0.2, 2.12, 5.36, 1.34,
+         [{"runs": [("· 未实现 7 项中 6 项为低优先级，唯一中优先级是找回密码；", {"size": 9.4, "color": BODY})], "after": 3},
+          {"runs": [("· 200 并发、移动端与多浏览器尚未验证，压测与服务端同机；", {"size": 9.4, "color": BODY})], "after": 3},
+          {"runs": [("· 性能优化与安全加固列入后续，不在答辩前临时改表。", {"size": 9.4, "color": BODY})], "after": 0}],
+         size=9.4, line=1.35, after=0)
 
-    rect(s, rx, 5.96, 5.76, 0.7, fill=AMBER_SOFT, line=None, radius=0.07)
-    text(s, rx + 0.16, 6.04, 5.46, 0.54,
-         [{"runs": [("下一步：", {"size": 8.8, "bold": True, "color": AMBER_DARK}),
-                    ("① 先落 P0/P1 索引与汇总表并复跑 10 万单；② 安全加固（低权限账号、令牌版本、限流）；③ 补验证码与积分抵扣。", {"size": 8.8, "color": "6B4A25"})], "after": 0}],
-         size=8.8, line=1.25, after=0)
+    rect(s, rx, 3.78, 5.76, 1.06, fill=BLUE_SOFT, line=None, radius=0.07)
+    text(s, rx + 0.2, 3.9, 5.36, 0.82,
+         [{"runs": [("下一步：", {"size": 9.4, "bold": True, "color": BLUE}),
+                    ("先落地订单索引与统计汇总表并复跑 10 万单；再做低权限账号、令牌管理、登录限流；最后补验证码与积分抵扣。", {"size": 9.4, "color": "2F4E6B"})], "after": 0}],
+         size=9.4, line=1.3, after=0)
+
+    rect(s, rx, 5.02, 5.76, 1.64, fill=CARD, line=LINE, radius=0.07)
+    text(s, rx + 0.2, 5.14, 5.36, 0.28, "材料清单", size=10, color=AMBER_DARK, bold=True, after=0)
+    text(s, rx + 0.2, 5.48, 5.36, 1.0,
+         [{"runs": [("53 页课程实践报告 · 系统设计报告 · 需求分析报告", {"size": 9.2, "color": BODY})], "after": 3},
+          {"runs": [("17 个测试脚本与原始 JSON · 性能测试报告", {"size": 9.2, "color": BODY})], "after": 3},
+          {"runs": [("完整不足与未验证清单：备查 D；慢 SQL 与优化：备查 B", {"size": 9.2, "color": MUTED})], "after": 0}],
+         size=9.2, line=1.3, after=0)
 
     footer(s)
-    add_notes(s, '[3:35–4:00] 测试方面，246 项接口用例全过，还有并发和大数据量两套脚本。不足也写清楚：7 项未实现、5 项部分实现，200 并发和多浏览器没验证，安全与性能优化待补；下一步先落 P0/P1。')
+    add_notes(s, '[3:30–3:50] 质量上，246 项接口用例全部通过，26 个页面控制台零报错，并发和大数据量两套脚本与原始数据都在仓库里可以复现。边界我也说清楚：未实现的多是低优先级，200 并发和移动端还没验证，优化和安全加固按清单后续做。')
     return s
 
 
@@ -820,9 +771,9 @@ def slide_end(prs):
     text(s, 0.62, 1.5, 8.4, 0.9, "谢谢，请老师批评指正", size=40, color="FFFFFF", bold=True, line=1.0, after=0)
     text(s, 0.62, 2.55, 8.2, 0.36, "三句话总结这次实践", size=13, color="7C8CA6", after=0)
     lines = [
-        ("01", "约束兜底", "把“不能超卖”写进数据库，而不是只靠应用层检查。"),
-        ("02", "实测驱动", "100 并发零错误；10 万单把慢 SQL 和索引问题逼了出来。"),
-        ("03", "边界清楚", "加卖品、多城市、券模板，没有改票务核心代码。"),
+        ("01", "实测驱动", "100 并发零错误；10 万单把慢查询和索引问题提前暴露。"),
+        ("02", "把死锁修掉", "外键 S 锁与触发器 X 锁相互等待，先锁父行后 0 死锁。"),
+        ("03", "扩展不改核心", "卖品、多城市、券模板只加不改，票务核心代码零修改。"),
     ]
     yy = 3.08
     for num, t1, t2 in lines:
@@ -832,7 +783,7 @@ def slide_end(prs):
         yy += 0.68
     text(s, 0.62, 6.1, 8.0, 0.3, "宋子谦 · 8208240230 · 计科 2406 · 指导教师 盛津芳", size=10.5, color="8B9CB4", after=0)
     text(s, 0.62, 6.5, 8.0, 0.3, "2026 年 12 月", size=10, color="66768F", after=0)
-    add_notes(s, '[4:00–4:05] 汇报结束，谢谢老师，请批评指正。')
+    add_notes(s, '[3:50–3:55] 总结一下：规则尽量落到数据库，用实测验证正确性，扩展时不动核心。我的汇报结束，谢谢老师，请批评指正。')
     return s
 
 
@@ -984,6 +935,38 @@ def slide_backup_conc(prs):
     return s
 
 
+# =====================================================================
+#  Backup D：需求边界、未验证项与后续计划
+# =====================================================================
+def slide_backup_limits(prs):
+    s = new_slide(prs)
+    header(s, "备查 D · 不主动讲", "备查：需求边界、未验证项与后续计划", "备查 D")
+
+    blocks = [
+        ("未实现 7 项", "F-03 找回密码（中优先级）；F-12 连座推荐、F-21 点赞举报、F-22 我的评论、F-23 站内消息、F-35 订单导出、F-41 时段热度（均为低优先级）。"),
+        ("部分实现 5 项", "注册/登录缺验证码与失败锁定；积分只累计不能抵扣；会员等级/积分不能手工调整；会员消费分析只有视图没有页面。"),
+        ("未验证", "200 并发、200 场批量排片计时、Firefox / Edge / 手机端、真实网络延迟；并发压测与服务端同机，结果偏理想。"),
+        ("安全与优化待补", "数据库仍用 root 账号；令牌无版本号/撤销；登录无限流与失败锁定；订单索引与统计汇总表未落地。"),
+    ]
+    yy = 1.66
+    for tag, desc in blocks:
+        pw = 0.44 + len(tag) * 0.13
+        rect(s, ML, yy, CW, 0.88, fill=CARD, line=LINE, radius=0.07)
+        pill(s, ML + 0.16, yy + 0.16, pw, 0.3, tag, fill=RED_SOFT, color=RED, size=8.4)
+        text(s, ML + 0.16 + pw + 0.16, yy + 0.16, CW - pw - 0.6, 0.6, desc, size=9.2, color=BODY, line=1.3, after=0)
+        yy += 1.0
+
+    rect(s, ML, 5.72, CW, 0.94, fill=AMBER_SOFT, line=None, radius=0.07)
+    text(s, ML + 0.2, 5.86, CW - 0.4, 0.68,
+         [{"runs": [("后续顺序：", {"size": 9.6, "bold": True, "color": AMBER_DARK}),
+                    ("① 订单 created_at 索引、统计汇总表/缓存、count 去 JOIN、手机号前缀匹配，并复跑 10 万单对比；"
+                     "② 低权限数据库账号、令牌版本管理、登录限流；③ 验证码与积分抵扣。", {"size": 9.6, "color": "6B4A25"})], "after": 0}],
+         size=9.6, line=1.3, after=0)
+    footer(s, "备查页 · 回答“还有什么没做 / 下一步做什么”时翻到这里")
+    add_notes(s, "备查页 D：老师追问功能缺口、未验证项或后续计划时使用。正文只保留结论，这里的清单与需求分析报告 F-01~F-42 一一对应。")
+    return s
+
+
 def main():
     os.makedirs(OUT_DIR, exist_ok=True)
     prs = Presentation()
@@ -991,9 +974,9 @@ def main():
     prs.slide_height = Inches(SH)
     slide_cover(prs)
     slide_overview(prs)
-    slide_arch(prs)
     slide_db_design(prs)
     slide_constraints(prs)
+    slide_extension(prs)
     slide_concurrency(prs)
     slide_perf(prs)
     slide_quality(prs)
@@ -1001,6 +984,7 @@ def main():
     slide_backup_er(prs)
     slide_backup_sql(prs)
     slide_backup_conc(prs)
+    slide_backup_limits(prs)
 
     prs.core_properties.title = "影院订票管理系统 · 数据库系统实践答辩"
     prs.core_properties.author = "宋子谦（8208240230）"
