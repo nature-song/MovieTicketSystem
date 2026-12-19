@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-生成《数据库系统实践》答辩 PPT（约 4 分钟，9 页主讲 + 4 页备查）。
+生成《数据库系统实践》答辩 PPT（约 4 分钟，共 9 页主讲）。
 
 叙事主线：主要工作 → 数据库设计 → 规则下沉 → 扩展不改核心 → 死锁修复 → 实测 → 质量与边界。
 亮点顺序（与答辩人口径一致）：实测驱动 → 死锁定位与修复 → 扩展不改核心代码。
@@ -490,7 +490,7 @@ def slide_db_design(prs):
           {"runs": [("t_order.user_coupon_id 保留未用；写统计 SQL 时踩过这个坑。", {"size": 8.4, "color": "334155"})], "after": 0}],
          size=8.5, line=1.22, after=0)
 
-    text(s, ML, 6.55, 8.0, 0.24, "完整 E-R 图与 19 张表字段清单见系统设计报告第 4—5 章；备查 A 页附全局 E-R。",
+    text(s, ML, 6.55, 8.0, 0.24, "完整 E-R 图与 19 张表字段清单见系统设计报告第 4—5 章。",
          size=8.2, color=MUTED, after=0)
 
     footer(s)
@@ -684,12 +684,12 @@ def slide_perf(prs):
     text(s, 6.73, 4.08, 5.8, 0.26, "用户端浏览 15~30 ms；管理端订单 0.87~2.25 s；统计 0.8~1.4 s",
          size=8.5, color=MUTED, after=0)
 
-    # 底部：实测结论与优化去向（弱化未落地的优化细节，完整清单见备查 B）
+    # 底部：实测结论与优化去向（弱化未落地的优化细节，完整清单见性能测试报告）
     rect(s, ML, 4.58, 12.09, 1.32, fill=CARD, line=LINE, radius=0.06)
     text(s, ML + 0.2, 4.7, 11.7, 0.28, "实测说明了什么", size=10.5, color=AMBER_DARK, bold=True, after=0)
     text(s, ML + 0.2, 5.04, 11.66, 0.74,
          [{"runs": [("· 读链路在 100 并发下零错误；10 万订单下观众端浏览仍是 15~30 ms，慢的主要集中在管理端订单与统计。", {"size": 9.2, "color": BODY})], "after": 3},
-          {"runs": [("· 慢查询已用执行计划定位到具体原因（缺索引、DATE() 失效、前导 % LIKE、统计实时聚合），优化清单与预期见备查 B。", {"size": 9.2, "color": BODY})], "after": 0}],
+          {"runs": [("· 慢查询已用执行计划定位到具体原因（缺索引、DATE() 失效、前导 % LIKE、统计实时聚合），优化清单与预期见性能测试报告。", {"size": 9.2, "color": BODY})], "after": 0}],
          size=9.2, line=1.3, after=0)
 
     rect(s, ML, 6.06, 12.09, 0.56, fill=TEAL_SOFT, line=None, radius=0.06)
@@ -699,7 +699,7 @@ def slide_perf(prs):
          size=9, line=1.2, after=0)
 
     footer(s)
-    add_notes(s, '[2:55–3:30] 第一个亮点是实测驱动。100 并发读全部零错误，混合场景约 1150 QPS、P95 161 毫秒。我又造了 2 万场、10 万订单和 20 万日志：观众端浏览仍是十几到三十毫秒，但管理端订单和统计慢到秒级。慢查询已经用执行计划定位到缺索引、DATE 函数失效、前导百分号 LIKE 等原因，优化清单放在备查页，本轮优先保证正确性。')
+    add_notes(s, '[2:55–3:30] 第一个亮点是实测驱动。100 并发读全部零错误，混合场景约 1150 QPS、P95 161 毫秒。我又造了 2 万场、10 万订单和 20 万日志：观众端浏览仍是十几到三十毫秒，但管理端订单和统计慢到秒级。慢查询已经用执行计划定位到缺索引、DATE 函数失效、前导百分号 LIKE 等原因，优化清单已整理在性能测试报告里，本轮优先保证正确性。')
     return s
 
 
@@ -731,7 +731,7 @@ def slide_quality(prs):
                     ("测试脚本、原始结果 JSON、测试报告、性能测试报告、53 页实践报告都在仓库；数据带标记，结束自动清理。", {"size": 8.5, "color": "285E59"})], "after": 0}],
          size=8.5, line=1.25, after=0)
 
-    # 右：边界与下一步（详细清单放备查 D，正文只保留结论）
+    # 右：边界与下一步（详细清单在功能清单与测试报告，正文只保留结论）
     rx = 6.95
     text(s, rx, 1.58, 5.76, 0.28, "边界与下一步", size=10.5, color=AMBER_DARK, bold=True, after=0)
     rect(s, rx, 1.98, 5.76, 1.62, fill=CARD, line=LINE, radius=0.07)
@@ -752,7 +752,7 @@ def slide_quality(prs):
     text(s, rx + 0.2, 5.48, 5.36, 1.0,
          [{"runs": [("53 页课程实践报告 · 系统设计报告 · 需求分析报告", {"size": 9.2, "color": BODY})], "after": 3},
           {"runs": [("17 个测试脚本与原始 JSON · 性能测试报告", {"size": 9.2, "color": BODY})], "after": 3},
-          {"runs": [("完整不足与未验证清单：备查 D；慢 SQL 与优化：备查 B", {"size": 9.2, "color": MUTED})], "after": 0}],
+          {"runs": [("完整不足与未验证清单见功能清单与测试报告；慢 SQL 与优化见性能测试报告", {"size": 9.2, "color": MUTED})], "after": 0}],
          size=9.2, line=1.3, after=0)
 
     footer(s)
@@ -787,186 +787,6 @@ def slide_end(prs):
     return s
 
 
-# =====================================================================
-#  Backup A：完整 E-R 与表清单
-# =====================================================================
-def slide_backup_er(prs):
-    s = new_slide(prs)
-    header(s, "备查 A · 不主动讲", "备查：交易局部 E-R 与 19 张表清单", "备查 A")
-
-    rect(s, ML, 1.58, 7.02, 4.98, fill=CARD, line=LINE, radius=0.05)
-    pic(s, os.path.join(FIG, "fig4-2_er_trade.png"), 0.84, 1.72, 6.58, 4.24, border=False)
-    text(s, ML + 0.16, 6.08, 6.7, 0.4,
-         "交易局部 E-R 图（系统设计报告图 4-2）：一笔订单对应一个场次、包含多张票，明细同时承担“座位占用”联系。全局 E-R 与其余局部图见报告图 4-1、4-3、4-4。",
-         size=8.0, color=MUTED, line=1.22, after=0)
-
-    groups = [
-        ("影院资源", "t_cinema · t_hall · t_seat", TEAL),
-        ("影片排片", "t_movie · t_schedule", TEAL),
-        ("交易", "t_user · t_order · t_order_item · t_payment · t_refund", AMBER_DARK),
-        ("会员营销", "t_member_level · t_coupon · t_user_coupon", BLUE),
-        ("互动与管理", "t_comment · t_admin · t_operation_log", TEAL),
-        ("卖品（扩展）", "t_product · t_concession_order · t_concession_item", AMBER_DARK),
-    ]
-    yy = 1.62
-    for name, tables, col in groups:
-        rect(s, 7.86, yy, 4.85, 0.66, fill=CARD, line=LINE, radius=0.07)
-        text(s, 7.98, yy + 0.09, 1.2, 0.24, name, size=8.8, color=col, bold=True, after=0)
-        text(s, 9.12, yy + 0.08, 3.5, 0.48, tables, size=8.4, color=INK2, font=MONO, line=1.2, after=0)
-        yy += 0.74
-    text(s, 7.86, 6.2, 4.85, 0.36, "完整字段、类型与约束见系统设计报告 5.1—5.16 及实践报告 2.4.2；共 19 基表。",
-         size=8.2, color=MUTED, line=1.2, after=0)
-    footer(s, "备查页 · 回答“表怎么设计 / 有哪些表”时翻到这里")
-    add_notes(s, "备查页 A：老师问 E-R 或表清单时翻到这里。先看交易局部图：用户—订单—明细—座位、订单—场次；"
-                 "全局 E-R 在系统设计报告图 4-4；16 张核心表 + 卖品 3 张扩展表，字段细节在报告第 5 章。")
-    return s
-
-
-# =====================================================================
-#  Backup B：慢 SQL 与优化清单
-# =====================================================================
-def slide_backup_sql(prs):
-    s = new_slide(prs)
-    header(s, "备查 B · 不主动讲", "备查：慢 SQL、执行计划与优化清单", "备查 B")
-
-    cols = [(0.62, 4.5, "慢 SQL（10 万订单 / 2 万场次 / 20 万日志）"), (5.18, 1.25, "耗时"), (6.49, 1.25, "扫描行"), (7.8, 4.9, "原因 / 执行计划")]
-    for x, w, lab in cols:
-        text(s, x + 0.08, 1.6, w, 0.24, lab, size=8.8, color=INK, bold=True, after=0)
-    rows = [
-        ("管理端订单列表（5 表 JOIN + ORDER BY created_at）", "1931 ms", "500,017", "t_order 全表扫描（type=ALL，99,240 行）+ filesort；created_at 无索引"),
-        ("管理端订单按手机号（LIKE '%…%'）", "2251 ms", "49,620", "前导 % 用不了 uk_phone；10 万单集中在一个用户，命中后再排序"),
-        ("统计概览 / 票房趋势 / 影片排行（视图）", "780~1373 ms", "视图 10 万单", "每次实时 JOIN 订单并分组；s 全表 20,020 行 + 临时表 + filesort"),
-        ("用户-我的订单 countByQuery", "474 ms", "10 万", "count 复用了带 4 表 JOIN 的 SQL，统计总数做了无意义关联"),
-        ("用户-订单状态数量", "372 ms", "10 万", "按状态统计，需回表取 status，10 万次随机读"),
-        ("操作日志分页（第 1 页 / 第 1000 页）", "35 / 44 ms", "20 / 20,000", "主键倒序 + LIMIT，走 PRIMARY 倒序扫描，正常"),
-    ]
-    yy = 1.9
-    for i, (a, b, c, d) in enumerate(rows):
-        bg = CARD if i % 2 == 0 else "F1F4F8"
-        rect(s, ML, yy, CW, 0.5, fill=bg, line=None, radius=0.03)
-        text(s, ML + 0.08, yy + 0.13, 4.42, 0.26, a, size=8.4, color=INK2, after=0)
-        text(s, 5.18, yy + 0.13, 1.25, 0.26, b, size=8.4, color=RED, bold=True, after=0)
-        text(s, 6.49, yy + 0.13, 1.25, 0.26, c, size=8.4, color=BODY, after=0)
-        text(s, 7.8, yy + 0.1, 4.82, 0.36, d, size=8.0, color=MUTED, line=1.15, after=0)
-        yy += 0.54
-
-    # 优化清单
-    text(s, ML, 5.32, 4.0, 0.26, "优化清单与预期", size=10, color=AMBER_DARK, bold=True, after=0)
-    plans = [
-        ("P0", "t_order(created_at, id) + (status, created_at)；日期改范围条件 → 订单首屏 870 ms 降到 10~30 ms；约 0.5 天"),
-        ("P0", "按天汇总表 / 视图缓存 5 分钟 → 概览、票房、排行 1.4 s 降到 50 ms 内；约 1 天"),
-        ("P1", "count 去 JOIN + (user_id, status) 覆盖索引 → 474 ms 降到 30~50 ms；手机号精确/前缀 → 2.25 s 降到约 20 ms"),
-        ("P2", "日志深分页改游标；连接池上限 10→30；影片列表缓存 60 s；登录限流；较高写入吞吐需把 seat_sold 移出触发器或加队列"),
-    ]
-    yy = 5.62
-    for tag, desc in plans:
-        pill(s, ML, yy, 0.46, 0.26, tag, fill=AMBER_SOFT, color=AMBER_DARK, size=7.8)
-        text(s, ML + 0.56, yy + 0.02, 11.5, 0.26, desc, size=8.3, color=BODY, after=0)
-        yy += 0.3
-    text(s, ML, 6.82, 12.09, 0.22,
-         "容量：10 万单 + 10 万明细 + 10 万支付 + 2 万场次 + 20 万日志 ≈ 124 MB（约 0.85 KB/订单）；100 万单 ≈ 0.85 GB，1000 万 ≈ 8.5 GB，上百万前应先做 P0/P1。",
-         size=8.0, color=MUTED, after=0)
-    footer(s, "备查页 · 回答“慢在哪 / 怎么优化 / 数据量多大”时翻到这里")
-    add_notes(s, "备查页 B：老师追问慢 SQL 细节、执行计划和优化方案时使用。强调本轮只落地死锁修复，"
-                 "索引与汇总表是给出方案、尚未动表；容量按实测 0.85 KB/订单推算。")
-    return s
-
-
-# =====================================================================
-#  Backup C：并发完整数据
-# =====================================================================
-def slide_backup_conc(prs):
-    s = new_slide(prs)
-    header(s, "备查 C · 不主动讲", "备查：并发压测完整数据与正确性核对", "备查 C")
-
-    # 左：100 并发表
-    text(s, ML, 1.58, 5.9, 0.28, "100 并发读（每接口 5 秒，零错误）", size=10, color=INK, bold=True, after=0)
-    heads = [(0.62, 2.25, "接口"), (2.87, 1.15, "QPS"), (4.02, 1.2, "P95"), (5.22, 1.3, "带宽")]
-    for x, w, lab in heads:
-        text(s, x + 0.06, 1.94, w, 0.24, lab, size=8.4, color=MUTED, bold=True, after=0)
-    rows = [
-        ("影片列表", "857.0", "166.8 ms", "48.7 Mbps"),
-        ("场次列表", "1559.8", "74.8 ms", "29.5 Mbps"),
-        ("座位图（192 座）", "820.9", "263.9 ms", "68.5 Mbps"),
-        ("我的订单", "1656.5", "78.5 ms", "1.0 Mbps"),
-        ("混合场景", "1149.6", "161.5 ms", "约 45~50 Mbps"),
-    ]
-    yy = 2.22
-    for i, (a, b, c, d) in enumerate(rows):
-        rect(s, ML, yy, 5.98, 0.46, fill=(CARD if i % 2 == 0 else "F1F4F8"), line=None, radius=0.03)
-        text(s, ML + 0.08, yy + 0.11, 2.2, 0.24, a, size=8.6, color=INK2, after=0)
-        text(s, 2.87, yy + 0.11, 1.15, 0.24, b, size=8.6, color=TEAL, bold=True, after=0)
-        text(s, 4.02, yy + 0.11, 1.2, 0.24, c, size=8.6, color=BODY, after=0)
-        text(s, 5.22, yy + 0.11, 1.3, 0.24, d, size=8.6, color=BODY, after=0)
-        yy += 0.5
-
-    text(s, ML, 4.85, 5.9, 0.28, "10 / 30 / 60 并发 QPS（四接口）", size=9.5, color=INK, bold=True, after=0)
-    text(s, ML, 5.18, 5.98, 0.94,
-         [{"runs": [("10：", {"bold": True, "color": INK2}), ("影片 836 · 场次 1334 · 座位图 791 · 我的订单 1433", {"color": MUTED})], "after": 4},
-          {"runs": [("30：", {"bold": True, "color": INK2}), ("影片 912 · 场次 1614 · 座位图 865 · 我的订单 1733", {"color": MUTED})], "after": 4},
-          {"runs": [("60：", {"bold": True, "color": INK2}), ("影片 927 · 场次 1500 · 座位图 922 · 我的订单 1692", {"color": MUTED})], "after": 0}],
-         size=8.4, line=1.3, after=0)
-    rect(s, ML, 6.2, 5.98, 0.6, fill=BLUE_SOFT, line=None, radius=0.06)
-    text(s, ML + 0.14, 6.28, 5.7, 0.46,
-         "环境：i7-13650HX（14C/20T）/ 16 GB；服务端与压测同机；Tomcat 200 线程、Hikari 上限 10；Python 多线程。",
-         size=8.0, color="2F4E6B", line=1.2, after=0)
-
-    # 右：正确性核对明细
-    rx = 6.95
-    text(s, rx, 1.58, 5.75, 0.28, "正确性核对：修复前 → 修复后", size=10, color=INK, bold=True, after=0)
-    details = [
-        ("10 人抢 1 座", "修复前：1 成功 / 4 冲突 / 5 死锁", "修复后：1 成功 / 9 冲突（3002）/ 占座 1"),
-        ("10 人抢同 2 座", "修复前：1 成功 / 9 失败（含 4001）", "修复后：1 成功 / 9 失败 / 占座 2"),
-        ("10 人领 5 张券", "修复前：5 成功 / 5 拒绝", "修复后：5 成功 / 5 拒绝（3007）/ 剩余 0"),
-        ("同一订单 10 并发支付", "修复前：1 成功 / 1 状态拒绝 / 8 死锁", "修复后：1 成功 / 9 拒绝（3005）/ 流水 1 / 积分 +57"),
-        ("10 人并发下单不同座", "修复前：2/10 成功 / 8 死锁", "修复后：10/10 成功 / 139 ms"),
-    ]
-    yy = 1.96
-    for t1, before, after in details:
-        rect(s, rx, yy, 5.76, 0.88, fill=CARD, line=LINE, radius=0.07)
-        text(s, rx + 0.14, yy + 0.08, 5.46, 0.26, t1, size=9.2, color=INK, bold=True, after=0)
-        text(s, rx + 0.14, yy + 0.34, 5.46, 0.22, before, size=8.1, color=RED, after=0)
-        text(s, rx + 0.14, yy + 0.58, 5.46, 0.22, after, size=8.1, color=TEAL, bold=True, after=0)
-        yy += 0.96
-    text(s, rx, 6.82 - 0.08, 5.76, 0.24, "完整数据见 docs/00-项目状态/性能测试数据/ 与性能测试报告。",
-         size=8.0, color=MUTED, after=0)
-    footer(s, "备查页 · 回答“并发怎么测 / 死锁修复前后数据”时翻到这里")
-    add_notes(s, "备查页 C：老师追问并发测试细节、修复前后数据或带宽时使用；强调测试与服务端同机，结果偏保守。")
-    return s
-
-
-# =====================================================================
-#  Backup D：需求边界、未验证项与后续计划
-# =====================================================================
-def slide_backup_limits(prs):
-    s = new_slide(prs)
-    header(s, "备查 D · 不主动讲", "备查：需求边界、未验证项与后续计划", "备查 D")
-
-    blocks = [
-        ("未实现 7 项", "F-03 找回密码（中优先级）；F-12 连座推荐、F-21 点赞举报、F-22 我的评论、F-23 站内消息、F-35 订单导出、F-41 时段热度（均为低优先级）。"),
-        ("部分实现 5 项", "注册/登录缺验证码与失败锁定；积分只累计不能抵扣；会员等级/积分不能手工调整；会员消费分析只有视图没有页面。"),
-        ("未验证", "200 并发、200 场批量排片计时、Firefox / Edge / 手机端、真实网络延迟；并发压测与服务端同机，结果偏理想。"),
-        ("安全与优化待补", "数据库仍用 root 账号；令牌无版本号/撤销；登录无限流与失败锁定；订单索引与统计汇总表未落地。"),
-    ]
-    yy = 1.66
-    for tag, desc in blocks:
-        pw = 0.44 + len(tag) * 0.13
-        rect(s, ML, yy, CW, 0.88, fill=CARD, line=LINE, radius=0.07)
-        pill(s, ML + 0.16, yy + 0.16, pw, 0.3, tag, fill=RED_SOFT, color=RED, size=8.4)
-        text(s, ML + 0.16 + pw + 0.16, yy + 0.16, CW - pw - 0.6, 0.6, desc, size=9.2, color=BODY, line=1.3, after=0)
-        yy += 1.0
-
-    rect(s, ML, 5.72, CW, 0.94, fill=AMBER_SOFT, line=None, radius=0.07)
-    text(s, ML + 0.2, 5.86, CW - 0.4, 0.68,
-         [{"runs": [("后续顺序：", {"size": 9.6, "bold": True, "color": AMBER_DARK}),
-                    ("① 订单 created_at 索引、统计汇总表/缓存、count 去 JOIN、手机号前缀匹配，并复跑 10 万单对比；"
-                     "② 低权限数据库账号、令牌版本管理、登录限流；③ 验证码与积分抵扣。", {"size": 9.6, "color": "6B4A25"})], "after": 0}],
-         size=9.6, line=1.3, after=0)
-    footer(s, "备查页 · 回答“还有什么没做 / 下一步做什么”时翻到这里")
-    add_notes(s, "备查页 D：老师追问功能缺口、未验证项或后续计划时使用。正文只保留结论，这里的清单与需求分析报告 F-01~F-42 一一对应。")
-    return s
-
-
 def main():
     os.makedirs(OUT_DIR, exist_ok=True)
     prs = Presentation()
@@ -981,10 +801,6 @@ def main():
     slide_perf(prs)
     slide_quality(prs)
     slide_end(prs)
-    slide_backup_er(prs)
-    slide_backup_sql(prs)
-    slide_backup_conc(prs)
-    slide_backup_limits(prs)
 
     prs.core_properties.title = "影院订票管理系统 · 数据库系统实践答辩"
     prs.core_properties.author = "宋子谦（8208240230）"
